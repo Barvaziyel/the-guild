@@ -42,7 +42,7 @@ import { addWanderer } from './depot/recruits.ts';
 /** A guild that has heard the broadcast. */
 function heard(seed: string): GameState {
   const state = testGame(seed);
-  startHaven(state, 1);
+  startHaven(state, 1, false);
   // Every place on the map, so a lead is never hidden for want of one (that's tested on its own).
   for (const loc of LOCATIONS) ensureLocationState(state, loc.id).discovered = true;
   return state;
@@ -393,7 +393,8 @@ describe('Haven: the one who goes (§9.11)', () => {
     const state = openGame(seed);
     state.survivors.push(testSurvivor('extra0', { firstName: 'Wren' }), testSurvivor('extra1', { firstName: 'Ash', pronouns: 'he' }));
     for (const s of state.survivors) s.joinedDay = 0;
-    startHaven(state, 1);
+    // As a guild that heard it before 3.17.0: nobody named on the air, so the one who goes is picked as before.
+    startHaven(state, 1, false);
     find(state, ...HAVEN_CLUES.slice(0, clues).map((c) => c.id));
     return state;
   }

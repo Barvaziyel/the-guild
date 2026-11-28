@@ -664,6 +664,8 @@ export interface HavenEnd {
   vultures: boolean;
   /** Won: the people freed from the wards who can walk. They fill the Depot's free beds; the rest go with the Vultures. */
   freed?: Survivor[];
+  /** Which of the freed is the one the Depot lost (3.17.0): first through the gate home, bed or no bed. */
+  lost?: string;
 }
 
 /** What a run turned up about Haven (§9.11): a clue it was looking for, or a hint on the way. */
@@ -954,6 +956,8 @@ export interface StoryState {
   skip?: string[];
   /** How the last step went, for its card until read. */
   last?: StoryEnding;
+  /** What was heard of Haven before the broadcast (3.17.0, step 5), in order: one hint a step, the day after it. */
+  seeds?: { id: string; day: number; text: string }[];
 }
 
 /**
@@ -986,6 +990,27 @@ export interface HavenState {
   road?: { runId: string; children: string[] };
   /** How the road east ended (§9.12, 3.0.0), for good. */
   end?: { day: number; won: boolean; freed: number; withVultures: number };
+}
+
+/**
+ * Someone one of the Depot lost (3.17.0, step 5): a stranger at the gate in the first week says they were on the
+ * road east, going where the voice on the radio said; the broadcast names them among those who reached Haven. The
+ * one who lost them is the one who goes east to find them; if they die or leave first, an heir keeps the promise.
+ */
+export interface LostOne {
+  /** Their first name: one of the broadcast's own (`BROADCAST_NAMES`), so the voice says it. */
+  name: string;
+  sex: Pronouns;
+  /** Who they are to the one who heard it. */
+  relation: 'sister' | 'brother' | 'daughter' | 'son';
+  /** The one who lost them, and their names (kept in case they're gone since). */
+  of: string;
+  ofName: string;
+  ofLast: string;
+  /** The game day the Depot learned of it. */
+  day: number;
+  /** Who keeps the promise now, if not the one who lost them: whoever took it up last, and when. */
+  heir?: { id: string; day: number; from: string };
 }
 
 export interface HavenDreamer {
@@ -1391,6 +1416,8 @@ export interface GameState {
   openedSeen?: SystemId[];
   /** Haven (§9.11), from the broadcast on. Missing before it. */
   haven?: HavenState;
+  /** Someone one of the Depot lost, who went east (3.17.0, step 5). Missing until the Depot learns of it, and in guilds from before it. */
+  lost?: LostOne;
   /** The market at the Drive-In (§7.14, 3.4.0). Missing until the guild first trades there. */
   market?: MarketState;
   log: GuildLogEntry[];

@@ -13,7 +13,50 @@
 import type { BuildingId, HavenHintSource } from '../types.ts';
 
 /** The broadcast, as the guild first hears it (the first week's last step quotes it too). */
-export const HAVEN_BROADCAST = 'This is Haven. We have power, clean water, and room for you. All survivors welcome.';
+export const HAVEN_BROADCAST = 'This is Haven. We have power, clean water, and room for you. All survivors welcome. The road is open until the first snow.';
+
+/**
+ * The broadcast as it comes over the air (3.17.0, step 5), line by line, as Aviel recorded it: the names it reads
+ * come between `names` and `after`. "Until the first snow" is a pull to go that nothing enforces: it's a lie.
+ */
+export const HAVEN_ON_AIR = {
+  lines: ['This is Haven.', 'We have power, clean water, and room for you. All survivors welcome.', 'Follow the old highway east, to the dam.', 'The road is open until the first snow.'],
+  names: 'These are some of the people who have reached us.',
+  after: ['If you’re listening, they’re waiting for you.', 'This is Haven. Come home.'],
+};
+
+/** The names the broadcast reads (recorded, 3.17.0): someone a guild member lost always has one of these. */
+export const BROADCAST_NAMES: Readonly<Record<'he' | 'she', readonly string[]>> = {
+  she: ['Ruth', 'Maya', 'Elena', 'Abigail', 'Nora'],
+  he: ['Daniel', 'Tomas', 'Samuel', 'Marcus', 'Eli'],
+};
+
+/**
+ * A name on the air (3.17.0, step 5; Aviel picked it): the broadcast names someone one of the guild lost, and they
+ * go east to find them. {a} is the one who hears it, {lost} the name, {relation} who they were ("sister").
+ */
+export const HAVEN_LOST = {
+  /** For someone whose story already says they're looking: what they heard. */
+  heard: 'Heard {lost}’s name on the broadcast from Haven.',
+  /** For a founder who hadn't told anyone: their story, from the day the Depot learns of it on. */
+  story: ' {a.Their} {relation}, {lost}, went missing the day the camp burned.',
+  /** For anyone else. */
+  storyLater: ' {a.Their} {relation}, {lost}, went missing on the road years ago.',
+  /**
+   * If they die or leave before going (Aviel, 2026-11-28: "an heir gets that role - they promised the dead original
+   * person that if they die they will find their loved one for them"): {dead} the one who heard it.
+   */
+  promised: 'Promised {dead} to find {lost} at Haven.',
+  promisedNews: '{a.first} made {dead} a promise, once: if anything happened, {a.they} would find {lost}. {a.They} means to keep it.',
+  /** On the intake list at Checkpoint Bravo: the name, ticked. */
+  intake: '{lost} is on it, near the top, with a tick beside the name.',
+  intakeChronicle: 'Found {lost}’s name on Haven’s intake list.',
+  /** At the end, among the freed at the dam: the run's line. */
+  atTheGate: 'In the last ward, a thin figure sits up on a cot and says a name the Depot has carried all this way. It’s {lost}.',
+  /** At the end, among the freed at the dam. */
+  freed: 'Freed from Haven, and found there by name. Came home to the Depot.',
+  freedNews: '{lost} was among the freed at Haven, and came home to the Depot.',
+};
 
 /** Where a clue is: found on a run to a place (at a level of it), or worked out once a building is up. */
 export type HavenClueWhere =
@@ -215,6 +258,20 @@ export const HAVEN_DREAMER = {
   reason: 'Went east alone, to Haven.',
   /** For the ones who watched them go. */
   saw: 'Watched {a.first} walk east to Haven, and couldn’t stop {a.them}.',
+  /** When it's someone they lost that they're going for (3.17.0): these lines instead, {lost} the name. */
+  forLost: {
+    lines: {
+      dreamer_radio: 'Most nights now {a.first} sits up by the radio, waiting for the broadcast to come round to {lost}’s name again.',
+      dreamer_talk: 'At the fire, {a.first} talks about Haven for a long time: hot water, real beds, and {lost}, waiting there. When somebody laughs, {a.they} doesn’t laugh with them.',
+      dreamer_pack: '{a.first} has been putting food aside, a little each day, and {a.their} pack sits ready by the door. “{lost} has waited long enough,” {a.they} says, and won’t look at anyone.',
+    } as Record<string, string>,
+    run: 'Where the old highway turns east, {a.first} stops and won’t go any further. “I’m going to Haven, to find {lost}. Don’t come after me. When I’m settled I’ll send for all of you, I promise.” Nobody can talk {a.them} out of it. The last anyone sees of {a.them} is {a.their} back, walking east.',
+    night: 'In the night, {a.first} slipped away with {a.their} pack. On {a.their} bunk, a note: “Gone to find {lost}. Don’t come after me. When I’m settled I’ll send for all of you, I promise.”',
+    said: '“I’m going to Haven, to find {lost}. Don’t come after me. When I’m settled I’ll send for all of you, I promise.” Then {a.first} walked east along the old highway, and didn’t look back.',
+    note: 'Left on {a.their} bunk: “Gone to find {lost}. Don’t come after me. When I’m settled I’ll send for all of you, I promise.”',
+    learned: '{a.first} went east alone, to find {lost} at Haven.',
+    reason: 'Went east alone, to find {lost} at Haven.',
+  },
 };
 
 /** Clues that, found, open the road (the journey itself is the next roadmap step). */

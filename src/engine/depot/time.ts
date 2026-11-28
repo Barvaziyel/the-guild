@@ -12,6 +12,7 @@ import { expireOffers, rollDepotEvents } from './events.ts';
 import { refreshRecruits } from './recruits.ts';
 import { playDilemmaDay } from '../dilemmas.ts';
 import { playHavenDay } from '../haven.ts';
+import { playStoryDay } from '../story.ts';
 import { playRescueDay } from '../rescue.ts';
 import { playFamilyDay } from '../family.ts';
 import { playVulturesDay } from '../vultures.ts';
@@ -73,6 +74,7 @@ export function advanceTime(state: GameState, now: number): AdvanceResult {
       playCaptivesDay(state, day, rng);
     });
     // Haven (§9.11) rolls its own dice, so the day's others come out the same.
+    playStoryDay(state, day);
     playHavenDay(state, day);
     state.depot.lastDay = day;
   }

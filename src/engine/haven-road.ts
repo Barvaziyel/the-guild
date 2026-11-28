@@ -5,7 +5,8 @@
  */
 import { addChronicle, addGuildLog } from './chronicle.ts';
 import { HAVEN_CARAVAN_SEAT, HAVEN_VULTURE_STANDING, HAVEN_VULTURE_STRENGTH } from './constants.ts';
-import { HAVEN_JOURNEY } from './content/index.ts';
+import { HAVEN_JOURNEY, HAVEN_LOST } from './content/index.ts';
+import { lostText } from './lost.ts';
 import { canAfford, costText, hasFreeBunk, payCost } from './depot/buildings.ts';
 import { openRaid } from './depot/raids.ts';
 import { mourn, startRun } from './expedition/runs.ts';
@@ -148,6 +149,13 @@ export function applyHavenEnd(state: GameState, end: HavenEnd, day: number, rng:
   let joined = 0;
   let withVultures = 0;
   for (const person of end.freed ?? []) {
+    // The one the Depot lost comes home, bed or no bed (3.17.0).
+    if (person.id === end.lost && state.lost) {
+      recruit(state, person, rng, day, HAVEN_LOST.freed);
+      addGuildLog(state, day, lostText(HAVEN_LOST.freedNews, state.lost), ['haven', person.id]);
+      joined++;
+      continue;
+    }
     // Who doesn't fit at the Depot goes with the Vultures (Aviel: "what if you don't have room in the depot for everyone?").
     if (hasFreeBunk(state)) {
       recruit(state, person, rng, day, HAVEN_JOURNEY.freed);

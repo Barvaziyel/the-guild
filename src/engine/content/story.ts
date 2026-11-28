@@ -115,7 +115,7 @@ export const FIRST_WEEK: readonly StoryStep[] = [
   {
     id: 'on_air',
     title: 'Get on the air',
-    text: 'With a Radio Tower the guild can hear who else is out there, and anyone out there can find the way here.',
+    text: 'With a Radio Tower the Depot can hear who else is out there, and what that voice is saying.',
     goalText: 'Build the Radio Tower',
     goal: { kind: 'building', building: 'radio_tower', level: 1 },
     // The lead to the long goal (Aviel, 2026-11-15): Haven. Finding it is a roadmap step of its own (§15).
@@ -123,6 +123,45 @@ export const FIRST_WEEK: readonly StoryStep[] = [
     gives: [{ kind: 'supplies', change: { scrap: 10 } }],
     // The radio brings calls for help; and the guild has found its feet: room to reach further.
     opens: ['rescue', 'outposts', 'projects'],
+  },
+];
+
+/**
+ * What's heard of Haven before the broadcast (3.17.0, step 5; Aviel picked them), so the first week has a question
+ * pulling it along and the Radio Tower is the answer: one a step, the Depot day after it. {a} is someone at home,
+ * {b} the one who lost someone; {lost} that one's name, {relation} who they were, {lost.her} her or him.
+ */
+export interface StorySeed {
+  id: string;
+  /** Heard once this step is done. */
+  after: string;
+  text: string;
+  /** Heard over the radio: it crackles (a sound, and the static on the card). */
+  radio?: boolean;
+}
+
+export const STORY_SEEDS: readonly StorySeed[] = [
+  {
+    id: 'static',
+    after: 'first_run',
+    radio: true,
+    text: 'Late at night {a.first} gets the old radio from the engine shed to crackle. Under the static, a woman’s voice, a few words of something: “…clean water…” Then nothing, however long {a.they} turns the dial.',
+  },
+  {
+    id: 'stranger',
+    after: 'corners',
+    text: 'A stranger stops at the gate for water: walking east, alone, and he won’t say where to. {b.first} asks after {b.their} {relation}, {lost}, the way {b.they} asks everyone. The stranger goes still. A {lost} with {b.first}’s look about {lost.her} was on the road east a month back, he says, going where the voice on the radio said. Then he fills his bottle and goes.',
+  },
+  {
+    id: 'tracks',
+    after: 'farm',
+    text: 'The old highway past the farm is churned up: fresh tracks of big trucks, a lot of them, all heading east. Whoever drives them never stops at the Depot.',
+  },
+  {
+    id: 'wondering',
+    after: 'wheels',
+    radio: true,
+    text: 'At the fire they talk about the voice. {a.first} says it’s a trap; someone else, that it’s a recording playing on with nobody left. {b.first} says nothing, and sits up by the crackling radio long after the fire is out. They need a real aerial to hear it properly: a Radio Tower.',
   },
 ];
 

@@ -1074,6 +1074,80 @@ SCENE_LOUDNESS = {'gravel_walk': -25, 'run_gravel': -23, 'creak': -26, 'match': 
 SCENE = {name[2:]: (lambda fn=fn, name=name: master(fn(), SCENE_LOUDNESS[name[2:]])) for name, fn in globals().items() if name.startswith('c_') and callable(fn)}
 
 
+# ---------------------------------------------------------------- Haven's broadcast (3.17.0)
+# The woman's voice on the air, recorded for the game (broadcast_voice.py), line by line and name by name, so the
+# night of the broadcast can read whichever names it needs; the dial turned to find it, the static it comes out of,
+# the squelch opening; and "clean water" far off through heavy static, the first week's hint. After the scenes, on
+# random numbers of their own.
+
+def broadcast_voice(name):
+    """A line of the broadcast, as broadcast_voice.py left it."""
+    import os, subprocess
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'voices', 'broadcast')
+    pcm = subprocess.run(['ffmpeg', '-v', 'quiet', '-i', os.path.join(here, f'{name}.ogg'), '-f', 'f32le', '-ac', '1',
+                          '-ar', str(SR), 'pipe:1'], capture_output=True, check=True).stdout
+    return np.frombuffer(pcm, dtype='<f4').astype(float)
+
+
+def over_the_air(name, static=0.12):
+    """A line on the air: the carrier's hum under it and a little static round it; crackle at the edges."""
+    v = broadcast_voice(name)
+    lead, tail = 0.12, 0.2
+    d = lead + len(v) / SR + tail
+    t = t_(d)
+    hum = (np.sin(2 * np.pi * 120 * t) * 0.5 + np.sin(2 * np.pi * 240 * t) * 0.25) * 0.05
+    st = radio_static(d, 1.0) * static * np.interp(t, [0, 0.03, d - 0.05, d], [0, 1, 1, 0])
+    out = at(bp(hum, 100, 600), 0, d) + at(st, 0, d) + at(v * 0.9, lead, d)
+    return fade_end(out, 0.06)
+
+
+BROADCAST = {}
+for _line in ('line_1', 'line_2', 'line_3', 'line_4', 'names', 'after_1', 'after_2'):
+    BROADCAST[f'on_air_{_line}'] = (lambda n=_line: master(over_the_air(n), -22.0))
+for _name in ('ruth', 'maya', 'elena', 'abigail', 'nora', 'daniel', 'tomas', 'samuel', 'marcus', 'eli'):
+    BROADCAST[f'on_air_{_name}'] = (lambda n=_name: master(over_the_air(f'name_{n}'), -22.0))
+
+
+def b_water():
+    """'...clean water...', far off and nearly lost in heavy static, at night in the first week."""
+    v = broadcast_voice('water')
+    d = 3.2
+    t = t_(d)
+    st = radio_static(d, 1.0) * np.interp(t, [0, 0.3, 2.6, d], [0, 0.9, 0.8, 0])
+    out = at(st, 0, d) + at(v * 0.55 * np.interp(np.arange(len(v)) / SR, [0, 0.2, 0.6, len(v) / SR], [0.3, 1, 0.8, 0.2]), 1.1, d)
+    return master(fade_end(out, 0.3), -25.0)
+
+
+def b_dial():
+    """Tuning the dial: static, a whistle sweeping down as it passes the station, settling on it."""
+    d = 2.6
+    t = t_(d)
+    f = np.interp(t, [0, 1.6, 2.1, d], [2600, 900, 420, 400])
+    whistle = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.interp(t, [0, 0.5, 1.6, 2.1, d], [0, 0.25, 0.35, 0.08, 0])
+    st = radio_static(d, 1.0) * np.interp(t, [0, 0.2, 2.0, d], [0, 0.6, 0.5, 0.3])
+    clicks = sum(at(hp(noise(0.004), 2000) * 0.4, k * 0.18 + 0.1, d) for k in range(8))
+    return master(fade_end(bp(whistle, 300, 3200) + st + clicks, 0.2), -24.0)
+
+
+def b_static():
+    """The static the broadcast comes out of: a long bed with the carrier's hum, under the whole of it."""
+    d = 30.0
+    t = t_(d)
+    st = radio_static(d, 1.0) * 0.55
+    hum = bp(np.sin(2 * np.pi * 120 * t) * 0.6 + np.sin(2 * np.pi * 240 * t) * 0.3, 100, 600) * 0.05
+    swell = np.interp(t, np.linspace(0, d, 16), np.random.default_rng(31).uniform(0.7, 1.0, 16))
+    return master(fade_end((st + hum) * swell, 1.5), -30.0)
+
+
+def b_squelch():
+    """The squelch opening as the station comes in clear."""
+    d = 0.45
+    return master(fade_end(at(squelch(0.12), 0, d) + at(hp(noise(0.006), 1500) * 0.5, 0.12, d), 0.05), -24.0)
+
+
+BROADCAST.update({name[2:]: fn for name, fn in globals().items() if name.startswith('b_') and callable(fn)})
+
+
 # ---------------------------------------------------------------- ambience (stereo loops)
 
 def loop_xfade(x, fade):
@@ -1252,6 +1326,13 @@ if __name__ == '__main__':
         parts.append(np.zeros(int(gap * SR)))
     rng.bit_generator.state = np.random.default_rng(313).bit_generator.state
     for name, fn in SCENE.items():
+        x = fade_end(np.asarray(fn(), dtype=float), 0.01)
+        index[name] = [round(sum(len(p) for p in parts) / SR, 4), round(len(x) / SR, 4)]
+        parts.append(x)
+        parts.append(np.zeros(int(gap * SR)))
+    # Haven's broadcast after them, on its own random numbers (3.17.0).
+    rng.bit_generator.state = np.random.default_rng(317).bit_generator.state
+    for name, fn in BROADCAST.items():
         x = fade_end(np.asarray(fn(), dtype=float), 0.01)
         index[name] = [round(sum(len(p) for p in parts) / SR, 4), round(len(x) / SR, 4)]
         parts.append(x)

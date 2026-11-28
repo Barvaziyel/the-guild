@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { HAVEN_CARAVAN_SEAT, HAVEN_VULTURE_STANDING } from './constants.ts';
-import { HAVEN_CLUES, HAVEN_JOURNEY, HAVEN_VULTURES } from './content/index.ts';
+import { HAVEN_CLUES, HAVEN_JOURNEY, HAVEN_LOST, HAVEN_VULTURES } from './content/index.ts';
 import { scheduleRaid } from './depot/raids.ts';
 import { advanceTime } from './depot/time.ts';
 import { roadTeam } from './expedition/haven-road.ts';
@@ -9,6 +9,7 @@ import { dueRuns, heldAt, letThemFight, takeCommand, visibleBeats } from './expe
 import { simulateRun } from './expedition/sim.ts';
 import { buyCaravan, caravanCost, caravanProblem, onHavenRoad, roadPlan, roadProblems, roadSeats, setOutForHaven, vulturesStayAway, vulturesWord } from './haven-road.ts';
 import { havenRoadOpen, startHaven } from './haven.ts';
+import { nameTheLost } from './lost.ts';
 import { Rng } from './rng.ts';
 import { openGame, T0, testSurvivor } from './test-utils.ts';
 import type { GameState, Run } from './types.ts';
@@ -17,7 +18,7 @@ import { makeMember } from './vultures.ts';
 /** A guild that knows the way: every clue found, a Cargo Van, gas, and four people. */
 function roadGuild(seed: string, opts: { children?: number; vultures?: boolean; van?: boolean } = {}): GameState {
   const state = openGame(seed);
-  startHaven(state, 1);
+  startHaven(state, 1, false);
   for (const c of HAVEN_CLUES) state.haven!.found.push({ id: c.id, day: 2 });
   if (opts.van !== false) state.vehicles.push({ id: 'v-van', defId: 'van', condition: 100, runs: 0 });
   state.resources.gas = 100;
@@ -300,5 +301,29 @@ describe('the road east: home again (§9.12)', () => {
       assert.ok(state.survivors.some((p) => p.chronicle.some((c) => c.text === HAVEN_JOURNEY.freed)) === joined > 0);
     }
     assert.equal(checked, 3);
+  });
+
+  test('won: the one the Depot lost is among the freed, and comes home, bed or no bed (3.17.0)', () => {
+    let checked = 0;
+    for (let i = 0; i < 40 && checked < 2; i++) {
+      const state = roadGuild(`lost-${i}`, { vultures: true });
+      for (const p of state.survivors) {
+        p.stats = { brawn: 9, wits: 7, nerve: 9, aim: 9, grit: 9 };
+        p.hp = 26;
+        p.equipment = { weapon: { uid: `w-${p.id}`, defId: 'hunting_rifle', quality: 'solid' }, armor: { uid: `a-${p.id}`, defId: 'riot_gear', quality: 'solid' } };
+      }
+      const lost = nameTheLost(state, 2)!;
+      const run = goAndComeHome(state);
+      const end = state.reports.find((r) => r.id === run.id)!.summary.havenEnd!;
+      if (!end.won) continue;
+      checked++;
+      const home = state.survivors.find((p) => p.id === end.lost)!;
+      assert.ok(home, 'home');
+      assert.deepEqual([home.firstName, home.lastName, home.pronouns], [lost.name, lost.ofLast, lost.sex]);
+      assert.ok(home.chronicle.some((c) => c.text === HAVEN_LOST.freed));
+      assert.ok(state.log.some((l) => l.text === `${lost.name} was among the freed at Haven, and came home to the Depot.`));
+      assert.ok(run.beats.some((b) => b.lines.some((l) => l.text.includes(`It’s ${lost.name}.`))), 'found in the last ward');
+    }
+    assert.equal(checked, 2);
   });
 });

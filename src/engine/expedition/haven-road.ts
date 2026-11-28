@@ -14,7 +14,9 @@ import {
   HAVEN_TEAM,
   HAVEN_VULTURE_ALLIES,
 } from '../constants.ts';
-import { getEnemy, HAVEN_JOURNEY, HAVEN_VULTURES } from '../content/index.ts';
+import { getEnemy, HAVEN_JOURNEY, HAVEN_LOST, HAVEN_VULTURES } from '../content/index.ts';
+import { lostText } from '../lost.ts';
+import { Rng } from '../rng.ts';
 import { addChronicle } from '../chronicle.ts';
 import { generateSurvivor } from '../generator.ts';
 import { fillRoles } from '../text.ts';
@@ -185,6 +187,7 @@ export function playHavenRoad(sim: Sim, state: GameState, newMember: (s: Survivo
   const words = won ? HAVEN_JOURNEY.won : HAVEN_JOURNEY.lost;
   startBeat(sim, 'discovery', words.title);
   const freed: Survivor[] = [];
+  let lostOne: Survivor | undefined;
   if (won) {
     say(sim, words.lines[0]!, { tone: 'good' });
     say(sim, words.lines[1]!);
@@ -195,6 +198,12 @@ export function playHavenRoad(sim: Sim, state: GameState, newMember: (s: Survivo
       freed.push(person);
     }
     say(sim, `${capitalize(numberWord(n))} of them can walk.`, { tone: 'good' });
+    // The one the Depot lost is among them (3.17.0): on their own dice, so nothing above changes.
+    lostOne = sim.state.lost ? freeTheLost(sim, day) : undefined;
+    if (lostOne) {
+      freed.unshift(lostOne);
+      say(sim, lostText(HAVEN_LOST.atTheGate, sim.state.lost!), { tone: 'good' });
+    }
     say(sim, words.lines[2]!);
     if (vultures.length > 0) say(sim, HAVEN_JOURNEY.won.vultures);
     for (const res of ['meds', 'tech', 'scrap'] as const) addLoot(sim, res, sim.rng.int(HAVEN_STORES[res][0], HAVEN_STORES[res][1]));
@@ -208,6 +217,24 @@ export function playHavenRoad(sim: Sim, state: GameState, newMember: (s: Survivo
 
   at(sim, HAVEN_ROAD_MINUTES.home);
   return {
-    end: { won, ...(dreamer ? { shot: dreamer.id } : {}), vultures: vultures.length > 0, ...(freed.length > 0 ? { freed } : {}) },
+    end: { won, ...(dreamer ? { shot: dreamer.id } : {}), vultures: vultures.length > 0, ...(freed.length > 0 ? { freed } : {}), ...(lostOne ? { lost: lostOne.id } : {}) },
   };
+}
+
+/**
+ * The one the Depot lost, found among the wards (3.17.0): their name, the family name of the one who lost them,
+ * an age to fit (a sister or brother near theirs, a son or daughter a generation down), thin and worn.
+ */
+function freeTheLost(sim: Sim, day: number): Survivor | undefined {
+  const lost = sim.state.lost;
+  if (!lost) return undefined;
+  const rng = new Rng(`lost:${sim.state.seed}:freed`);
+  const person = generateSurvivor(sim.state, rng, { day, pronouns: lost.sex });
+  const of = [...sim.state.survivors, ...sim.state.memorial, ...sim.state.departed].find((s) => s.id === lost.of);
+  const age = of?.age ?? 30;
+  person.firstName = lost.name;
+  person.lastName = lost.ofLast;
+  person.age = Math.max(16, lost.relation === 'sister' || lost.relation === 'brother' ? age + rng.int(-6, 6) : age - rng.int(18, 28));
+  person.hp = Math.max(1, Math.round(maxHp(person) * 0.4));
+  return person;
 }
