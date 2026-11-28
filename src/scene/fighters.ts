@@ -881,6 +881,45 @@ export const DRAWN_ENEMIES: readonly string[] = [
 ];
 
 /** The guild's dog at the gate (§9.8), facing right like the people. */
+/**
+ * A deer at the water's edge, head down, drinking (4c: the Bog King's first sight, until there is no deer).
+ * Not an enemy: something a scene puts on the stage. Facing right.
+ */
+export function deerSvg(): string {
+  const coat = '#a07a52';
+  const pale = '#e2cfac';
+  const dark = darken(coat, 0.2);
+  return (
+    ellipse(2, 0, 20, 2.6, '#1d1915', 'stroke="none" opacity="0.25"') +
+    // The far legs, thin; the white tail up; the body; the near legs.
+    limb(-11, -25, -12, -1, dark, 1.8) +
+    limb(9, -25, 11, -1, dark, 1.8) +
+    pathEl('M -15 -33 Q -20 -38 -17 -30 Z', pale, THIN) +
+    ellipse(-2, -30, 15, 7, coat, STROKE) +
+    pathEl('M -12 -26 Q -2 -22 9 -26', 'none', `stroke="${pale}" stroke-width="2.2" stroke-linecap="round"`) +
+    limb(-7, -25, -8, -1, coat, 2) +
+    limb(12, -25, 15, -1, coat, 2) +
+    // The neck curving down to the water, the head drinking, its ears up and back.
+    pathEl('M 6 -35 Q 18 -34 23 -13 L 18 -11 Q 13 -26 4 -26 Z', coat, STROKE) +
+    poly([[18, -15], [13, -21], [19, -18]], dark, THIN) +
+    poly([[21, -15], [19, -22], [23, -17]], coat, THIN) +
+    `<g transform="rotate(-28 22 -7)">${ellipse(22, -7, 3.6, 6.2, coat, STROKE)}${ellipse(22, -2.2, 2.4, 1.8, dark, NONE)}</g>` +
+    circle(20.6, -9.5, 0.9, INK, NONE)
+  );
+}
+
+/** A food-court table floating on the water, tipped, its legs up (4c: what the Snapper takes under). Facing right. */
+export function tableSvg(): string {
+  return (
+    ellipse(0, 0, 18, 2.4, '#1d1915', 'stroke="none" opacity="0.2"') +
+    `<g transform="rotate(-14)">` +
+    limb(-8, -6, -10, -16, STEEL_DARK, 2) +
+    limb(7, -6, 9, -15, STEEL_DARK, 2) +
+    rect(-16, -6, 32, 4, '#c9a56b', STROKE) +
+    `</g>`
+  );
+}
+
 export function dogSvg(): string {
   const fur = '#9a6a3c';
   const light = '#d9b98a';

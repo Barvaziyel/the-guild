@@ -8140,3 +8140,50 @@ p.is-bad {
     display: none;
   }
 }
+
+/* Smoke rising off the backdrop, and water closing over something (4c). */
+.battle .bt-puff {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bt-puff 6.2s linear infinite;
+}
+
+@keyframes bt-puff {
+  0% { transform: translate(0, 0) scale(0.45); opacity: 0; }
+  10% { opacity: 0.9; }
+  100% { transform: translate(26px, -92px) scale(3.2); opacity: 0; }
+}
+
+.battle .bt-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: bt-ring 2.2s ease-out forwards;
+}
+
+@keyframes bt-ring {
+  0% { transform: scale(0.08); opacity: 0.95; }
+  100% { transform: scale(1); opacity: 0; }
+}
+
+.battle .bt-drop {
+  opacity: 0;
+  animation: bt-drop 0.75s cubic-bezier(0.3, 0.6, 0.6, 1) forwards;
+}
+
+@keyframes bt-drop {
+  0% { transform: translate(0, 0); opacity: 1; }
+  45% { transform: translate(calc(var(--dx) * 0.6), var(--up)); opacity: 1; }
+  100% { transform: translate(var(--dx), 2px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .battle .bt-puff {
+    animation: none;
+    opacity: 0.5;
+  }
+
+  .battle .bt-drop {
+    display: none;
+  }
+}

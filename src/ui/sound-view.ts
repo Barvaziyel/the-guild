@@ -244,6 +244,8 @@ const VOICES: Record<string, readonly [SoundId, SoundId, SoundId]> = {
   servo: ['servo', 'servo2', 'servo3'],
 };
 const HURTS: readonly SoundId[] = ['hurt', 'hurt2', 'hurt3'];
+/** Hollows grown through with the glow: they snarl rather than groan. */
+const GLOWING: readonly string[] = ['glowing_hollow', 'the_matron', 'the_glass_man'];
 
 /**
  * Each enemy in a fight sounds like itself (3.4.1; a player fought eight hollows and they all groaned
@@ -269,6 +271,8 @@ function enemyBlow(view: FightView, index: number): { swing: SoundId; land: Soun
   if (!e) return { swing: 'swing', land: 'blunt' };
   const { variant, rate } = enemyVoice(index);
   if (e.type === 'feral') return { swing: VOICES.snarl![variant], land: 'bite', rate };
+  // The glowing ones snarl, low (3.16.0, a real dog; Aviel: "can be used for many creatures including glows").
+  if (GLOWING.includes(e.kind)) return { swing: VOICES.snarl![variant], land: 'blunt', rate: Math.round(rate * 0.8 * 100) / 100 };
   if (e.type === 'hollow' || e.kind === 'the_shepherd') return { swing: VOICES.groan![variant], land: 'blunt', rate };
   if (e.type === 'scrapbot') return { swing: VOICES.servo![variant], land: 'blunt', rate };
   if (e.kind === 'haven_orderly' || e.kind === 'raider_scav' || e.kind === 'vulture_scav') return { swing: 'swing2', land: 'blade', rate };

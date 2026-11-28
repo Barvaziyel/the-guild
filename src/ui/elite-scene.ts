@@ -36,11 +36,20 @@ interface Staging {
   lookY: number;
   /** Low to the ground: its name goes up top, over the sky, not across it. */
   low?: boolean;
-  /** Something of it seen before it comes on: rings on the water, a glint and a shot, a light far off. */
-  glimpse?: 'rings' | 'shot' | 'far';
+  /**
+   * Something of it seen before it comes on: the rings where it went under, a glint and a shot, a light far
+   * off; or what it takes under while the line is read (Aviel, 2026-11-28: as the line says), a floating table
+   * or a deer drinking at the edge, gone at `under` seconds with a splash and rings spreading.
+   */
+  glimpse?: 'rings' | 'shot' | 'far' | 'table' | 'deer';
+  under?: number;
+  /** Smoke rising off its place all the while (the Butcher's smokehouse behind the barn). */
+  smoke?: { x: number; y: number; scale: number };
   ambience: AmbienceMix;
   /** Its sign; its steps, from when it starts to come on; its call, as its name comes down. */
   sight: Cue[];
+  /** What it says as it turns up at a fight, over a loudspeaker (Bravo Six): its `met` line, heard. */
+  says?: Cue[];
   steps: Cue[];
   call: Cue[];
 }
@@ -84,9 +93,9 @@ export const STAGING: Record<string, Staging> = {
     ambience: OUT,
     sight: [
       { id: 'howl', gain: 0.55, rate: 0.95, delay: 0.6 },
-      { id: 'bark', gain: 0.35, delay: 2.4 },
-      { id: 'bark', gain: 0.3, rate: 1.12, delay: 2.75 },
-      { id: 'snarl2', gain: 0.25, delay: 3.1 },
+      { id: 'bark', gain: 0.4, delay: 2.5 },
+      { id: 'bark', gain: 0.3, rate: 1.1, delay: 3.3 },
+      { id: 'snarl2', gain: 0.3, delay: 4.1 },
     ],
     steps: [{ id: 'snarl', gain: 0.45, delay: 1.1 }],
     call: [{ id: 'howl' }],
@@ -99,6 +108,7 @@ export const STAGING: Record<string, Staging> = {
     facing: 1,
     seconds: 3.0,
     lookY: 168,
+    smoke: { x: 120, y: 76, scale: 1 },
     ambience: OUT,
     sight: [
       { id: 'creak', gain: 0.45, delay: 1.0 },
@@ -123,12 +133,13 @@ export const STAGING: Record<string, Staging> = {
     steps: nearer('shuffle', 3, 0.3, 1.0, 0.4, 0.7),
     call: [{ id: 'bell' }],
   },
-  // A table sinks without a sound; then the rings, and up out of them, the Snapper.
+  // A table floating on the lake sinks without a sound; then the rings, and up out of them, the Snapper.
   the_snapper: {
     comes: 'rises',
     lookY: 198,
     low: true,
-    glimpse: 'rings',
+    glimpse: 'table',
+    under: 3.2,
     ambience: INSIDE,
     sight: [],
     steps: [{ id: 'surface', delay: 0.2 }],
@@ -161,10 +172,8 @@ export const STAGING: Record<string, Staging> = {
     ambience: { ...OUT, wind: 0.35, birds: 0 },
     sight: nearer('creak', 3, 0.8, 1.1, 0.4, 0.3, 1.5),
     steps: nearer('shuffle', 3, 0.3, 1.05, 0.4, 0.7),
-    call: [
-      { id: 'clap' },
-      { id: 'clap', gain: 0.9, delay: 0.25 },
-    ],
+    // A growl, low: her claps sounded like shots over the music (Aviel, 2026-11-28).
+    call: [{ id: 'growl', rate: 0.95 }],
   },
   // A siren, every sentry stopping, and the Warden rolling out from the plant.
   the_warden: {
@@ -186,9 +195,10 @@ export const STAGING: Record<string, Staging> = {
     comes: 'rises',
     lookY: 200,
     low: true,
-    glimpse: 'rings',
+    glimpse: 'deer',
+    under: 3.0,
     ambience: SWAMP,
-    sight: [{ id: 'splash', gain: 0.7, delay: 1.6 }],
+    sight: [{ id: 'splash', gain: 0.75, delay: 3.0 }],
     steps: [{ id: 'surface', delay: 0.2 }],
     call: [
       { id: 'snarl3', rate: 0.6 },
@@ -202,7 +212,9 @@ export const STAGING: Record<string, Staging> = {
     seconds: 3.4,
     lookY: 186,
     ambience: BARE,
-    sight: [{ id: 'loudspeaker', gain: 0.9, delay: 0.5 }],
+    // The loudspeaker saying it, a machine's voice muffled like the radio's (Aviel, 2026-11-28).
+    sight: [{ id: 'halt_long', delay: 0.5 }],
+    says: [{ id: 'halt_short', delay: 0.2 }],
     steps: [{ id: 'servo2', gain: 0.5, delay: 0.1 }, ...nearer('stomp', 5, 0.3, 0.66, 0.3, 0.9, 0.85)],
     call: [
       { id: 'servo3', gain: 0.7 },
@@ -235,7 +247,7 @@ export const STAGING: Record<string, Staging> = {
     steps: [...nearer('stomp', 4, 0.5, 0.85, 0.3, 0.7, 0.9), { id: 'chime', gain: 0.35, delay: 1.8 }],
     call: [
       { id: 'chime', rate: 0.9 },
-      { id: 'zap', gain: 0.5, delay: 0.1 },
+      { id: 'growl', gain: 0.8, rate: 0.8, delay: 0.1 },
     ],
   },
 };
@@ -251,6 +263,27 @@ function fighter(def: EnemyDef, under = false): StageFighter {
 
 const key = (t: number, p: Spot, pose: ExtraPose, hidden = false): ExtraKey => ({ t, x: p.x, y: p.y, scale: p.scale, pose, ...(hidden ? { hidden } : {}) });
 
+/** Something a scene puts on the stage that isn't a fighter: a deer, a table. */
+function prop(kind: 'deer' | 'table'): StageFighter {
+  return { key: `x:${kind}`, side: 'enemy', label: kind, title: kind, hp: 1, maxHp: 1, state: 'up', kind };
+}
+
+/**
+ * What goes under in the first shot, where the elite will come up: there while the line is read, then
+ * pulled under at `at` (a jolt, down, gone), with a splash and rings spreading.
+ */
+function takenUnder(kind: 'deer' | 'table', to: Spot, at: number): { extra: StageExtra; rings: NonNullable<StageModel['rings']> } {
+  const p = kind === 'deer' ? { x: to.x, y: to.y - 6, scale: 1.5 } : { x: to.x, y: to.y - 10, scale: 1.6 };
+  const bob = { ...p, y: p.y - 1.5 };
+  const keys: ExtraKey[] =
+    kind === 'deer'
+      ? [key(0, p, 'stand'), key(at - 0.08, p, 'stand'), key(at + 0.04, { ...p, y: p.y + 4 }, 'hit'), key(at + 0.3, { ...p, y: p.y + 16, scale: p.scale * 0.85 }, 'stand', true)]
+      : // Floating, bobbing a little, then gone all at once.
+        [key(0, p, 'stand'), key(1, bob, 'stand'), key(2, p, 'stand'), key(at - 0.05, bob, 'stand'), key(at + 0.25, { ...p, y: p.y + 12, scale: p.scale * 0.9 }, 'stand', true)];
+  // The deer goes with a splash; the table, as the line says, without a sound: only the rings.
+  return { extra: { fighter: prop(kind), x: p.x, y: p.y, scale: p.scale, facing: -1, keys }, rings: [{ x: to.x, y: to.y - 4, at: at + 0.02, scale: 1.2, splash: kind === 'deer' }] };
+}
+
 /** The first shot: its place, and the sign of it, under the line of what was seen. */
 function signShot(def: EnemyDef, how: Staging): SceneShot {
   const place = def.elite!.place;
@@ -260,12 +293,18 @@ function signShot(def: EnemyDef, how: Staging): SceneShot {
   const to = how.to ?? SPOT;
   const model: StageModel = { place, crew: [], enemies: [], targets: [], scene: true };
   // Where the camera drifts while nothing's there yet: toward where it'll come from, or the rings, or the mast.
-  const toward = how.glimpse === 'shot' ? { x: MAST_TOP.x, y: 70 } : how.comes === 'rises' ? { x: to.x, y: to.y - 18 } : { x: how.from!.x, y: how.from!.y - 22 };
+  const toward = how.glimpse === 'shot' ? { x: MAST_TOP.x, y: 70 } : how.comes === 'rises' ? { x: to.x, y: to.y - 24 } : { x: how.from!.x, y: how.from!.y - 22 };
   model.camera = [
     { t: 0, scale: 1 },
     { t: len, scale: how.glimpse === 'shot' ? 1.3 : 1.18, ...toward },
   ];
   if (how.glimpse === 'rings') model.enemies = [fighter(def, true)];
+  if (how.glimpse === 'deer' || how.glimpse === 'table') {
+    const { extra, rings } = takenUnder(how.glimpse, to, how.under ?? 3);
+    model.extras = [extra];
+    model.rings = rings;
+  }
+  if (how.smoke) model.smoke = [how.smoke];
   if (how.glimpse === 'shot') model.shot = { ...MAST_TOP, to: SHOT_LANDS, at: 1.75 };
   if (how.glimpse === 'far') {
     // Far off on the plain, small and bright, walking.
@@ -282,7 +321,7 @@ function signShot(def: EnemyDef, how: Staging): SceneShot {
 }
 
 /** The second shot: it comes on, the camera goes in, its call, and its name comes down. */
-function comesOnShot(def: EnemyDef, how: Staging, text: string): SceneShot {
+function comesOnShot(def: EnemyDef, how: Staging, text: string, atFight = false): SceneShot {
   const to = how.to ?? SPOT;
   const facing = how.facing ?? -1;
   let keys: ExtraKey[];
@@ -312,6 +351,7 @@ function comesOnShot(def: EnemyDef, how: Staging, text: string): SceneShot {
     targets: [],
     scene: true,
     extras: [it],
+    ...(how.smoke ? { smoke: [how.smoke] } : {}),
     camera: [
       { t: 0, scale: 1 },
       { t: Math.max(0, arrived - 0.3), scale: 1 },
@@ -326,7 +366,7 @@ function comesOnShot(def: EnemyDef, how: Staging, text: string): SceneShot {
     stamp: { at: stampAt, title: def.name, sub: getLocation(def.elite!.place).name, ...(how.low ? { top: true } : {}) },
     sound: {
       ambience: how.ambience,
-      cues: [...how.steps, ...later(how.call, callAt), { id: 'stamp', delay: stampAt }],
+      cues: [...(atFight ? (how.says ?? []) : []), ...how.steps, ...later(how.call, callAt), { id: 'stamp', delay: stampAt }],
       // No music until its name comes down, and then a sting: a roll and a swell into a hit on the stamp,
       // brass calling over drums, a second hit, and the chord ringing out.
       music: [{ id: null, at: 0 }],
@@ -360,6 +400,6 @@ export function eliteFightScene(state: GameState, run: Run, fight: LedFight): Sc
     .map((l) => l.text)
     .find((t) => t.startsWith(start));
   const shots = eliteSightShown(state, def.id) ? [] : [signShot(def, how)];
-  shots.push(comesOnShot(def, how, said ?? def.description));
+  shots.push(comesOnShot(def, how, said ?? def.description, said !== undefined));
   return shots;
 }

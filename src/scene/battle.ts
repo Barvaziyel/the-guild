@@ -7,7 +7,7 @@
  */
 import { BACKDROP_PLACES, HORIZON, STAGE_H, STAGE_W, TOWER_DECK, backdropSvg } from './backdrops.ts';
 import { BONE, INK, circle, ellipse, escapeAttr, line, pathEl, poly, rect } from './draw.ts';
-import { DRAWN_ENEMIES, crewBody, dogSvg, enemyBody, enemyHeight, enemyMuzzle, muzzle, personSvg } from './fighters.ts';
+import { DRAWN_ENEMIES, crewBody, deerSvg, dogSvg, enemyBody, enemyHeight, enemyMuzzle, muzzle, personSvg, tableSvg } from './fighters.ts';
 import type { FigureLook } from './model.ts';
 
 export { BACKDROP_PLACES, DRAWN_ENEMIES, STAGE_H, STAGE_W };
@@ -114,6 +114,10 @@ export interface StageModel {
   camera?: CameraKey[];
   /** A scene before a fight rather than the fight: no names, bars or marks, and nothing to tap. */
   scene?: boolean;
+  /** Smoke rising from a point on the backdrop all the while (4c: the Butcher's smokehouse behind the barn). */
+  smoke?: { x: number; y: number; scale: number }[];
+  /** Water closing over something (4c): a splash at `at` seconds in, then rings spreading out across it. */
+  rings?: { x: number; y: number; at: number; scale: number; splash?: boolean }[];
 }
 
 /** Someone placed by hand on the stage, outside the ranks. */
@@ -341,6 +345,9 @@ function nerveMeter(nerve: number): string {
 /** The drawing of one fighter facing right, before it's turned around or laid down. */
 function body(f: StageFighter): { svg: string; scale: number; height: number; muzzle: [number, number] } {
   if (f.kind === 'dog') return { svg: dogSvg(), scale: 0.9, height: 34, muzzle: [24, -22] };
+  // Not fighters: what a scene puts on the stage (4c).
+  if (f.kind === 'deer') return { svg: deerSvg(), scale: 1, height: 36, muzzle: [26, -6] };
+  if (f.kind === 'table') return { svg: tableSvg(), scale: 1, height: 16, muzzle: [0, -8] };
   if (f.side === 'crew' && f.look) {
     const b = crewBody(f.look, f.weapon);
     return { svg: personSvg(b), scale: 1, height: 64, muzzle: muzzle(b.held) };
@@ -499,6 +506,7 @@ function sceneLength(model: StageModel): number {
   if (model.shot?.at !== undefined) t = Math.max(t, model.shot.at + 1);
   for (const a of model.arrive ?? []) t = Math.max(t, a.at + a.stagger * a.keys.length + a.seconds);
   for (const c of model.camera ?? []) t = Math.max(t, c.t);
+  for (const r of model.rings ?? []) t = Math.max(t, r.at + 2);
   return Math.round((t + 1) * 10) / 10;
 }
 
@@ -814,6 +822,8 @@ export function stageSvg(model: StageModel): string {
     `<g class="${model.effect?.big ? 'bt-world bt-quake' : sh?.at !== undefined ? `bt-world bt-shot${Math.round(sh.at * 100)}-j` : 'bt-world'}">` +
     backdropSvg(model.place) +
     `<rect x="0" y="${HORIZON}" width="${STAGE_W}" height="${STAGE_H - HORIZON}" fill="#1d1915" opacity="0.08"/>` +
+    (model.smoke ?? []).map(smokeSvg).join('') +
+    (model.rings ?? []).map(ringsSvg).join('') +
     figures +
     '</g>' +
     shot +
@@ -824,6 +834,37 @@ export function stageSvg(model: StageModel): string {
     effectLayer(model, spots) +
     '</svg>'
   );
+}
+
+/**
+ * Smoke rising from a point and drifting off with the wind (4c): soft puffs, each growing and fading as it
+ * goes up, already rising when the stage comes up. Moved by `.bt-puff` in styles.css.
+ */
+function smokeSvg(s: { x: number; y: number; scale: number }): string {
+  let puffs = '';
+  for (let i = 0; i < 14; i++) {
+    const r = (5 + (i % 4) * 1.6) * s.scale;
+    puffs += `<circle class="bt-puff" cx="${n1(s.x + ((i * 5) % 7) - 3)}" cy="${n1(s.y)}" r="${n1(r)}" fill="${i % 2 ? '#7d7670' : '#958d84'}" style="animation-delay:-${((i * 6.2) / 14).toFixed(2)}s"/>`;
+  }
+  return `<defs><filter id="bt-soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${n1(2.2 * s.scale)}"/></filter></defs><g filter="url(#bt-soft)" opacity="0.85">${puffs}</g>`;
+}
+
+/**
+ * Water closing over something (4c): a splash at `at`, drops thrown up and falling back, then three rings
+ * spreading out and fading, one after another. Moved by `.bt-ring` and `.bt-drop` in styles.css.
+ */
+function ringsSvg(r: { x: number; y: number; at: number; scale: number; splash?: boolean }): string {
+  let out = '';
+  for (let k = 0; k < 3; k++) {
+    out += `<ellipse class="bt-ring" cx="${n1(r.x)}" cy="${n1(r.y)}" rx="${n1(44 * r.scale)}" ry="${n1(8 * r.scale)}" fill="none" stroke="#e4f2c4" stroke-width="2.2" style="animation-delay:${(r.at + 0.15 + k * 0.45).toFixed(2)}s"/>`;
+  }
+  // Drops thrown up, unless it went under without a sound.
+  for (let k = 0; k < (r.splash === false ? 0 : 7); k++) {
+    const dx = (k - 3) * 6 * r.scale;
+    const up = (14 + ((k * 7) % 5) * 3) * r.scale;
+    out += `<circle class="bt-drop" cx="${n1(r.x + dx * 0.3)}" cy="${n1(r.y - 2)}" r="${n1(1.4 * r.scale)}" fill="#dfeec0" style="--dx:${n1(dx)}px;--up:${n1(-up)}px;animation-delay:${r.at.toFixed(2)}s"/>`;
+  }
+  return out;
 }
 
 /** An enemy on its own, for a card (an elite's on a place, 3.12.0): standing on the ground, facing right, read out by `label`. */

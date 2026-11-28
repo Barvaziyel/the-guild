@@ -54,10 +54,46 @@ describe('an elite’s first sight (4c, 3.16.0)', () => {
       }
       if (how.comes === 'rises') {
         assert.ok(first.hidden && !last.hidden, `${e.id} comes up out of the water`);
-        assert.ok(eliteSightScene(e.id)[0]!.model.enemies[0]!.under, `${e.id}: the rings where it went under, first`);
+        const sign = eliteSightScene(e.id)[0]!.model;
+        assert.ok(sign.enemies[0]?.under || sign.rings?.length, `${e.id}: the rings where it went under, first`);
       }
       assert.equal(e.dives !== undefined, how.comes === 'rises', `${e.id}: what goes under comes up`);
     }
+  });
+
+  test('what the line says is seen: the smokehouse smoking, the table and the deer taken under (Aviel, 2026-11-28)', () => {
+    const [sign, comes] = eliteSightScene('the_butcher');
+    assert.equal(sign!.model.smoke?.length, 1, 'smoke over the barn while the line is read');
+    assert.equal(comes!.model.smoke?.length, 1, 'and still when he comes out');
+    for (const [id, kind] of [
+      ['the_bog_king', 'deer'],
+      ['the_snapper', 'table'],
+    ] as const) {
+      const shot = eliteSightScene(id)[0]!;
+      const thing = shot.model.extras!.find((x) => x.fighter.kind === kind)!;
+      const gone = thing.keys!.at(-1)!;
+      const under = STAGING[id]!.under!;
+      assert.ok(!thing.keys![0]!.hidden && gone.hidden, `${id}: the ${kind} is there, then gone`);
+      assert.ok(gone.t > under && gone.t < under + 0.5, `${id}: gone as it's taken under`);
+      assert.ok(Math.abs(shot.model.rings![0]!.at - under) < 0.1, `${id}: the rings spread from there`);
+      assert.ok(under < shot.ms / 1000 - 2, `${id}: and there's time to see them`);
+      assert.match(stageSvg(shot.model), /bt-ring/);
+    }
+    // The deer goes with a splash; the table, as the line says, without a sound.
+    assert.ok(eliteSightScene('the_bog_king')[0]!.sound.cues.some((c) => c.id === 'splash' && c.delay === STAGING.the_bog_king!.under));
+    assert.deepEqual(eliteSightScene('the_snapper')[0]!.sound.cues, []);
+  });
+
+  test('Bravo Six’s loudspeaker says its line, muffled; at a fight, how it turns up; nobody else speaks (Aviel, 2026-11-28)', () => {
+    assert.ok(eliteSightScene('bravo_six')[0]!.sound.cues.some((c) => c.id === 'halt_long'));
+    const state = openGame('bravo');
+    seenEliteSight(state, 'bravo_six');
+    const bravo = ELITES.find((e) => e.id === 'bravo_six')!;
+    const atFight = eliteFightScene(state, runWith(bravo.elite!.met), { elite: 'bravo_six', fromBeat: 1, at: 0 } as unknown as LedFight)!;
+    assert.ok(atFight[0]!.sound.cues.some((c) => c.id === 'halt_short'));
+    assert.ok(!eliteSightScene('bravo_six')[1]!.sound.cues.some((c) => c.id.startsWith('halt')), 'not under what it is');
+    for (const e of ELITES.filter((x) => x.id !== 'bravo_six'))
+      for (const shot of eliteSightScene(e.id)) assert.ok(!shot.sound.cues.some((c) => c.id.startsWith('halt')), e.id);
   });
 
   test('every sound is one there is, and nobody speaks', () => {
