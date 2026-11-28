@@ -21,7 +21,8 @@ import {
   HAVEN_HINT_GAP,
   HAVEN_VULTURES_CHANCE,
 } from './constants.ts';
-import { HAVEN_BROADCAST, HAVEN_CLUES, HAVEN_DREAMER, HAVEN_HINTS, HAVEN_ROAD, HAVEN_VULTURES, type HavenClue, type HavenHint } from './content/haven.ts';
+import { HAVEN_BROADCAST, HAVEN_CLUES, HAVEN_DREAMER, HAVEN_HINTS, HAVEN_LOST, HAVEN_ROAD, HAVEN_VULTURES, type HavenClue, type HavenHint } from './content/haven.ts';
+import { lostText, nameTheLost, passThePromise, promiseKeeper } from './lost.ts';
 import { getLocation } from './content/index.ts';
 import { atDepot, buildingDef } from './depot/buildings.ts';
 import { childrenOf } from './family.ts';
@@ -33,10 +34,45 @@ import { Rng } from './rng.ts';
 import { fillRoles } from './text.ts';
 import type { GameState, HavenFound, HavenHeard, HavenHintSource, HavenNews, HavenState, RunPlan, Survivor } from './types.ts';
 
-/** Haven from the broadcast on: an empty file. Does nothing if it's started already. */
-export function startHaven(state: GameState, day: number): HavenState {
-  state.haven ??= { day, found: [], tries: {}, heard: [], seen: { found: 0, heard: 0 } };
-  return state.haven;
+/**
+ * Haven from the broadcast on: an empty file. Does nothing if it's started already. The broadcast names someone the
+ * Depot lost (3.17.0): whoever keeps that promise hears it, and is the one who will go east to find them.
+ */
+export function startHaven(state: GameState, day: number, onTheAir = true): HavenState {
+  if (state.haven) return state.haven;
+  const haven: HavenState = { day, found: [], tries: {}, heard: [], seen: { found: 0, heard: 0 } };
+  state.haven = haven;
+  // `onTheAir` false: heard as a guild from before 3.17.0 heard it, with nobody named (tests of that).
+  if (!onTheAir) return haven;
+  const lost = nameTheLost(state, day);
+  passThePromise(state, day);
+  const keeper = promiseKeeper(state);
+  if (lost && keeper) {
+    haven.dreamer = { id: keeper.id, day };
+    addChronicle(keeper, day, lostText(HAVEN_LOST.heard, lost), ['haven']);
+  }
+  return haven;
+}
+
+/**
+ * The words for the one who goes (§9.11): going east to find the one the Depot lost (3.17.0) when there is one,
+ * the name filled in; otherwise as they were.
+ */
+export function dreamerWords(state: GameState): Omit<typeof HAVEN_DREAMER, 'forLost'> {
+  const lost = state.lost;
+  if (!lost) return HAVEN_DREAMER;
+  const f = HAVEN_DREAMER.forLost;
+  const fill = (text: string): string => lostText(text, lost);
+  return {
+    ...HAVEN_DREAMER,
+    lines: HAVEN_DREAMER.lines.map((l) => ({ ...l, text: fill(f.lines[l.id] ?? l.text) })),
+    run: fill(f.run),
+    night: fill(f.night),
+    said: fill(f.said),
+    note: fill(f.note),
+    learned: fill(f.learned),
+    reason: fill(f.reason),
+  };
 }
 
 export function getClue(id: string): HavenClue {
@@ -149,8 +185,18 @@ function file(state: GameState, id: string, day: number, by?: Survivor, at?: str
     addGuildLog(state, day, `${title} points the way to ${getLocation(next.where.locationId).name.replace(/^The /, 'the ')}. It’s on the map now.`, ['discovery', next.where.locationId]);
   }
   if (havenRoadOpen(state) && HAVEN_ROAD.includes(id)) addGuildLog(state, day, 'They know where Haven is now, and how to get in.', ['haven']);
+  // The one the Depot lost is on Haven's list (3.17.0).
+  const lost = state.lost;
+  if (id === LOST_ON_THE_LIST && lost) {
+    addGuildLog(state, day, lostText(HAVEN_LOST.intake, lost), ['haven', id]);
+    const keeper = promiseKeeper(state);
+    if (keeper) addChronicle(keeper, day, lostText(HAVEN_LOST.intakeChronicle, lost), ['haven', id]);
+  }
   return found;
 }
+
+/** The clue the one the Depot lost is named on (3.17.0). */
+export const LOST_ON_THE_LIST = 'intake_list';
 
 /** A title inside a sentence: "the engineer’s logbook", but "Red Hand’s ledger". */
 function lower(title: string): string {
@@ -338,10 +384,16 @@ function couldGo(state: GameState, s: Survivor, day: number): boolean {
 function playDreamer(state: GameState, day: number): boolean {
   const haven = state.haven!;
   let d = haven.dreamer;
-  // Dead, or gone another way, before it came to it: it may get hold of someone else.
+  // Dead, or gone another way, before it came to it: whoever they made a promise to keeps it (3.17.0); without
+  // one, it may get hold of someone else.
   if (d && d.gone === undefined && !state.survivors.some((s) => s.id === d!.id)) {
-    delete haven.dreamer;
-    d = undefined;
+    const lost = state.lost;
+    const heir = lost && (lost.heir?.id ?? lost.of) === d.id ? passThePromise(state, day) : undefined;
+    if (heir) d = haven.dreamer = { id: heir.id, day };
+    else {
+      delete haven.dreamer;
+      d = undefined;
+    }
   }
   if (d?.gone !== undefined) return false;
   const known = cluesKnown(state);
@@ -354,14 +406,14 @@ function playDreamer(state: GameState, day: number): boolean {
   }
   const s = state.survivors.find((x) => x.id === d!.id)!;
   if (d.ready === undefined) {
-    const next = HAVEN_DREAMER.lines.find((l) => !haven.heard.some((h) => h.id === l.id));
+    const next = dreamerWords(state).lines.find((l) => !haven.heard.some((h) => h.id === l.id));
     if (!next || havenRoadOpen(state)) {
       d.ready = day;
       return false;
     }
     if (next.tier > known || !atDepot(s) || !hintDue(state, day) || !rng.chance(HAVEN_DREAMER_CHANCE)) return false;
     hear(state, { id: next.id, day, text: fillRoles(next.text, { a: s }), source: 'fire' }, true);
-    if (next === HAVEN_DREAMER.lines.at(-1)) d.ready = day;
+    if (next.id === HAVEN_DREAMER.lines.at(-1)!.id) d.ready = day;
     return true;
   }
   if (day - d.ready < HAVEN_DREAMER_WAIT || s.status === 'away') return false;
@@ -374,12 +426,13 @@ function goEast(state: GameState, s: Survivor, day: number, at?: string, saw: st
   const haven = state.haven!;
   haven.dreamer!.gone = day;
   haven.found.push({ id: HAVEN_DREAMER.id, day, ...(at ? { at } : {}) });
-  if (!at) addGuildLog(state, day, fillRoles(HAVEN_DREAMER.night, { a: s }), ['haven', s.id]);
+  const words = dreamerWords(state);
+  if (!at) addGuildLog(state, day, fillRoles(words.night, { a: s }), ['haven', s.id]);
   for (const id of saw) {
     const o = state.survivors.find((x) => x.id === id);
     if (o) addChronicle(o, day, fillRoles(HAVEN_DREAMER.saw, { a: s }), ['haven', s.id]);
   }
-  leaveGuild(state, s, day, HAVEN_DREAMER.reason, new Rng(`haven:${state.seed}:gone`));
+  leaveGuild(state, s, day, fillRoles(words.reason, { a: s }), new Rng(`haven:${state.seed}:gone`));
 }
 
 /**

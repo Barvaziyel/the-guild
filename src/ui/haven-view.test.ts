@@ -13,7 +13,7 @@ const T0 = Date.UTC(2026, 10, 16, 8);
 /** Heard of Haven; `mapped`, with every place on the map, so no lead is hidden for want of one. */
 function heard(seed: string, mapped = true): GameState {
   const state = newGame({ seed, now: T0 });
-  startHaven(state, 2);
+  startHaven(state, 2, false);
   if (mapped) for (const loc of LOCATIONS) state.locations[loc.id] = { ...state.locations[loc.id]!, discovered: true };
   return state;
 }

@@ -243,6 +243,9 @@ const MIGRATIONS: Record<number, (save: Record<string, unknown>) => void> = {
     // of count as shown.
     save.eliteSights = Object.keys((save.elites as Record<string, unknown> | undefined) ?? {});
   },
+  // Someone the Depot lost (3.17.0, `state.lost`) and what the first week heard of Haven (`story.seeds`): missing
+  // in an older save, which means nobody named and nothing heard, so there's nothing to change.
+  34: () => {},
 };
 
 export function serialize(state: GameState): string {

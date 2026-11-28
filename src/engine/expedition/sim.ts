@@ -111,8 +111,8 @@ import { firstFight } from './first-trip.ts';
 import { outpostNear } from '../outposts.ts';
 import { seating } from '../vehicles.ts';
 import { earnNickname, nameWeapon, nemesisNewsList, takenNames } from './stories.ts';
-import { findLine, getClue, havenForRun, playRunHaven, pointsLine, runHaven } from '../haven.ts';
-import { HAVEN_DREAMER, HAVEN_JOURNEY } from '../content/haven.ts';
+import { dreamerWords, findLine, getClue, havenForRun, playRunHaven, pointsLine, runHaven } from '../haven.ts';
+import { HAVEN_JOURNEY } from '../content/haven.ts';
 import { playHavenRoad, type RoadPlayed } from './haven-road.ts';
 import { resolveWounds } from './wounds.ts';
 import { rescueBeat, rescueNews } from './rescue.ts';
@@ -841,7 +841,7 @@ export function simulateRun(state: GameState, plan: RunPlan, seed: string, depar
   // The one Haven's broadcast pulled in walks off east (§9.11). They're still counted with the crew for the rest of the run, so nothing else changes.
   if (haven?.ran) {
     startBeat(sim, 'travel', 'The highway east');
-    say(sim, fillRoles(HAVEN_DREAMER.run, { a: sim.members.find((m) => m.s.id === haven.ran!.id)!.s }), { tone: 'bad' });
+    say(sim, fillRoles(dreamerWords(state).run, { a: sim.members.find((m) => m.s.id === haven.ran!.id)!.s }), { tone: 'bad' });
   }
   sim.offset =
     sim.walkingFrom !== undefined

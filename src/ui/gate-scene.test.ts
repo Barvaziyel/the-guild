@@ -14,7 +14,7 @@ function atTheGate(seed: string, vultures: boolean, dreamer = false): { state: G
     const s = state.survivors.pop()!;
     state.departed.push(s);
   }
-  startHaven(state, 1);
+  startHaven(state, 1, false);
   if (dreamer) state.haven!.dreamer = { id: state.departed[state.departed.length - 1]!.id, day: 1, ready: 1, gone: 2 };
   for (const c of HAVEN_CLUES) state.haven!.found.push({ id: c.id, day: 2 });
   state.vehicles.push({ id: 'v-van', defId: 'van', condition: 100, runs: 0 });

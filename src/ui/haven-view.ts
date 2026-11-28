@@ -21,6 +21,10 @@ import {
   vulturesWord,
   HAVEN_CLUES,
   HAVEN_DREAMER,
+  HAVEN_LOST,
+  LOST_ON_THE_LIST,
+  dreamerWords,
+  lostText,
   HAVEN_VULTURES,
   buildingDef,
   fillRoles,
@@ -126,10 +130,18 @@ export function havenView(state: GameState, seen: { found: number; heard: number
   // The one who went (§9.11): their goodbye is filed with the clues, in their name.
   const gone = havenDreamer(state);
   const them = (t: string): string => (gone ? fillRoles(t, { a: gone }) : t);
-  const title = (id: string): string => (id === HAVEN_VULTURES.id ? HAVEN_VULTURES.title : id === HAVEN_DREAMER.id ? them(HAVEN_DREAMER.title) : getClue(id).title);
-  const learned = (id: string): string => (id === HAVEN_VULTURES.id ? HAVEN_VULTURES.learned : id === HAVEN_DREAMER.id ? them(HAVEN_DREAMER.learned) : getClue(id).learned);
+  // Gone to find the one the Depot lost, when there is one (3.17.0).
+  const words = dreamerWords(state);
+  const title = (id: string): string => (id === HAVEN_VULTURES.id ? HAVEN_VULTURES.title : id === HAVEN_DREAMER.id ? them(words.title) : getClue(id).title);
+  const learned = (id: string): string => (id === HAVEN_VULTURES.id ? HAVEN_VULTURES.learned : id === HAVEN_DREAMER.id ? them(words.learned) : getClue(id).learned);
+  // The one the Depot lost is on the intake list (3.17.0).
+  const onTheList = state.lost ? ` ${lostText(HAVEN_LOST.intake, state.lost)}` : '';
   const text = (f: { id: string; at?: string }): string =>
-    f.id === HAVEN_VULTURES.id ? HAVEN_VULTURES.text : f.id === HAVEN_DREAMER.id ? them(f.at ? HAVEN_DREAMER.said : HAVEN_DREAMER.note) : getClue(f.id).text;
+    f.id === HAVEN_VULTURES.id
+      ? HAVEN_VULTURES.text
+      : f.id === HAVEN_DREAMER.id
+        ? them(f.at ? words.said : words.note)
+        : getClue(f.id).text + (f.id === LOST_ON_THE_LIST ? onTheList : '');
   const found = haven.found.map((f, i) => {
     if (f.id === HAVEN_DREAMER.id) {
       const line = f.at ? `On the way home from ${placeIn(f.at)}, day ${f.day}.` : `Gone in the night, day ${f.day}.`;

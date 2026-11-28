@@ -5,11 +5,14 @@
  * data in content/story.ts.
  */
 import { addGuildLog } from './chronicle.ts';
-import { FIRST_WEEK, type StoryGift, type StoryGoal, type StoryStep } from './content/story.ts';
+import { FIRST_WEEK, STORY_SEEDS, type StoryGift, type StoryGoal, type StorySeed, type StoryStep } from './content/story.ts';
+import { atDepot } from './depot/buildings.ts';
+import { lostText, nameTheLost, passThePromise, promiseKeeper } from './lost.ts';
+import { Rng } from './rng.ts';
+import { fillRoles } from './text.ts';
 import { addWanderer } from './depot/recruits.ts';
 import { startHaven } from './haven.ts';
 import { dayAt, withRng } from './game.ts';
-import type { Rng } from './rng.ts';
 import { getGear, getVehicleDef } from './content/index.ts';
 import { fullName } from './text.ts';
 import { createVehicle } from './vehicles.ts';
@@ -120,6 +123,40 @@ export function claimStory(state: GameState, now: number): StoryEnding {
     startHaven(state, day);
   }
   return ending;
+}
+
+/**
+ * The first week's part of a Depot day (3.17.0, step 5): what's heard of Haven before the broadcast, one hint a
+ * step done, a day at most; and whoever keeps the promise to the one the Depot lost, kept by someone if they die.
+ */
+export function playStoryDay(state: GameState, day: number): void {
+  passThePromise(state, day);
+  const story = state.story;
+  if (!story || state.haven) return;
+  const heard = story.seeds ?? [];
+  if (heard.some((h) => h.day === day)) return;
+  const done = new Set([...FIRST_WEEK.slice(0, story.step).map((s) => s.id), ...(story.skip ?? [])]);
+  for (const seed of STORY_SEEDS) {
+    if (!done.has(seed.after) || heard.some((h) => h.id === seed.id)) continue;
+    const text = seedText(state, seed, day);
+    if (text === undefined) continue;
+    story.seeds = [...heard, { id: seed.id, day, text }];
+    addGuildLog(state, day, text, ['story', 'haven', seed.id]);
+    return;
+  }
+}
+
+/** A hint as heard: {a} someone at home, {b} the one who lost someone (settled by the stranger). Undefined if nobody's home. */
+function seedText(state: GameState, seed: StorySeed, day: number): string | undefined {
+  const lost = seed.id === 'stranger' ? nameTheLost(state, day) : state.lost;
+  const b = promiseKeeper(state);
+  if (seed.text.includes('{b.') && !b) return undefined;
+  if (seed.text.includes('{lost') && !lost) return undefined;
+  const home = state.survivors.filter((s) => atDepot(s) && s.id !== b?.id);
+  const a = home.length > 0 ? new Rng(`lost:${state.seed}:${seed.id}`).pick(home) : undefined;
+  if (seed.text.includes('{a.') && !a) return undefined;
+  const roles = { ...(a ? { a } : {}), ...(b ? { b } : {}) };
+  return lost ? lostText(seed.text, lost, roles) : fillRoles(seed.text, roles);
 }
 
 /** The player has read how the last step went. */
