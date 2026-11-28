@@ -538,7 +538,10 @@ def s_bite():
 
 
 def s_snarl():
-    return norm(fade_end(growl(0.6, 80, 1.2)), -6)
+    """A hound's snarl (3.16.0: a real dog, a snap; Aviel's pick on Pixabay). The made one is still made and
+    dropped, so the sounds after it come out the same."""
+    norm(fade_end(growl(0.6, 80, 1.2)), -6)
+    return norm(verb(taken('snarl_a'), 0.5, 0.1), -6)
 
 
 def s_groan():
@@ -608,6 +611,7 @@ def s_stare():
 
 
 def s_bark():
+    """A dog barking twice."""
     total = 0.6
     out = np.zeros(int(total * SR))
     for w in (0, 0.22):
@@ -618,7 +622,9 @@ def s_bark():
         x = bp(src, 500, 1400) + bp(src, 1600, 3000) * 0.6
         x *= np.interp(t, [0, 0.01, 0.06, d], [0, 1, 0.7, 0])
         out += at(x, w, total)
-    return norm(fade_end(verb(out, 0.6, 0.25)[: int(total * SR)]), -5)
+    norm(fade_end(verb(out, 0.6, 0.25)[: int(total * SR)]), -5)
+    # A real dog barking twice (3.16.0, Aviel's pick on Pixabay); the made one above is still made and dropped.
+    return norm(verb(taken('bark'), 0.6, 0.15), -5)
 
 
 SOUNDS = {name[2:]: fn for name, fn in globals().items() if name.startswith('s_') and callable(fn)}
@@ -651,11 +657,15 @@ def v_groan3():
 
 
 def v_snarl2():
-    return norm(fade_end(growl(0.45, 98, 1.0)), -6)
+    """A second hound's voice: a short snap (3.16.0, real)."""
+    norm(fade_end(growl(0.45, 98, 1.0)), -6)
+    return norm(verb(taken('snarl_d'), 0.5, 0.1), -6)
 
 
 def v_snarl3():
-    return norm(fade_end(growl(0.75, 64, 1.4)), -6)
+    """A third: two snarls running into each other (3.16.0, real), lower when played slower for the big ones."""
+    norm(fade_end(growl(0.75, 64, 1.4)), -6)
+    return norm(verb(taken('snarl_c'), 0.5, 0.1), -6)
 
 
 def servo_voice(f0, f1, d, clank_f):
@@ -837,12 +847,13 @@ def e_howl():
 
 
 def e_bell():
-    """The Conductor's hand bell: two short, one long."""
-    total = 2.0
+    """The Conductor's hand bell: two short, one long, and the long one rings on until it has died away (3.16.0,
+    Aviel: it ended abruptly)."""
+    total = 4.8
     out = np.zeros(int(total * SR))
-    for when, tau in [(0.0, 0.18), (0.22, 0.18), (0.55, 0.7)]:
-        out += at(bell(1180, 1.2, tau, 0.8), when, total)
-    return norm(fade_end(verb(out, 1.4, 0.45)[: int(total * SR)], 0.2), -5)
+    for when, tau, d in [(0.0, 0.18, 1.2), (0.22, 0.18, 1.2), (0.55, 1.7, 4.2)]:
+        out += at(bell(1180, d, tau, 0.8), when, total)
+    return norm(fade_end(verb(out, 1.8, 0.45)[: int(total * SR)], 0.8), -5)
 
 
 def e_clap():
@@ -1013,23 +1024,52 @@ def c_gale():
     return taken('gale')
 
 
-def c_loudspeaker():
-    """A loudspeaker on a checkpoint's tower crackling into life (4c, made until it's recorded): a pop as it's
-    keyed, the horn's hum, static, and a whine of feedback that dies away. No voice: the words are on the screen."""
-    total = 1.9
-    d = 1.35
-    t = t_(d)
-    hum = np.sign(np.sin(2 * np.pi * 120 * t)) * 0.25 + np.sin(2 * np.pi * 240 * t) * 0.2
-    hum = bp(hum, 350, 2800) * np.interp(t, [0, 0.05, d - 0.3, d], [0, 1, 0.8, 0])
-    st = radio_static(d, 0.8) * np.interp(t, [0, 0.03, 0.5, d], [0, 1, 0.55, 0.2])
-    whine = np.sin(2 * np.pi * (1650 * t + 2 * np.sin(2 * np.pi * 3 * t))) * np.interp(t, [0, 0.35, 0.6, 1.0, d], [0, 0, 0.18, 0.05, 0])
+def c_growl():
+    """A long low growl (3.16.0, a real dog, slowed and lower): the glowing ones, the Matron and the Glass Man."""
+    return fade_end(verb(speed(taken('growl'), 0.85), 1.2, 0.3), 0.5)
+
+
+def robot(name):
+    """A machine's words from voices/robot (made by robot_voice.py with espeak-ng, 3.16.0), dry."""
+    import os, subprocess
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'voices', 'robot')
+    pcm = subprocess.run(['ffmpeg', '-v', 'quiet', '-i', os.path.join(here, f'{name}.ogg'), '-f', 'f32le', '-ac', '1',
+                          '-ar', str(SR), 'pipe:1'], capture_output=True, check=True).stdout
+    return np.frombuffer(pcm, dtype='<f4').astype(float)
+
+
+def loudspeaker_voice(name):
+    """Words over Bravo Six's loudspeaker (3.16.0, Aviel: "a robotic voice muffled like the radio talk"): keyed with
+    a pop, the horn's hum and static under it, the voice muffled the way the radio's are (only 380 Hz - 1.6 kHz,
+    overdriven), ringing in the horn, and coming back off the checkpoint's walls."""
+    v = robot(name)
+    x = lp(hp(v, 380, 4), 1600, 4)
+    x = np.tanh(x / (np.abs(x).max() + 1e-9) * 4) / np.tanh(4)
+    k = int(0.0031 * SR)
+    x = x + 0.45 * np.concatenate([np.zeros(k), x[:-k]])
+    x = bp(x, 400, 2400)
+    lead, d = 0.3, len(x) / SR
+    total = lead + d + 1.1
+    t = t_(d + 0.4)
+    hum = bp(np.sign(np.sin(2 * np.pi * 120 * t)) * 0.2 + np.sin(2 * np.pi * 240 * t) * 0.15, 350, 2800) * np.interp(t, [0, 0.05, d + 0.3, d + 0.4], [0, 1, 1, 0])
+    st = radio_static(d + 0.4, 0.35) * np.interp(t, [0, 0.05, d + 0.3, d + 0.4], [0, 1, 0.8, 0])
     pop = bp(noise(0.03), 200, 3000) * env(0.03, 0.0005, 0.008)
-    x = at(pop * 1.2, 0, total) + at(hum + st + whine, 0.02, total)
-    return fade_end(verb(x, 1.5, 0.35), 0.3)
+    voice = x / (np.abs(x).max() + 1e-9)
+    out = at(pop * 1.2, 0, total) + at((hum + st) * 0.25, 0.02, total) + at(voice, lead, total) + at(voice * 0.3, lead + 0.19, total)
+    return fade_end(verb(out, 1.6, 0.35), 0.4)
 
 
-# Loudness for each (LUFS), so a footstep doesn't drown a line.
-SCENE_LOUDNESS = {'gravel_walk': -25, 'run_gravel': -23, 'creak': -26, 'match': -19, 'campfire': -24, 'scream_f': -20, 'scream_m': -20, 'stamp': -18, 'door_bang': -20, 'shot_far': -17, 'body_fall': -20, 'stomp': -19, 'gate_groan': -21, 'pull_up': -27, 'gale': -26, 'loudspeaker': -24}
+def c_halt_long():
+    """Bravo Six's loudspeaker in its first sight: 'Halt. Present papers. This is your only warning.'"""
+    return loudspeaker_voice('halt_long')
+
+
+def c_halt_short():
+    """Bravo Six's loudspeaker as it turns up at a fight: 'Halt. Present papers.'"""
+    return loudspeaker_voice('halt_short')
+
+
+SCENE_LOUDNESS = {'gravel_walk': -25, 'run_gravel': -23, 'creak': -26, 'match': -19, 'campfire': -24, 'scream_f': -20, 'scream_m': -20, 'stamp': -18, 'door_bang': -20, 'shot_far': -17, 'body_fall': -20, 'stomp': -19, 'gate_groan': -21, 'pull_up': -27, 'gale': -26, 'growl': -21, 'halt_long': -21, 'halt_short': -21}
 
 SCENE = {name[2:]: (lambda fn=fn, name=name: master(fn(), SCENE_LOUDNESS[name[2:]])) for name, fn in globals().items() if name.startswith('c_') and callable(fn)}
 

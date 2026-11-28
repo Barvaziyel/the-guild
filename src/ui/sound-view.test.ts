@@ -248,6 +248,12 @@ describe('elites in a fight (3.12.0)', () => {
     assert.deepEqual(ids(actCues(state, view, act('dive', 7)).cues), ['splash']);
     assert.deepEqual(ids(actCues(state, view, act('surface', 7)).cues), ['surface']);
     assert.deepEqual(ids(actCues(state, view, act('sweep', 6)).cues), ['burst']);
+    // The glowing ones snarl, low; a plain hollow still groans (3.16.0).
+    const blow = (i: number): { id: string; rate?: number } => actCues(state, view, act('hit', i, a!.id, { amount: 2 })).cues[0]!;
+    assert.match(blow(3).id, /^snarl/);
+    assert.ok(blow(3).rate! < enemyVoice(3).rate);
+    assert.match(blow(9).id, /^snarl/);
+    assert.match(blow(2).id, /^groan/);
     assert.deepEqual(ids(actCues(state, view, act('sweep', 9)).cues), ['swing', 'chime']);
     assert.deepEqual(actCues(state, view, act('arrive', 8)).cues, [], 'one that came to a call is heard in the call');
     for (const id of ['clang', 'splash', 'surface', 'howl', 'bell', 'clap', 'klaxon', 'whistle', 'burst', 'chime']) assert.ok(id in SPRITE, id);

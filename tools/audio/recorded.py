@@ -66,6 +66,14 @@ EFFECTS = {
     # Wind: a hard one across open ground for the scenes, a soft one for the yard's ambience.
     'gale': ('harsh-wind', 0.6, 12.9, (1, 1), 1.2, 1.5, 30, False),
     'breeze': ('soft-wind', 0.0, 8.0, (1, 1), 0.05, 0.05, 25, True),
+    # A dog snarling, many ways in one take (3.16.0, Aviel: "can be used for many creatures including glows"):
+    # a snap, two snarls running into each other, a short snap, and a long low growl.
+    'snarl_a': ('dog-snarl', 4.0, 4.9, (1, 1), 0.004, 0.15, 70, False),
+    'snarl_c': ('dog-snarl', 11.5, 12.95, (1, 1), 0.01, 0.35, 70, False),
+    'snarl_d': ('dog-snarl', 15.62, 16.25, (1, 1), 0.004, 0.15, 70, False),
+    'growl': ('dog-snarl', 5.78, 7.8, (1, 1), 0.08, 0.4, 50, False),
+    # A dog barking twice.
+    'bark': ('dog-bark', 0.1, 0.85, (1, 1), 0.003, 0.1, 90, False),
 }
 EFFECTS_OUT = os.path.join(HERE, 'recorded')
 
