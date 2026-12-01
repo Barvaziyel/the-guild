@@ -7,7 +7,7 @@ import type { AnimalKind, BuildingId, ProjectId } from '../engine/types.ts';
 import { BUILDING_BASE, BUILDING_DRAWINGS, bulbs, flame, stationHouse } from './buildings.ts';
 import { C, circle, hash, hit, ink, line, mix, pathEl, rect, tappable } from './draw.ts';
 import { figure, trader, type Work } from './figures.ts';
-import { errandFor, errandMotion, gateTimes, roadLife, skyLife, tripMotion, type Motion } from './life.ts';
+import { errandFor, errandMotion, gatherMotion, gateTimes, roadLife, skyLife, tripMotion, type Motion } from './life.ts';
 import { BUILDING_AREAS, CHILD_SPOTS, GATE, GATE_SPOTS, H, IDLE_SPOTS, PARKING_X, POST_SPOTS, PROJECT_SPOTS, RADIO_SPOTS, REST_SPOTS, W, Y, type Spot } from './layout.ts';
 import { PROJECT_BASE, PROJECT_DRAWINGS, wallRun, wallShare, type ProjectLook } from './projects.ts';
 import type { DayPhase, YardModel, YardPerson } from './model.ts';
@@ -265,6 +265,19 @@ function gateOpen(model: YardModel, clock: number): { seconds: number; elapsed: 
  * (3.2.0): people's errands and crews going through the gate, so the same
  * moment drawn again looks the same.
  */
+/** A radio on a crate, its dial glowing, for everyone to sit round. */
+function radioOnCrate(): string {
+  return (
+    `<circle cx="347" cy="196" r="16" fill="#ffcf7a" opacity="0.22" pointer-events="none"/>` +
+    rect(339, 199, 16, 7, C.wood) +
+    line(339, 202.5, 355, 202.5, 0.6) +
+    rect(340.5, 191, 13, 8, '#5b3a22') +
+    rect(342, 192.5, 7, 2.6, '#ffcf7a') +
+    circle(351, 196.5, 1.2, '#2b2420') +
+    line(352, 191, 356, 184, 0.7)
+  );
+}
+
 export function yardSvg(model: YardModel, clock = 0): string {
   const items: { y: number; svg: string }[] = [];
   const motions: Motion[] = [];
@@ -306,9 +319,16 @@ export function yardSvg(model: YardModel, clock = 0): string {
     const tall = (spot.pose === 'lie' ? 14 : 30) * size;
     const wide = (spot.pose === 'lie' ? 30 : 16) * Math.max(size, 0.8);
     let drawn = figure(p.look, spot, p.id, workFor(p, spot.pose));
+    // Walking in to the radio, the night of the broadcast (3.17.0).
+    const walkIn = p.place.kind === 'radio' ? p.place.walkIn : undefined;
     // Now and then they step away for a bit (3.2.0), but not while just coming home.
-    const errand = arriving.has(p.id) ? undefined : errandFor(p, spot);
-    if (errand) {
+    const errand = arriving.has(p.id) || walkIn ? undefined : errandFor(p, spot);
+    if (walkIn) {
+      const m = gatherMotion(p, { x: walkIn.x, y: walkIn.y, pose: 'stand', facing: 1 }, spot, walkIn.after);
+      motions.push(m);
+      items.push(...m.items);
+      drawn = `<g class="${m.homeClass}">${drawn}</g>`;
+    } else if (errand) {
       const m = errandMotion(p, spot, errand, clock);
       motions.push(m);
       items.push(...m.items);
@@ -331,6 +351,9 @@ export function yardSvg(model: YardModel, clock = 0): string {
     const label = `${projectLabels[id]}: ${look.done === 3 ? 'finished' : `${look.done} of 3 stages done${look.working ? ', work under way' : ''}`}.`;
     items.push({ y: PROJECT_BASE[id]!, svg: tappable(`p:${id}`, '#/depot/projects', label, PROJECT_DRAWINGS[id]!(look)) });
   }
+
+  // The night of the broadcast (3.17.0): the radio set out on a crate at the foot of the tower, its dial lit.
+  if (model.people.some((p) => p.place.kind === 'radio')) items.push({ y: 205, svg: radioOnCrate() });
 
   for (const a of model.animals ?? []) {
     const at = animalSpot(model, a.kind, a.keeperId);

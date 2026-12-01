@@ -1089,16 +1089,17 @@ def broadcast_voice(name):
     return np.frombuffer(pcm, dtype='<f4').astype(float)
 
 
-def over_the_air(name, static=0.18):
-    """A line on the air: the carrier's hum under it and a little static round it; crackle at the edges."""
+def over_the_air(name, static=0.04):
+    """A line on the air, with a little static of its own that swells in and out round it, so it sits in the static
+    bed under the broadcast without a jump (Aviel, 2026-12-01: "between each part there is a sharp change in the
+    static strength"). The carrier's hum is the bed's."""
     v = broadcast_voice(name)
-    lead, tail = 0.12, 0.2
+    lead, tail = 0.3, 0.4
     d = lead + len(v) / SR + tail
     t = t_(d)
-    hum = (np.sin(2 * np.pi * 120 * t) * 0.5 + np.sin(2 * np.pi * 240 * t) * 0.25) * 0.05
-    st = radio_static(d, 1.0) * static * np.interp(t, [0, 0.03, d - 0.05, d], [0, 1, 1, 0])
-    out = at(bp(hum, 100, 600), 0, d) + at(st, 0, d) + at(v * 0.9, lead, d)
-    return fade_end(out, 0.06)
+    swell = (0.5 - 0.5 * np.cos(np.pi * np.clip(t / lead, 0, 1))) * (0.5 - 0.5 * np.cos(np.pi * np.clip((d - t) / tail, 0, 1)))
+    st = radio_static(d, 1.0) * static * swell
+    return at(st, 0, d) + at(v * 0.9, lead, d)
 
 
 BROADCAST = {}

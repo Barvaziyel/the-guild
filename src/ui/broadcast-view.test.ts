@@ -27,8 +27,12 @@ describe('the night of the broadcast (3.17.0, step 5)', () => {
     const state = heard();
     const shots = broadcastShots(state);
     const lost = state.lost!;
-    // The yard at night, up close at the tower, the four of them gathered there, nobody running errands.
-    assert.match(shots[0]!.caption, /^That night everyone at the Depot crowded round the new radio/);
+    // Up close at the foot of the tower, the radio on its crate: the four of them walk in along the ground, once,
+    // one after another, from out of the picture.
+    assert.match(shots[0]!.caption, /^That night everyone at the Depot came to the foot of the new tower/);
+    assert.match(shots[0]!.svg!, /viewBox="228 30 172 300" preserveAspectRatio="xMidYMid slice"/);
+    assert.equal((shots[0]!.svg!.match(/@keyframes yg[a-z0-9]+-w\{/g) ?? []).length, 4);
+    assert.match(shots[0]!.svg!, /animation:yg[a-z0-9]+-w [\d.]+s linear 0s 1 both/);
     assert.deepEqual(shots[0]!.sound.music, [{ id: null, at: 0 }]);
     // The dial: static, its whistle, the squelch, then the four lines as Aviel recorded them, in order, captioned.
     const tuning = shots[1]!;
@@ -98,7 +102,7 @@ describe('the night of the broadcast (3.17.0, step 5)', () => {
     const one = heard();
     for (const s of one.survivors.slice(1)) s.status = 'away';
     const solo = broadcastShots(one);
-    assert.match(solo[0]!.caption, /^That night \S+ sat alone with the new radio/);
+    assert.match(solo[0]!.caption, /^That night \S+ came alone to the foot of the new tower/);
     assert.ok(!solo.some((s) => /laughs, once|Ask what they want/.test(s.caption)));
     const none = heard();
     for (const s of none.survivors) s.status = 'away';

@@ -8,7 +8,7 @@
  */
 import { HAVEN_ON_AIR, Rng, atDepot, broadcastNames, fillRoles, hasTrait, lostText, promiseKeeper, type GameState, type Survivor } from '../engine/index.ts';
 import { portraitSvg } from '../portrait/portrait.ts';
-import { AHEAD, radioSetSvg, yardSvg, type AheadId } from '../scene/index.ts';
+import { AHEAD, RADIO_SPOTS, radioSetSvg, yardSvg, type AheadId } from '../scene/index.ts';
 import { closeUp, type OpeningShot, type ShotLine } from './opening-view.ts';
 import { readingTime } from './scene-view.ts';
 import type { AmbienceMix, Cue } from './sound-view.ts';
@@ -64,20 +64,30 @@ export function broadcastShots(state: GameState): OpeningShot[] {
   const [first, second, third, fourth] = names as [string, string, string, string];
   const said = (text: string): string => `“${text}”`;
 
-  // The yard at night, everyone at home round the radio at the foot of the tower, the children with them.
+  // The foot of the tower at night, the radio set out on a crate: everyone at home walks in along the ground one after
+  // another, the children with them, and takes a place round it, the furthest places first so nobody walks
+  // through anyone. Anyone laid up stays where they are.
   const night = yardModel(state, 22);
-  const adults = night.people.filter((p) => p.place.kind !== 'child' && p.place.kind !== 'gate');
   const children = night.people.filter((p) => p.place.kind === 'child');
-  const gathered = [...home.map((s) => ({ id: s.id, look: figureLook(s), go: '', label: s.firstName })), ...children.map(({ place: _, ...p }) => p)]
-    .slice(0, 10)
-    .map((p, slot) => ({ ...p, place: { kind: 'radio' as const, slot } }));
-  const yard = { ...night, people: gathered.length > 0 ? gathered : adults, trips: [] };
+  const coming = [...home.map((s) => ({ id: s.id, look: figureLook(s), go: '', label: s.firstName })), ...children.map(({ place: _, ...p }) => p)].slice(0, RADIO_SPOTS.length);
+  const order = coming.map((_, slot) => slot).sort((a, b) => RADIO_SPOTS[b]!.x - RADIO_SPOTS[a]!.x);
+  const gap = Math.min(0.9, 3.2 / Math.max(1, coming.length - 1));
+  const gathered = coming.map((p, slot) => {
+    const spot = RADIO_SPOTS[slot]!;
+    // In along the ground in front of the radio's crate, each a little nearer or further.
+    const walkIn = { x: TOWER_FOOT.x - 14, y: 216 + (slot % 3) * 3, after: 0.4 + order.indexOf(slot) * gap };
+    return { ...p, place: { kind: 'radio' as const, slot, walkIn } };
+  });
+  const walking = new Set(gathered.map((p) => p.id));
+  const yard = { ...night, people: [...night.people.filter((p) => !walking.has(p.id)), ...gathered], trips: [] };
   const gather =
     home.length === 0
       ? 'That night the new radio crackled away to an empty yard.'
       : home.length === 1
-        ? `That night ${home[0]!.firstName} sat alone with the new radio, at the foot of the tower.`
-        : 'That night everyone at the Depot crowded round the new radio, at the foot of the tower.';
+        ? `That night ${home[0]!.firstName} came alone to the foot of the new tower, to hear what the radio could pick up.`
+        : 'That night everyone at the Depot came to the foot of the new tower, to hear what the radio could pick up.';
+  // Feet on the gravel while they walk in, one after another.
+  const steps: Cue[] = gathered.slice(0, 3).map((_, k) => ({ id: 'gravel_walk', gain: 0.35, delay: 0.5 + k * gap }));
 
   // Turning the dial: static, the whistle sweeping onto the station, the squelch opening, then the voice.
   const tuning = tuner && home.length > 1 ? `Mostly static. ${tuner.firstName} works the dial a hair at a time.` : 'Mostly static. The dial, a hair at a time.';
@@ -114,10 +124,10 @@ export function broadcastShots(state: GameState): OpeningShot[] {
     {
       svg: closeUp(yardSvg(yard, 0), TOWER_FOOT, true),
       caption: gather,
-      ms: hold(gather, 6),
-      push: { x: 62, y: 70 },
+      ms: hold(gather, 9.5),
+      push: { x: 69, y: 57 },
       // No music yet: the night, and the scene's own sounds, until Haven's tune at the end.
-      sound: { ambience: { wind: 0.45, fire: 0, crickets: 0.8, birds: 0 }, cues: [{ id: 'gravel_walk', gain: 0.35, delay: 0.4 }], music: [{ id: null, at: 0 }] },
+      sound: { ambience: { wind: 0.45, fire: 0.3, crickets: 0.8, birds: 0 }, cues: home.length > 0 ? steps : [], music: [{ id: null, at: 0 }] },
     },
     {
       svg: radioSetSvg({ tuning: true }),
@@ -127,7 +137,7 @@ export function broadcastShots(state: GameState): OpeningShot[] {
       sound: {
         ambience: INSIDE,
         cues: [
-          { id: 'static', gain: 0.9, delay: 0.1 },
+          { id: 'static', gain: 0.5, delay: 0.1 },
           { id: 'dial', delay: 0.6 },
           { id: 'squelch', delay: 3.1 },
           { id: 'on_air_line_1', delay: 3.5 },
@@ -173,10 +183,11 @@ export function broadcastShots(state: GameState): OpeningShot[] {
       sound: {
         ambience: INSIDE,
         cues: [
+          // The static goes on under it at the same level: the first bed runs out as this shot starts.
+          { id: 'static', gain: 0.5, delay: 0.1 },
           { id: 'on_air_after_1', delay: 0.4 },
           { id: 'on_air_after_2', delay: 3.6 },
           { id: 'squelch', delay: 6.3 },
-          { id: 'static', gain: 0.55, delay: 6.4 },
         ],
         music: [{ id: 'haven', at: 3.6 }],
       },
