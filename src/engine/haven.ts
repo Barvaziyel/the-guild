@@ -23,7 +23,7 @@ import {
 } from './constants.ts';
 import { HAVEN_BROADCAST, HAVEN_CLUES, HAVEN_DREAMER, HAVEN_HINTS, HAVEN_LOST, HAVEN_ROAD, HAVEN_VULTURES, type HavenClue, type HavenHint } from './content/haven.ts';
 import { lostText, nameTheLost, passThePromise, promiseKeeper } from './lost.ts';
-import { getLocation } from './content/index.ts';
+import { FIRST_WEEK, getLocation } from './content/index.ts';
 import { atDepot, buildingDef } from './depot/buildings.ts';
 import { childrenOf } from './family.ts';
 import { dayAt } from './game.ts';
@@ -44,6 +44,7 @@ export function startHaven(state: GameState, day: number, onTheAir = true): Have
   state.haven = haven;
   // `onTheAir` false: heard as a guild from before 3.17.0 heard it, with nobody named (tests of that).
   if (!onTheAir) return haven;
+  haven.tonight = true;
   const lost = nameTheLost(state, day);
   passThePromise(state, day);
   const keeper = promiseKeeper(state);
@@ -52,6 +53,20 @@ export function startHaven(state: GameState, day: number, onTheAir = true): Have
     addChronicle(keeper, day, lostText(HAVEN_LOST.heard, lost), ['haven']);
   }
   return haven;
+}
+
+/** The player has watched the night of the broadcast, or skipped it (3.17.0). */
+export function seenBroadcastNight(state: GameState): void {
+  if (!state.haven?.tonight) return;
+  delete state.haven.tonight;
+  state.haven.firstLook = true;
+  // The scene told what the week's last card would have (the broadcast): that card is read too.
+  if (state.story?.last && state.story.step >= FIRST_WEEK.length) state.story.last.seen = true;
+}
+
+/** The Haven tab has been opened since the broadcast: its road drawn, the goal stamped (3.17.0). */
+export function sawHavenRoad(state: GameState): void {
+  if (state.haven) delete state.haven.firstLook;
 }
 
 /**

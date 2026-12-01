@@ -92,6 +92,20 @@ export const IDLE_SPOTS: readonly Spot[] = [
   s(344, 458, 'stand', -1),
 ];
 
+/** Everyone crowded round the radio at the foot of the tower, the night of the broadcast (3.17.0): nearest first. */
+export const RADIO_SPOTS: readonly Spot[] = [
+  s(336, 206, 'sit'),
+  s(358, 206, 'sit', -1),
+  s(316, 212),
+  s(380, 212, 'stand', -1),
+  s(298, 220),
+  s(346, 224, 'stand', -1),
+  s(326, 228),
+  s(368, 228, 'stand', -1),
+  s(282, 230),
+  s(390, 232, 'stand', -1),
+];
+
 /** The children, playing in the open ground in front of the fire. */
 export const CHILD_SPOTS: readonly Spot[] = [s(196, 450), s(228, 452, 'stand', -1), s(178, 464), s(246, 466, 'stand', -1), s(212, 474), s(270, 448, 'stand', -1)];
 

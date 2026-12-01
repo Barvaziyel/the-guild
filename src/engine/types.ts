@@ -967,6 +967,10 @@ export interface StoryState {
 export interface HavenState {
   /** The game day the broadcast was first heard. */
   day: number;
+  /** The night of the broadcast is still to be watched (3.17.0, step 5): its scene, then the page for the road. */
+  tonight?: boolean;
+  /** The Haven tab is still to be opened for the first time since that night: its road inks itself in, the goal stamped on it. */
+  firstLook?: boolean;
   /** Clues found, in the order they were found. */
   found: HavenFound[];
   /** Runs that followed a lead and came back without it, by clue id. */

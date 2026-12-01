@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { advanceTime, dayAt, dueRuns, getLocation, nextDayAt, nextEliteSight, returnUnsure, searchDue, type AdvanceResult, type DepotSummary, type GameState } from '../engine/index.ts';
 import { mergeSummaries, nextDayView } from './depot-view.ts';
 import { TourCard } from './components/TourCard.tsx';
+import { BroadcastNight } from './components/BroadcastNight.tsx';
 import { EliteSight } from './components/EliteSight.tsx';
 import { OpenedCard } from './components/OpenedCard.tsx';
 import { Opening } from './components/Opening.tsx';
@@ -126,6 +127,8 @@ export function App() {
   // A new guild opens on how it began (3.14.0); the tour and the Depot come after.
   if (s.intro) return <Opening state={s} />;
   const touring = tourStep(tour) !== undefined;
+  // The night of the broadcast (3.17.0): once the Radio Tower's step is collected, not over the tour, a fight or a raid.
+  if (s.haven?.tonight && !touring && openingFits(route.screen)) return <BroadcastNight state={s} />;
 
   return (
     <div className={touring ? 'app is-touring' : 'app'}>

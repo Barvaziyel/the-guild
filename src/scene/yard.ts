@@ -8,7 +8,7 @@ import { BUILDING_BASE, BUILDING_DRAWINGS, bulbs, flame, stationHouse } from './
 import { C, circle, hash, hit, ink, line, mix, pathEl, rect, tappable } from './draw.ts';
 import { figure, trader, type Work } from './figures.ts';
 import { errandFor, errandMotion, gateTimes, roadLife, skyLife, tripMotion, type Motion } from './life.ts';
-import { BUILDING_AREAS, CHILD_SPOTS, GATE, GATE_SPOTS, H, IDLE_SPOTS, PARKING_X, POST_SPOTS, PROJECT_SPOTS, REST_SPOTS, W, Y, type Spot } from './layout.ts';
+import { BUILDING_AREAS, CHILD_SPOTS, GATE, GATE_SPOTS, H, IDLE_SPOTS, PARKING_X, POST_SPOTS, PROJECT_SPOTS, RADIO_SPOTS, REST_SPOTS, W, Y, type Spot } from './layout.ts';
 import { PROJECT_BASE, PROJECT_DRAWINGS, wallRun, wallShare, type ProjectLook } from './projects.ts';
 import type { DayPhase, YardModel, YardPerson } from './model.ts';
 import { vehicle } from './vehicles.ts';
@@ -52,6 +52,8 @@ export function spotFor(person: YardPerson): Spot | undefined {
       const spot = CHILD_SPOTS[p.slot];
       return spot && p.baby ? { ...spot, pose: 'sit' } : spot;
     }
+    case 'radio':
+      return RADIO_SPOTS[p.slot];
   }
 }
 

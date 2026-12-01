@@ -3,7 +3,7 @@ import { describe, test } from 'node:test';
 import { FIRST_WEEK, claimStory, equipFromStash, getGear, seenStory, type GameState } from '../engine/index.ts';
 import { T0, testGame } from '../engine/test-utils.ts';
 import { baselineSeen, dots } from './attention-view.ts';
-import { giftsText, storyCard, storyEnding } from './story-view.ts';
+import { giftsText, storyCard, storyEnding, storyHint } from './story-view.ts';
 import { TOUR_STEPS } from './tour.ts';
 
 function at(state: GameState, id: string): void {
@@ -74,13 +74,27 @@ describe('the first week on the Yard (2.8.0)', () => {
 
     at(state, 'on_air');
     state.buildings.radio_tower = 1;
+    state.story!.last = undefined;
+    assert.equal(storyCard(state)!.listen, true, 'collecting it plays the night of the broadcast');
     claimStory(state, T0);
+    assert.equal(state.haven!.tonight, true);
     const end = storyEnding(state)!;
     assert.equal(end.last, true);
     assert.match(end.text, /This is Haven/);
     seenStory(state);
     assert.equal(storyCard(state), undefined);
     assert.equal(storyEnding(state), undefined);
+  });
+
+  test('the week’s latest hint of Haven, on the card: the radio ones with their static, the rest with a pen (3.17.0)', () => {
+    const state = testGame('hint');
+    assert.equal(storyCard(state)!.hint, undefined);
+    state.story!.seeds = [{ id: 'static', day: 3, text: '…clean water…' }];
+    assert.deepEqual(storyHint(state), { id: 'static:3', text: '…clean water…', sound: 'water', radio: true });
+    state.story!.seeds.push({ id: 'stranger', day: 5, text: 'A stranger stops at the gate.' });
+    assert.deepEqual(storyCard(state)!.hint, { id: 'stranger:5', text: 'A stranger stops at the gate.', sound: 'pen_scratch', radio: false });
+    state.story!.seeds.push({ id: 'wondering', day: 8, text: 'At the fire they talk about the voice.' });
+    assert.equal(storyHint(state)!.sound, 'dial');
   });
 
   test('rewards read as a list', () => {
