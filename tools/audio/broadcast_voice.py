@@ -3,8 +3,8 @@
     python3 tools/audio/broadcast_voice.py <the recording, broadcast.aac>
 
 One take of each line, in the order of the script (`HAVEN_ON_AIR` in src/engine/content/haven.ts), then the ten
-names one by one, then the last two lines. Clearer than a crew's radio, a station on a strong transmitter, but still
-the air between: only what a receiver keeps (about 300-2,700 Hz), driven a little, swelling and fading. It writes
+names one by one, then the last two lines. A little clearer than a crew's radio, a station on a strong transmitter,
+but far off: only what a receiver keeps (about 420-1,800 Hz), driven hard, swelling and fading, with dropouts. It writes
 voices/broadcast/<id>.ogg, mono, for sfx.py to put the static and the carrier's hum round:
 
 - `line_1` ... `line_4`, `names`, `after_1`, `after_2`: the lines;
@@ -71,17 +71,21 @@ def gate(x):
 
 
 def on_air(x, rng, far=False):
-    """Through a receiver: a band of what it keeps, driven a little, swelling and fading with the air."""
+    """Through a receiver: a narrow band of what it keeps, driven hard, swelling and fading with the air, and
+    dropping out for a moment about once a second (Aviel, 2026-12-01: "a bit more muffled, harder to understand")."""
     x = x / (np.sqrt(np.mean(x ** 2)) + 1e-9) * 0.12
-    lo, hi, drive, flutter = (520, 1500, 6.0, 0.55) if far else (300, 2700, 2.4, 0.18)
+    lo, hi, drive, flutter, drops = (520, 1500, 6.0, 0.55, 0.0) if far else (420, 1800, 4.0, 0.35, 1.0)
     y = sosfilt(sos('high', lo, 4), x)
-    y = sosfilt(sos('low', hi, 6), y)
+    y = sosfilt(sos('low', hi, 8), y)
     y = np.tanh(y * drive)
-    y = sosfilt(butter(3, [lo, hi * 1.25], 'band', fs=SR, output='sos'), y)
+    y = sosfilt(butter(3, [lo, hi * 1.15], 'band', fs=SR, output='sos'), y)
     d = len(y) / SR
     t = np.arange(len(y)) / SR
     pts = max(4, int(d * 6))
     y *= np.interp(t, np.linspace(0, d, pts), rng.uniform(1 - flutter, 1, pts))
+    for _ in range(int(round(drops * d))):
+        c, w = rng.uniform(0.1, d - 0.1), rng.uniform(0.05, 0.12)
+        y *= 1 - 0.7 * np.exp(-((t - c) / w) ** 6)
     return y / (np.abs(y).max() + 1e-9) * 0.9
 
 

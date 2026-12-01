@@ -1089,7 +1089,7 @@ def broadcast_voice(name):
     return np.frombuffer(pcm, dtype='<f4').astype(float)
 
 
-def over_the_air(name, static=0.12):
+def over_the_air(name, static=0.18):
     """A line on the air: the carrier's hum under it and a little static round it; crackle at the edges."""
     v = broadcast_voice(name)
     lead, tail = 0.12, 0.2
