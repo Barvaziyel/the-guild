@@ -17,7 +17,7 @@ function nemesis(over: Partial<Nemesis> = {}): Nemesis {
 
 /**
  * Send crews (each from a fresh guild) until `pick` finds what it wants in a
- * run's result; fail if it never does. Returns the guild with that run out.
+ * run's result; fail if it never does. Returns the Depot with that run out.
  */
 function findRun<T>(label: string, setup: (i: number) => { state: GameState; plan: RunPlan }, pick: (state: GameState, sim: Pick<ReturnType<typeof simulateRun>, 'result' | 'beats'>) => T | undefined, tries = 3000): { state: GameState; run: Run; before: GameState; found: T } {
   for (let i = 0; i < tries; i++) {
@@ -51,7 +51,7 @@ describe('nemeses', () => {
     const place = getLocation('st_judes').name;
     assert.ok(n.history[0]!.text.endsWith(`down at ${place}, and got away.`), n.history[0]!.text);
 
-    // Applied when the crew is back: the guild knows it, and so do those it put down.
+    // Applied when the crew is back: the Depot knows it, and so do those it put down.
     completeRun(state, run.id, run.returnAt);
     const kept = state.nemeses.find((x) => x.name === n.name)!;
     assert.ok(kept);
@@ -60,7 +60,7 @@ describe('nemeses', () => {
     assert.ok(victim.chronicle.some((c) => c.text.includes(`calls it ${n.name} now`)));
   });
 
-  test('no new nemesis while the guild already has the most it can', () => {
+  test('no new nemesis while the Depot already has the most it can', () => {
     const full = Array.from({ length: NEMESIS_MAX }, (_, i) => nemesis({ id: `n9${i}`, name: `Full ${i}`, locationId: 'the_glow' }));
     for (let i = 0; i < 400; i++) {
       const state = openGame(`full-${i % 6}`);
@@ -81,7 +81,7 @@ describe('nemeses', () => {
       },
       (state, sim) => {
         const text = lines(sim);
-        if (!text.some((t) => t.startsWith('It is Testface, a Hollow the guild knows by name.'))) return undefined;
+        if (!text.some((t) => t.startsWith('It is Testface, a Hollow the Depot knows by name.'))) return undefined;
         const first = state.survivors.find((s) => s.id === testPlan(state, 'drowned_mall').crew[0])!.firstName;
         return text.includes(`${first} has not forgotten.`) ? text : undefined;
       },
@@ -172,7 +172,7 @@ describe('named weapons', () => {
     assert.ok(WEAPON_NAMES.melee.includes(w.name!));
     assert.equal(w.kills, NAMED_GEAR_KILLS);
     assert.match(w.history![0]!.text, new RegExp(`^Named after its ${NAMED_GEAR_KILLS}th kill, in .*'s hands at ${getLocation('drowned_mall').name}\\.$`));
-    assert.ok(found.chronicle.some((c) => c.text === `Carried the Solid Machete to its ${NAMED_GEAR_KILLS}th kill. The guild calls it ${w.name} now.`));
+    assert.ok(found.chronicle.some((c) => c.text === `Carried the Solid Machete to its ${NAMED_GEAR_KILLS}th kill. The Depot calls it ${w.name} now.`));
   });
 
   test('names are never handed out twice', () => {

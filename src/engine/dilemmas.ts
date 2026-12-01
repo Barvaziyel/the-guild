@@ -314,7 +314,7 @@ function apply(state: GameState, e: DilemmaEffect, roles: Record<string, Survivo
       m.status = 'captured';
       delete m.campId;
       changeStrength(state, m.role === 'boss' ? VULTURES_BOSS_STRENGTH : VULTURES_LIEUTENANT_STRENGTH);
-      noteMember(m, day, 'Taken prisoner at the guild\'s gate.');
+      noteMember(m, day, 'Taken prisoner at the Depot\'s gate.');
       return undefined;
     }
     case 'released': {
@@ -323,7 +323,7 @@ function apply(state: GameState, e: DilemmaEffect, roles: Record<string, Survivo
       m.status = 'free';
       const home = state.vultures.camps.find((c) => c.home) ?? state.vultures.camps[0];
       if (home) m.campId = home.locationId;
-      noteMember(m, day, 'Traded back to the Vultures by the guild.');
+      noteMember(m, day, 'Traded back to the Vultures by the Depot.');
       return undefined;
     }
     case 'raid':

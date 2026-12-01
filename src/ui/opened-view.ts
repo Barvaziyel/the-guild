@@ -30,7 +30,7 @@ const CARDS: Record<SystemId, Omit<OpeningCard, 'id'>> = {
     glyph: 'wheel',
     go: { label: 'See the vehicles', to: { screen: 'vehicles' } },
   },
-  rescue: { title: 'Calls for help', line: 'On the air, the guild hears others too. Some of them are calling for help.', glyph: 'radio' },
+  rescue: { title: 'Calls for help', line: 'On the air, the Depot hears others too. Some of them are calling for help.', glyph: 'radio' },
   raids: {
     title: 'Raids',
     line: 'Full sacks get noticed. Raiders may come for them, and a Watchtower sees them coming.',

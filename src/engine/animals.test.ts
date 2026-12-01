@@ -50,7 +50,7 @@ describe('animals', () => {
     assert.equal(animalOf(state, a.kind), a);
     const keeper = keeperOf(state, a)!;
     assert.ok(keeper.chronicle.some((c) => c.text === `Took in a ${getAnimal(a.kind).name} at the gate and named it ${a.name}.`));
-    // One of each kind: strays come only of kinds the guild doesn't keep.
+    // One of each kind: strays come only of kinds the Depot doesn't keep.
     for (let i = 0; i < 20; i++) {
       const next = strayArrives(state, 7, new Rng(`n${i}`));
       if (!next) break;
@@ -119,7 +119,7 @@ describe('animals', () => {
     assert.ok(c!.chronicle.some((x) => x.text === `Took in ${dog.name}, the dog, after ${b!.firstName} ${b!.lastName} died.`));
   });
 
-  test('an animal can follow a crew home, unless the guild has one of that kind', () => {
+  test('an animal can follow a crew home, unless the Depot has one of that kind', () => {
     const ids = EVENTS.filter((e) => [e.success, e.failure].some((o) => o?.effects?.some((x) => x.type === 'animal'))).map((e) => e.id);
     assert.deepEqual(ids.sort(), ['cat_in_the_ruins', 'crow_with_a_key', 'goat_on_the_road', 'stray_dog']);
     let found;

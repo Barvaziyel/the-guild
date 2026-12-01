@@ -331,7 +331,7 @@ export function locationView(state: GameState, id: string): LocationView {
  */
 export function placeChips(v: LocationView): Chip[] {
   return [
-    { glyph: 'pin', text: v.runs === 0 ? 'never' : `${v.runs}×`, label: v.runs === 0 ? 'Nobody from the guild has been here yet' : `The guild has been here ${v.runs === 1 ? 'once' : `${v.runs} times`}` },
+    { glyph: 'pin', text: v.runs === 0 ? 'never' : `${v.runs}×`, label: v.runs === 0 ? 'Nobody from the Depot has been here yet' : `The Depot has been here ${v.runs === 1 ? 'once' : `${v.runs} times`}` },
     ...(v.unknownLeads > 0 ? [{ glyph: 'compass' as const, text: `${v.unknownLeads} ?`, tone: 'good' as const, label: `${v.unknownLeads === 1 ? 'One road leads' : `${v.unknownLeads} roads lead`} somewhere nobody has found yet` }] : []),
   ];
 }

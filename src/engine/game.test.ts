@@ -23,7 +23,7 @@ describe('newGame', () => {
       }
     }
     for (const s of state.survivors) {
-      assert.equal(s.chronicle[0]!.text, 'Founded the guild at the Depot.');
+      assert.equal(s.chronicle[0]!.text, 'Founded the Depot.');
     }
     assert.equal(state.stash.length, 3);
   });

@@ -170,10 +170,10 @@ export function changeStanding(state: GameState, amount: number, day: number): v
   const after = bandOf(v.standing);
   if (before === after || !v.arrived) return;
   const line: Record<VultureBand, string> = {
-    war: 'The Vultures are at war with the guild now.',
+    war: 'The Vultures are at war with the Depot now.',
     wary: 'Things with the Vultures have gone back to wary.',
-    truce: 'The guild and the Vultures have a truce now.',
-    trade: 'The Vultures count the guild as trading partners now.',
+    truce: 'The Depot and the Vultures have a truce now.',
+    trade: 'The Vultures count the Depot as trading partners now.',
   };
   addGuildLog(state, day, line[after], ['vultures']);
 }
@@ -252,7 +252,7 @@ function arrive(state: GameState, day: number, rng: Rng): void {
   addGuildLog(
     state,
     day,
-    `Word on the radio: a crew calling themselves the Vultures has set up at ${getLocation(home).name}. They work the Reach the way the guild does, and ${fullName(boss.person)} runs them.`,
+    `Word on the radio: a crew calling themselves the Vultures has set up at ${getLocation(home).name}. They work the Reach the way the Depot does, and ${fullName(boss.person)} runs them.`,
     ['vultures', home],
   );
 }
@@ -377,7 +377,7 @@ export function applyVultureNews(state: GameState, news: VultureNews, day: numbe
     m.status = 'captured';
     delete m.campId;
     changeStrength(state, m.role === 'boss' ? VULTURES_BOSS_STRENGTH : VULTURES_LIEUTENANT_STRENGTH);
-    addGuildLog(state, day, `${fullName(m.person)} of the Vultures is the guild's prisoner now. See the Vultures screen.`, ['vultures', m.person.id]);
+    addGuildLog(state, day, `${fullName(m.person)} of the Vultures is the Depot's prisoner now. See the Vultures screen.`, ['vultures', m.person.id]);
   }
   if (news.campTaken) loseCamp(state, news.campTaken, day, rng);
 }
@@ -400,7 +400,7 @@ export function loseCamp(state: GameState, locationId: string, day: number, rng:
   if (camp.home) v.camps[0]!.home = true;
   const home = v.camps.find((c) => c.home)!;
   for (const m of v.people) if (m.status === 'free' && !m.campId) m.campId = home.locationId;
-  addGuildLog(state, day, `The guild took the Vultures' camp at ${place}.${camp.home ? ` They've fallen back to ${getLocation(home.locationId).name}.` : ''}`, ['vultures', locationId]);
+  addGuildLog(state, day, `The Depot took the Vultures' camp at ${place}.${camp.home ? ` They've fallen back to ${getLocation(home.locationId).name}.` : ''}`, ['vultures', locationId]);
 }
 
 // ---------------------------------------------------------------- prisoners
@@ -410,7 +410,7 @@ export type PrisonerAction = 'release' | 'ransom' | 'recruit';
 /** Why this can't be done with this prisoner now, if it can't. */
 export function prisonerProblem(state: GameState, id: string, action: PrisonerAction): string | undefined {
   const m = vultureMember(state, id);
-  if (!m || m.status !== 'captured') return 'They are not the guild\'s prisoner.';
+  if (!m || m.status !== 'captured') return 'They are not the Depot\'s prisoner.';
   if (action === 'ransom' && !vulturesActive(state)) return 'There is nobody to trade them back to.';
   if (action === 'recruit' && !hasFreeBunk(state)) return 'There is no bed for them.';
   return undefined;
@@ -441,7 +441,7 @@ export function decidePrisoner(state: GameState, id: string, action: PrisonerAct
     if (action === 'release') {
       goHome();
       changeStanding(state, VULTURES_RELEASE_STANDING, day);
-      noteMember(m, day, 'Let go by the guild, and walked home.');
+      noteMember(m, day, 'Let go by the Depot, and walked home.');
       const text = `${name} was let go, and walked back to the Vultures.`;
       addGuildLog(state, day, text, ['vultures', id]);
       return text;
@@ -450,7 +450,7 @@ export function decidePrisoner(state: GameState, id: string, action: PrisonerAct
       goHome();
       changeStanding(state, VULTURES_RANSOM_STANDING, day);
       for (const [r, n] of Object.entries(VULTURES_RANSOM)) state.resources[r as 'scrap' | 'tech'] += n;
-      noteMember(m, day, 'Traded back to the Vultures by the guild.');
+      noteMember(m, day, 'Traded back to the Vultures by the Depot.');
       const text = `The Vultures paid ${VULTURES_RANSOM.scrap} scrap and ${VULTURES_RANSOM.tech} tech to have ${name} back.`;
       addGuildLog(state, day, text, ['vultures', id]);
       return text;
@@ -458,17 +458,17 @@ export function decidePrisoner(state: GameState, id: string, action: PrisonerAct
     // Asked to join.
     changeStanding(state, VULTURES_RECRUIT_STANDING, day);
     if (!rng.chance(joinChance(state, id))) {
-      noteMember(m, day, 'Asked to join the guild, and said no.');
+      noteMember(m, day, 'Asked to join the Depot, and said no.');
       const text = `${name} said no. The Vultures heard about the asking.`;
       addGuildLog(state, day, text, ['vultures', id]);
       return text;
     }
     m.status = 'joined';
-    noteMember(m, day, 'Left the Vultures and joined the guild.');
+    noteMember(m, day, 'Left the Vultures and joined the Depot.');
     const s = m.person;
     s.status = 'ready';
     s.stress = Math.min(s.stress, 30);
-    recruit(state, s, rng, day, 'Left the Vultures and joined the guild.');
-    return `${name} joined the guild.`;
+    recruit(state, s, rng, day, 'Left the Vultures and joined the Depot.');
+    return `${name} joined the Depot.`;
   });
 }

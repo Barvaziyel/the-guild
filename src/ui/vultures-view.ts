@@ -32,7 +32,7 @@ import type { Choice } from './runs-view.ts';
 const DAYS_PER_REAL_DAY = 8;
 
 const MEANING: Record<VultureBand, string> = {
-  war: 'They attack crews they meet, raid the Depot and the guild\'s outposts, and send threats to the gate.',
+  war: 'They attack crews they meet, raid the Depot and its outposts, and send threats to the gate.',
   wary: 'Meetings out there are standoffs: a toll, or a fight. Now and then they raid.',
   truce: 'Crews pass each other with a nod. No raids.',
   trade: 'Friendly meetings, and their own traders come to the gate with good deals.',
@@ -61,10 +61,10 @@ export function vultureEffects(state: GameState): string[] {
   const out: string[] = [];
   const known = turf(state).filter((id) => locationState(state, id).discovered);
   if (known.length > 0) out.push(`They work ${joinPlaces(known.map(placeName))}. Finds there are ${Math.round((1 - VULTURES_TURF_FINDS) * 100)}% thinner, and crews may meet them.`);
-  if (band !== 'trade') out.push('People the guild leaves waiting, at the gate or calling for help, may go to them instead.');
+  if (band !== 'trade') out.push('People the Depot leaves waiting, at the gate or calling for help, may go to them instead.');
   const cut = tradeCut(state);
   if (cut < 1) out.push(`Caravans pay ${Math.round((1 - cut) * 100)}% less while they're this strong.`);
-  if (band === 'war') out.push('They raid the Depot as often as raiders do, and the guild\'s outposts on their turf.');
+  if (band === 'war') out.push('They raid the Depot as often as raiders do, and its outposts on their turf.');
   if (band === 'wary') out.push('They raid now and then.');
   return out;
 }
@@ -84,14 +84,14 @@ export interface VulturePersonRow {
 function whereIs(state: GameState, m: VultureMember): string {
   switch (m.status) {
     case 'captured':
-      return 'The guild\'s prisoner.';
+      return 'The Depot\'s prisoner.';
     case 'dead':
       return 'Dead.';
     case 'joined':
-      return 'Left them, and joined the guild.';
+      return 'Left them, and joined the Depot.';
     case 'free': {
       if (!m.campId) return 'With the Vultures.';
-      const where = locationState(state, m.campId).discovered ? placeName(m.campId) : 'a place the guild hasn\'t found';
+      const where = locationState(state, m.campId).discovered ? placeName(m.campId) : 'a place the Depot hasn\'t found';
       return `Holds their camp at ${where}.`;
     }
   }
@@ -130,7 +130,7 @@ export function vultureCamps(state: GameState): VultureCampRow[] {
     .filter((c) => locationState(state, c.locationId).discovered)
     .map((c) => {
       const leader = campLeader(state, c);
-      const who = leader ? (leader.met || leader.role === 'boss' ? name(leader.person) : 'a lieutenant the guild hasn\'t met') : 'nobody in particular';
+      const who = leader ? (leader.met || leader.role === 'boss' ? name(leader.person) : 'a lieutenant the Depot hasn\'t met') : 'nobody in particular';
       return { id: c.locationId, place: placeName(c.locationId), held: `Held by ${who}${leader?.role === 'boss' ? ', their boss' : ''}.`, home: c.home === true };
     });
 }

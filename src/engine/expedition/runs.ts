@@ -630,7 +630,7 @@ export function completeRun(state: GameState, runId: string, now: number): RunRe
   if (result.deeper !== undefined && depthOpen(state, loc.id, result.deeper)) addExplored(state, loc.id, result.deeper, Math.ceil(result.exploredGain / 2));
   if (before < 100 && exploredAt(state, loc.id, depth) >= 100) {
     const text = [
-      `The outskirts of ${loc.name} are fully explored. The way deeper in is open, and the guild could set up an outpost here.`,
+      `The outskirts of ${loc.name} are fully explored. The way deeper in is open, and the Depot could set up an outpost here.`,
       `${loc.name} is explored deep in. The way to the heart of it is open.`,
       `The heart of ${loc.name} is fully explored. There is nowhere further in.`,
     ][depth - 1]!;

@@ -442,7 +442,7 @@ function aftermath(sim: Sim): void {
   for (const m of crew) {
     m.s.counters.runs += 1;
     if (sim.loc.danger >= HARD_RUN_DANGER) m.s.counters.hardRuns += 1;
-    if (m.s.counters.runs === 1) addChronicle(m.s, day, `First run for the guild: ${sim.loc.name}.`, ['run']);
+    if (m.s.counters.runs === 1) addChronicle(m.s, day, `First run for the Depot: ${sim.loc.name}.`, ['run']);
 
     if (m.tally.rads >= RAD_SICKNESS_THRESHOLD && !m.down) {
       const result = check(sim, m, 'grit', Math.min(16, 7 + Math.floor(m.tally.rads / 10)));

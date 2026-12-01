@@ -97,7 +97,7 @@ describe('a round on the stage', () => {
     assert.ok(m.targets.length > 0);
   });
 
-  test('at Haven’s gate (§9.12): the Vultures beside the guild drawn as Vultures, and the Shepherd’s second blow', () => {
+  test('at Haven’s gate (§9.12): the Vultures beside the Depot drawn as Vultures, and the Shepherd’s second blow', () => {
     const { state, run, view } = commanded('gate');
     const ally: FightMemberView = { ...member('v1', []), name: 'Tobias', ally: true };
     const shepherd = { ...view.enemies[0]!, kind: 'the_shepherd', state: 'up' as const, stunned: false, intent: { kind: 'strike' as const, at: view.crew[0]!.id, also: 'v1' } };

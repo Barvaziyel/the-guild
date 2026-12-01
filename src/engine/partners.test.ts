@@ -73,7 +73,7 @@ describe('partners', () => {
     assert.equal(romanceChance(state, b, c), PARTNER_DAILY_CHANCE * PARTNER_SECOND_FACTOR * PARTNER_GUILD_FACTOR);
   });
 
-  test('every couple in the guild makes the next one less likely', () => {
+  test('every couple in the Depot makes the next one less likely', () => {
     const state = closeGuild('couples');
     const [a, b] = pair(state, 'she', 'he');
     const before = romanceChance(state, a, b);

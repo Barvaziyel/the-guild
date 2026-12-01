@@ -529,7 +529,7 @@ test('someone in a grip: the hint says how to get them out', () => {
 });
 
 describe('the first trip’s fight (3.14.0)', () => {
-  test('a new guild’s first fight calls home as a fight to lead, not as trouble', async () => {
+  test('a new game’s first fight calls home as a fight to lead, not as trouble', async () => {
     const { newGame } = await import('../engine/index.ts');
     const state = newGame({ seed: 'first-call', now: T0, guided: true });
     const run = startRun(state, testPlan(state, 'rail_yard', {}, 3), T0);

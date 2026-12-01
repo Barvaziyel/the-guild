@@ -51,7 +51,7 @@ const rich = (state: GameState): void => {
 };
 
 describe('a new Depot', () => {
-  test('starts with Bunks, Garden and Firepit, and posts that feed the guild', () => {
+  test('starts with Bunks, Garden and Firepit, and posts that feed the Depot', () => {
     const state = testGame();
     for (const id of BUILDING_IDS) assert.equal(buildingLevel(state, id), id === 'bunks' || id === 'garden' || id === 'firepit' ? 1 : 0, id);
     assert.equal(postedTo(state, 'garden').length, 2);
@@ -89,7 +89,7 @@ describe('building', () => {
     assert.match(state.log[state.log.length - 1]!.text, /Bar is now level 2/);
   });
 
-  test('refuses what the guild cannot afford and what is already at the top', () => {
+  test('refuses what the Depot cannot afford and what is already at the top', () => {
     const state = testGame();
     state.resources.scrap = 0;
     assert.match(buildProblem(state, 'infirmary') ?? '', /Needs 25 scrap, 2 meds/);
@@ -313,7 +313,7 @@ describe('recruits', () => {
     assert.equal(radioAnswerChance(state), RADIO_ANSWER_CHANCE[0]);
   });
 
-  test('taking someone in needs a free bed and makes them part of the guild', () => {
+  test('taking someone in needs a free bed and makes them part of the Depot', () => {
     const state = testGame();
     addRadioRecruit(state, 2, new Rng('gate'));
     const c = state.depot.recruits[0]!;
@@ -324,7 +324,7 @@ describe('recruits', () => {
     assert.ok(state.survivors.includes(s));
     assert.ok(!state.depot.recruits.some((x) => x.survivor.id === s.id));
     assert.equal(s.joinedDay, 2);
-    assert.match(s.chronicle[s.chronicle.length - 1]!.text, /joined the guild/);
+    assert.match(s.chronicle[s.chronicle.length - 1]!.text, /joined the Depot/);
     for (const other of state.survivors) if (other !== s) assert.equal(typeof relationshipScore(state, s.id, other.id), 'number');
     assert.match(recruitProblem(state, s.id) ?? '', /moved on/);
   });
@@ -458,7 +458,7 @@ describe('Depot events', () => {
     assert.ok(hasTrait(a!, 'wounded') || hasTrait(b!, 'wounded'));
   });
 
-  test('a trade can be taken if the guild can pay, or turned down', () => {
+  test('a trade can be taken if the Depot can pay, or turned down', () => {
     const state = testGame();
     state.depot.offers.push({ id: 'o1', give: { scrap: 10 }, get: { rations: 15 }, expiresDay: 5 });
     state.depot.offers.push({ id: 'o2', give: { tech: 99 }, get: { meds: 1 }, expiresDay: 5 });
@@ -474,7 +474,7 @@ describe('Depot events', () => {
 });
 
 describe('the economy over time (Monte Carlo)', () => {
-  test('a new guild that stays home is fed and calm for two months of days', () => {
+  test('a new game that stays home is fed and calm for two months of days', () => {
     // Almost never hungry: a raid that breaks in while a gardener is sick can leave one short for a while
     // (measured on 2.1.0 and since: 4 guilds in 300, about 1 in 75).
     const hungry: string[] = [];

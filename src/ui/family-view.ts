@@ -45,9 +45,9 @@ export function daysUntilGrown(c: Survivor, day: number): number {
   return Math.max(0, birthday + (ADULT_AGE - c.age - 1) * YEAR_DAYS - day);
 }
 
-/** "Joins the guild at 16, in about 2 real years." and what they do meanwhile. */
+/** "Joins the Depot at 16, in about 2 real years." and what they do meanwhile. */
 export function growingLine(c: Survivor, day: number): string {
-  const when = `Joins the guild at ${ADULT_AGE}, in ${realSpan(daysUntilGrown(c, day))}.`;
+  const when = `Joins the Depot at ${ADULT_AGE}, in ${realSpan(daysUntilGrown(c, day))}.`;
   return c.age >= CHILD_HELP_AGE ? `Helps in the Garden. ${when}` : when;
 }
 
@@ -120,7 +120,7 @@ export interface ChildRow {
   origin: string;
   /** "Mara and Tom's daughter" */
   family: string;
-  /** "Joins the guild at 16, in about 2 real years." */
+  /** "Joins the Depot at 16, in about 2 real years." */
   growing: string;
 }
 
@@ -135,7 +135,7 @@ export function childRows(state: GameState, day: number): ChildRow[] {
         id: c.id,
         name: `${c.firstName} ${c.lastName}`,
         origin: childOriginLine(c, day),
-        family: parents.length > 0 ? `${joinFirstNames(parents)}'s ${word}` : 'Raised by the guild',
+        family: parents.length > 0 ? `${joinFirstNames(parents)}'s ${word}` : 'Raised by the Depot',
         growing: growingLine(c, day),
       };
     });
@@ -146,7 +146,7 @@ export function childrenSummary(state: GameState): string {
   const n = state.children.length;
   const on = state.survivors.filter((s) => s.expecting).length;
   // On the road east (§9.12), the children ride with the guild.
-  const kids = n === 0 ? '' : `${n} ${n === 1 ? 'child' : 'children'} ${state.haven?.road ? 'on the road east with the guild' : 'at the Depot'}`;
+  const kids = n === 0 ? '' : `${n} ${n === 1 ? 'child' : 'children'} ${state.haven?.road ? 'on the road east with everyone' : 'at the Depot'}`;
   const babies = on === 0 ? '' : `${on === 1 ? 'a baby' : `${on} babies`} on the way`;
   return [kids, babies].filter(Boolean).join(', ').replace(/^./, (c) => c.toUpperCase()) + (kids || babies ? '.' : '');
 }
@@ -160,7 +160,7 @@ export function familyNotices(state: GameState): PlannedNotice[] {
   }
   for (const c of state.children) {
     if (c.age !== ADULT_AGE - 1 || c.nextBirthday === undefined) continue;
-    out.push({ id: `grown-${c.id}`, at: dayStart(state, c.nextBirthday), title: `${c.firstName} turns ${ADULT_AGE}`, body: `${c.firstName} ${c.lastName}, born at the Depot, joins the guild today.` });
+    out.push({ id: `grown-${c.id}`, at: dayStart(state, c.nextBirthday), title: `${c.firstName} turns ${ADULT_AGE}`, body: `${c.firstName} ${c.lastName}, born at the Depot, comes of age today.` });
   }
   return out;
 }

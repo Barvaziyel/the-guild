@@ -51,12 +51,12 @@ describe('levels on screen', () => {
     assert.match(depthChoices(state, 'maple_street')[1]!.description, /Longer and deadlier, with more to find and better gear\.$/);
   });
 
-  test('a place shows how often the guild has been, and roads nobody has followed (3.6.0)', () => {
+  test('a place shows how often the Depot has been, and roads nobody has followed (3.6.0)', () => {
     const state = openGame('note');
     state.locations.maple_street = { discovered: true, explored: 60, runs: 3 };
     const v = locationView(state, 'maple_street');
     const chips = placeChips(v);
-    assert.deepEqual(chips[0], { glyph: 'pin', text: '3×', label: 'The guild has been here 3 times' });
+    assert.deepEqual(chips[0], { glyph: 'pin', text: '3×', label: 'The Depot has been here 3 times' });
     assert.equal(chips.length, v.unknownLeads > 0 ? 2 : 1);
     state.locations.maple_street.runs = 0;
     assert.equal(placeChips(locationView(state, 'maple_street'))[0]!.text, 'never');
@@ -95,7 +95,7 @@ describe('outposts on screen', () => {
     build(state, 'radio_tower', 1);
     const after = outpostView(state, 'maple_street');
     assert.equal(after.buildProblem, undefined);
-    assert.equal(after.contactLine, 'The Radio Tower keeps in contact with one outpost. The guild has none yet.');
+    assert.equal(after.contactLine, 'The Radio Tower keeps in contact with one outpost. The Depot has none yet.');
   });
 
   test('once set up: who lives there, who could, what it sends home, and which runs start from it', () => {

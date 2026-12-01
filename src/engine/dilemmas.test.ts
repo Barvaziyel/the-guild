@@ -34,7 +34,7 @@ function guildFor(def: DilemmaDef, seed: string): GameState {
     becomePartners(state, a, b, 1);
     becomePartners(state, c, d, 1);
   }
-  // The Vultures' envoys: they've arrived, things stand as the decision needs, and the guild may hold one of theirs.
+  // The Vultures' envoys: they've arrived, things stand as the decision needs, and the Depot may hold one of theirs.
   const v = def.needs?.vultures;
   if (v) {
     state.vultures.arriveDay = 1;
@@ -128,7 +128,7 @@ describe('decisions at the Depot: content', () => {
 });
 
 describe('decisions at the Depot: in the game', () => {
-  test('the first comes up a few days into a new guild, one at a time, and waits about a real day', () => {
+  test('the first comes up a few days into a new game, one at a time, and waits about a real day', () => {
     const state = openGame('first');
     advanceTime(state, dayStart(state, DILEMMA_FIRST_DAY - 1) + 1);
     assert.equal(state.dilemmas.active, undefined);

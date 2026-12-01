@@ -84,7 +84,7 @@ describe('Haven’s gate, before the fight (§9.12; moving, 4b)', () => {
     assert.equal(keys[keys.length - 1]!.pose, 'lying');
     assert.ok(keys.every((k, i) => i === 0 || k.t > keys[i - 1]!.t), 'in order');
     assert.ok(shots.slice(1).every((s) => s.model.extras![0]!.lying));
-    // She's one of the guild's own: her face, in close, while she screams; she bleeds when the shot hits.
+    // She's one of the Depot's own: her face, in close, while she screams; she bleeds when the shot hits.
     const dreamer = state.departed.find((s) => s.id === state.haven!.dreamer!.id)!;
     assert.match(first.lines[0]!.text, new RegExp(dreamer.firstName));
     const face = first.faces![0]!;

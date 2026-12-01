@@ -131,7 +131,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
     title: 'Welcome to the Depot',
     route: () => ({ screen: 'depot' }),
     text: () =>
-      'Your guild lives in an old rail depot, forty years after the Burn. This tour shows what everything is for; skip any part you know.',
+      'Your people live in an old rail depot, forty years after the Burn. This tour shows what everything is for; skip any part you know.',
   },
   {
     id: 'yard',
@@ -152,7 +152,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
     text: (state) => {
       const minutes = CORNERS.map((c) => c.minutes);
       const left = cornersLeft(state).length;
-      if (left === 0) return 'The old depot had corners nobody had been through, and this guild has searched them all, so their list under the yard is gone.';
+      if (left === 0) return 'The old depot had corners nobody had been through, and the Depot has searched them all, so their list under the yard is gone.';
       const opening = left === CORNERS.length ? 'Nobody has been through the old depot yet.' : `${countOf(left, 'corner', 'corners')} of the old depot ${left === 1 ? 'is' : 'are'} still to search.`;
       return `${opening} Under the yard, send someone who’s home to search one: ${Math.min(...minutes)} to ${Math.max(...minutes)} minutes, one at a time, and each holds something.`;
     },
@@ -211,7 +211,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
     route: () => ({ screen: 'building', id: 'garden' }),
     target: 'workers',
     text: (state) =>
-      `Everyone eats a ration a day, and a few eat two. Right now the guild eats ${dailyUpkeep(state)} a day, and the Garden grows about ${oneDecimal(gardenYield(state))}. Every gardener, and every level, grows more.`,
+      `Everyone eats a ration a day, and a few eat two. Right now the Depot eats ${dailyUpkeep(state)} a day, and the Garden grows about ${oneDecimal(gardenYield(state))}. Every gardener, and every level, grows more.`,
   },
   {
     id: 'hungry',
@@ -304,7 +304,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
     route: () => ({ screen: 'reach', id: 'drive_in' }),
     target: 'market',
     text: () =>
-      'The Drive-In is a market. Send a crew with goods, rations say, and they bring back something else. The more of one thing the guild trades, the worse the price, until it settles back.',
+      'The Drive-In is a market. Send a crew with goods, rations say, and they bring back something else. The more of one thing the Depot trades, the worse the price, until it settles back.',
   },
   {
     id: 'plan',
@@ -464,7 +464,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
     route: () => ({ screen: 'reach' }),
     target: 'vultures',
     text: () =>
-      `Another guild, the Vultures. Around game day ${VULTURES_ARRIVE_DAY}, about ${proseDays((VULTURES_ARRIVE_DAY * DAY_MS) / 86_400_000)} in, they set up camp nearby. Deal with them, trade with them or fight them.`,
+      `Another band of scavengers, the Vultures. Around game day ${VULTURES_ARRIVE_DAY}, about ${proseDays((VULTURES_ARRIVE_DAY * DAY_MS) / 86_400_000)} in, they set up camp nearby. Deal with them, trade with them or fight them.`,
   },
   {
     id: 'haven',
@@ -474,8 +474,8 @@ export const TOUR_STEPS: readonly TourStep[] = [
     route: (state) => (state.haven ? { screen: 'haven' } : { screen: 'depot' }),
     text: (state) =>
       state.haven
-        ? 'The long goal: find Haven. The road at the top fills in as clues turn up; under it are the leads to follow. Once the guild knows the way, the road east opens here.'
-        : 'The long goal comes over the radio once the guild has found its feet. From then on a Haven tab keeps what the guild learns about it.',
+        ? 'The long goal: find Haven. The road at the top fills in as clues turn up; under it are the leads to follow. Once the Depot knows the way, the road east opens here.'
+        : 'The long goal comes over the radio once the Depot has found its feet. From then on a Haven tab keeps what the Depot learns about it.',
   },
   {
     id: 'done',

@@ -26,7 +26,7 @@ export function Roster({ state, day, now }: { state: GameState; day: number; now
         </p>
       </div>
       {people.length === 0 ? (
-        <p className="empty">Nobody is left at the Depot. Start a new guild from Settings.</p>
+        <p className="empty">Nobody is left at the Depot. Start a new game from Settings.</p>
       ) : (
         <ul className="roster">
           {people.map((s) => (

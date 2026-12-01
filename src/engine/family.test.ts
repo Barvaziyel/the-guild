@@ -181,7 +181,7 @@ describe('babies and children', () => {
     assert.ok(inherited > 10, `${inherited} of 60 took after a parent`);
   });
 
-  test('children eat, take a bed, ease everyone at home, help in the Garden from 12, and join the guild at 16', () => {
+  test('children eat, take a bed, ease everyone at home, help in the Garden from 12, and join the Depot at 16', () => {
     const { state, mother, father } = couple('grow');
     const upkeep = guildUpkeep(state);
     const garden = gardenYield(state);
@@ -200,7 +200,7 @@ describe('babies and children', () => {
     assert.equal(child.age, ADULT_AGE);
     assert.equal(child.equipment.weapon?.defId, 'pipe');
     assert.ok(relationshipScore(state, child.id, mother.id) >= 40);
-    assert.match(state.log.at(-1)!.text, /born at the Depot, is 16 and joins the guild\./);
+    assert.match(state.log.at(-1)!.text, /born at the Depot, is 16 and joins the Depot\./);
   });
 
   test('a couple waits a while after one baby before the next', () => {
@@ -255,7 +255,7 @@ describe('beds', () => {
     assert.equal(bedsTaken(state), n, 'a bed of their own at 6');
     assert.match(child.chronicle.at(-1)!.text, /^Turned 6, and moved to a bed of (his|her) own\.$/);
     assert.match(state.log.at(-1)!.text, /is 6 now, and needs a bed of (his|her) own\.$/);
-    // A small child with no parent left in the guild needs a bed too.
+    // A small child with no parent left in the Depot needs a bed too.
     child.age = 3;
     state.survivors = state.survivors.filter((s) => s !== mother && s !== father);
     assert.equal(bedsTaken(state), n - 2 + 1);

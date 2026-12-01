@@ -127,7 +127,7 @@ export function setOutForHaven(state: GameState, now: number): Run {
   const run = startRun(state, roadPlan(state), now);
   state.haven!.road = { runId: run.id, children: state.children.map((c) => c.id) };
   delete state.haven!.caravan;
-  addGuildLog(state, day, 'The whole guild sets out for Haven, together.', ['haven', 'run', run.id]);
+  addGuildLog(state, day, 'The whole Depot sets out for Haven, together.', ['haven', 'run', run.id]);
   return run;
 }
 

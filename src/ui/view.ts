@@ -56,7 +56,7 @@ export interface StatusView {
 /** The one line that says whether a survivor can go out. Pass today's day to date healing wounds. */
 export function survivorStatus(s: Survivor, day?: number): StatusView {
   if (s.status === 'dead') return { label: s.diedDay ? `Died on day ${s.diedDay}` : 'Dead', tone: 'dead' };
-  if (s.status === 'left') return { label: 'Left the guild', tone: 'dead' };
+  if (s.status === 'left') return { label: 'Left the Depot', tone: 'dead' };
   if (s.status === 'away') return { label: 'Out on a run', tone: 'away' };
   if (s.outpost) return { label: `At the outpost at ${getLocation(s.outpost).name}`, tone: 'away' };
   // Laid up first; tired from a run only keeps them off runs, so it says when they can go again.

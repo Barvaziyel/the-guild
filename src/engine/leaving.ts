@@ -25,7 +25,7 @@ export function leaveGuild(state: GameState, s: Survivor, day: number, reason: s
   s.leftReason = reason;
   addChronicle(s, day, reason, ['left']);
   state.departed.push(s);
-  addGuildLog(state, day, `${fullName(s)} left the guild${carrying(s)}.`, ['left', s.id]);
+  addGuildLog(state, day, `${fullName(s)} left the Depot${carrying(s)}.`, ['left', s.id]);
 
   // A partner is left behind: it's over between them.
   for (const o of state.survivors) {

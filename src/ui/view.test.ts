@@ -138,13 +138,13 @@ describe('chronicle and memorial', () => {
   test('groups a life by day, oldest first', () => {
     const s = testSurvivor('x', {
       chronicle: [
-        { day: 1, text: 'Joined the guild.' },
+        { day: 1, text: 'Joined the Depot.' },
         { day: 4, text: 'First run.' },
         { day: 4, text: 'Wits rose to 6.' },
       ],
     });
     assert.deepEqual(chronicleByDay(s), [
-      { day: 1, entries: ['Joined the guild.'] },
+      { day: 1, entries: ['Joined the Depot.'] },
       { day: 4, entries: ['First run.', 'Wits rose to 6.'] },
     ]);
     const veteran = testSurvivor('x');

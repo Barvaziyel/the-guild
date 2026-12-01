@@ -160,7 +160,7 @@ describe('who covers a need (3.13.0)', () => {
     assert.equal(coverNeed([a], 'heavy', 1, { vehicle: true }), undefined);
   });
 
-  test('the planner sees the part, who covers it, and whether the guild knows of it yet', () => {
+  test('the planner sees the part, who covers it, and whether the Depot knows of it yet', () => {
     const state = plain('planner');
     const keen = state.survivors[0]!;
     keen.stats.wits = NEED_BAR[0];
@@ -276,7 +276,7 @@ describe('the best part on a run (3.13.0)', () => {
     assert.fail('no scouting run came back');
   });
 
-  test('coming home, the guild knows of what they saw, and it saves', () => {
+  test('coming home, the Depot knows of what they saw, and it saves', () => {
     for (let i = 0; i < 30; i++) {
       const state = plain(`home-${i}`);
       state.survivors[0]!.stats.wits = NEED_BAR[0];

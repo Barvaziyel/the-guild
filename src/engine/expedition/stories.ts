@@ -129,7 +129,7 @@ export function enemyRef(e: Enemy): string {
 export function announceNemesis(sim: Sim, e: Enemy): void {
   const n = e.nemesis!;
   const back = n.escapes > 1 ? 'Again.' : 'It has been a while.';
-  say(sim, `It is ${n.name}, ${withArticle(e.def.name)} the guild knows by name. ${back}`, { tone: 'bad' });
+  say(sim, `It is ${n.name}, ${withArticle(e.def.name)} the Depot knows by name. ${back}`, { tone: 'bad' });
   for (const m of sim.members) {
     if (m.dead || m.down || !n.downed.includes(m.s.id)) continue;
     say(sim, `${m.s.firstName} has not forgotten.`);
@@ -207,7 +207,7 @@ export function afterFight(sim: Sim, enemies: readonly Enemy[]): void {
     const news = newsFor(sim, n);
     news.escapes += 1;
     addIds(news.downed, downed);
-    tell(sim, n, downed.length > 0 ? `Put ${listNames(e.downed.map((m) => fullName(m.s)))} down at ${place}, and got away again.` : `Got away from the guild at ${place} again.`);
+    tell(sim, n, downed.length > 0 ? `Put ${listNames(e.downed.map((m) => fullName(m.s)))} down at ${place}, and got away again.` : `Got away from the Depot at ${place} again.`);
     for (const m of e.downed) addChronicle(m.s, day, `Put down by ${n.name} at ${place}. ${n.name} got away again.`, ['nemesis', n.id]);
   }
 
@@ -235,9 +235,9 @@ export function afterFight(sim: Sim, enemies: readonly Enemy[]): void {
   sim.nemesisMet = true;
   sim.nemesisNews[n.id] = { id: n.id, born: n, downed: [], killed: [], escapes: 0, history: [] };
   const kind = withArticle(e.def.name);
-  say(sim, `${kind[0]!.toUpperCase()}${kind.slice(1)} ${who(n)} put ${listNames(e.downed.map((m) => m.s.firstName))} down gets away. The guild will remember. From now on, that one is ${n.name}.`, { tone: 'bad' });
+  say(sim, `${kind[0]!.toUpperCase()}${kind.slice(1)} ${who(n)} put ${listNames(e.downed.map((m) => m.s.firstName))} down gets away. The Depot will remember. From now on, that one is ${n.name}.`, { tone: 'bad' });
   for (const m of e.downed) {
-    addChronicle(m.s, day, `Put down at ${place} by ${kind} ${who(n)} got away. The guild calls it ${n.name} now.`, ['nemesis', n.id]);
+    addChronicle(m.s, day, `Put down at ${place} by ${kind} ${who(n)} got away. The Depot calls it ${n.name} now.`, ['nemesis', n.id]);
     // If this proves fatal, the guild will say who did it.
     if (m.woundPending) m.woundPending = { ...m.woundPending, cause: n.name, nemesisId: n.id };
   }
@@ -263,7 +263,7 @@ export function nameWeapon(sim: Sim, m: Member): void {
     w.name = freshName(sim, WEAPON_NAMES[itemDef(w).weaponType === 'ranged' ? 'ranged' : 'melee']);
     const which = kills === NAMED_GEAR_KILLS ? `its ${NAMED_GEAR_KILLS}th kill` : `${kills} kills`;
     w.history = [{ day, text: `Named after ${which}, in ${holder}'s hands at ${sim.loc.name}.` }];
-    addChronicle(m.s, day, `Carried the ${base} to ${which}. The guild calls it ${w.name} now.`, ['named-gear']);
+    addChronicle(m.s, day, `Carried the ${base} to ${which}. The Depot calls it ${w.name} now.`, ['named-gear']);
     say(sim, `${m.s.firstName}'s ${base} has ${kills} kills now, and has earned a name: ${w.name}.`, { tone: 'good' });
     return;
   }

@@ -37,7 +37,7 @@ describe('persist', () => {
 });
 
 describe('game store', () => {
-  test('starts and saves a new guild on an empty device', () => {
+  test('starts and saves a new game on an empty device', () => {
     const kv = memoryStore();
     const store = createGameStore(kv, opts);
     const snap = store.getSnapshot();
@@ -113,7 +113,7 @@ describe('game store', () => {
     assert.equal(kv.data.get(BACKUP_KEY), 'not json', 'the broken save is kept as the backup');
   });
 
-  test('importing replaces the guild and backs up the old one', () => {
+  test('importing replaces the Depot and backs up the old one', () => {
     const kv = memoryStore();
     const store = createGameStore(kv, opts);
     const old = kv.data.get(SAVE_KEY);
@@ -137,6 +137,6 @@ describe('game store', () => {
     const snap = store.getSnapshot();
     assert.ok(snap.status === 'ready');
     assert.equal(snap.state.seed, first.state.seed);
-    assert.notEqual(JSON.parse(store.backup()!).seed, first.state.seed, 'the guild it replaced is now the backup');
+    assert.notEqual(JSON.parse(store.backup()!).seed, first.state.seed, 'the Depot it replaced is now the backup');
   });
 });

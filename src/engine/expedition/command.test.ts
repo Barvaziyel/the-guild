@@ -97,7 +97,7 @@ function command(state: GameState, run: Run, at: number): FightView[] {
 }
 
 describe('the start copy', () => {
-  test('a run played from its start copy comes out exactly as from the guild', () => {
+  test('a run played from its start copy comes out exactly as from the Depot', () => {
     for (let i = 0; i < 120; i++) {
       const state = guild(`copy-${i % 5}`);
       const plan = { ...testPlan(state, LOCATIONS[i % LOCATIONS.length]!.id, { job: (['scavenge', 'scout', 'hunt'] as const)[i % 3] }), lead: i % 2 === 0 };

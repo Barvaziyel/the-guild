@@ -64,7 +64,7 @@ export function RunView({ state, id }: { state: GameState; id: string }) {
       ) : report ? (
         <Report state={state} report={report} />
       ) : (
-        <p className="empty">This run isn&rsquo;t in the guild&rsquo;s records any more. Only the last 20 reports are kept.</p>
+        <p className="empty">This run isn&rsquo;t in the Depot&rsquo;s records any more. Only the last 20 reports are kept.</p>
       )}
     </article>
   );

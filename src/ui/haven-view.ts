@@ -171,7 +171,7 @@ export function havenView(state: GameState, seen: { found: number; heard: number
     leads: havenLeads(state)
       .map((c) => leadView(state, c))
       .sort((a, b) => Number(!!b.action) - Number(!!a.action)),
-    ...(hidden > 0 ? { hidden: 'There may be more out past the places the guild knows. Scouting turns up new ones.' } : {}),
+    ...(hidden > 0 ? { hidden: 'There may be more out past the places the Depot knows. Scouting turns up new ones.' } : {}),
     found: found.reverse(),
     heard: heard.reverse(),
   };
@@ -405,7 +405,7 @@ export function roadEastView(state: GameState): RoadEastView | undefined {
       return {
         stage: 'over',
         title: 'Haven goes on',
-        lines: [`Day ${e.day}: the guild went east together, and came home beaten.`, 'The broadcast still comes, every hour.', 'It is what it is. The Depot is still there, and so are they, and they’ll keep building it.'],
+        lines: [`Day ${e.day}: the Depot went east together, and came home beaten.`, 'The broadcast still comes, every hour.', 'It is what it is. The Depot is still there, and so are they, and they’ll keep building it.'],
         warnings: [],
         problems: [],
       };
@@ -415,14 +415,14 @@ export function roadEastView(state: GameState): RoadEastView | undefined {
       freed === 0
         ? undefined
         : e.withVultures === 0
-          ? `${capital(numberWord(e.freed))} of those freed from its wards came home with the guild.`
+          ? `${capital(numberWord(e.freed))} of those freed from its wards came home to the Depot.`
           : e.freed === 0
             ? `${capital(numberWord(e.withVultures))} freed from its wards went with the Vultures: there was no room at the Depot.`
-            : `Of those freed from its wards, ${numberWord(e.freed)} came home with the guild and ${numberWord(e.withVultures)} went with the Vultures: there wasn’t room for everyone.`;
+            : `Of those freed from its wards, ${numberWord(e.freed)} came home to the Depot and ${numberWord(e.withVultures)} went with the Vultures: there wasn’t room for everyone.`;
     return {
       stage: 'over',
       title: 'Haven is finished',
-      lines: [`Day ${e.day}: the guild went east together, and Haven is finished.`, ...(where ? [where] : []), 'Nobody found Dr. Marr.', 'The radio is quiet now. The Depot is the only haven there is: the one they built themselves.'],
+      lines: [`Day ${e.day}: the Depot went east together, and Haven is finished.`, ...(where ? [where] : []), 'Nobody found Dr. Marr.', 'The radio is quiet now. The Depot is the only haven there is: the one they built themselves.'],
       warnings: [],
       problems: [],
     };
@@ -433,7 +433,7 @@ export function roadEastView(state: GameState): RoadEastView | undefined {
     return {
       stage: 'out',
       title: 'On the road east',
-      lines: [`The whole guild is on the road to Haven${kids > 0 ? `, ${kids === 1 ? 'the child' : 'the children'} too` : ''}. The Depot stands empty until they’re back.`],
+      lines: [`The whole Depot is on the road to Haven${kids > 0 ? `, ${kids === 1 ? 'the child' : 'the children'} too` : ''}. The Depot stands empty until they’re back.`],
       runId: haven.road.runId,
       warnings: [],
       problems: [],
@@ -442,11 +442,11 @@ export function roadEastView(state: GameState): RoadEastView | undefined {
 
   const seats = roadSeats(state);
   const riders = seats.people + seats.children;
-  const who = seats.children > 0 ? `${numberWord(riders)} to carry: ${numberWord(seats.people)} of the guild and ${seats.children === 1 ? 'a child' : `${numberWord(seats.children)} children`}` : `${numberWord(riders)} to carry`;
+  const who = seats.children > 0 ? `${numberWord(riders)} to carry: ${numberWord(seats.people)} of the Depot and ${seats.children === 1 ? 'a child' : `${numberWord(seats.children)} children`}` : `${numberWord(riders)} to carry`;
   const vehicles = seats.vehicles.map((v) => `the ${vehicleName(v)}`);
   const carry =
     vehicles.length === 0
-      ? 'The guild has no vehicle that runs.'
+      ? 'The Depot has no vehicle that runs.'
       : `${capital(joinNames(vehicles))} ${vehicles.length === 1 ? 'seats' : 'seat'} ${numberWord(seats.seats)}${seats.caravan > 0 ? `, and ${numberWord(seats.caravan)} ${seats.caravan === 1 ? 'has a place' : 'have places'} in a trader’s caravan` : ''}.`;
   const caravan =
     seats.short > 0
@@ -476,7 +476,7 @@ export function roadEastView(state: GameState): RoadEastView | undefined {
     stage: 'ready',
     title: 'The road east',
     lines: [
-      'Corwin Dam is east, past the Glow. The whole guild goes together, children too, and nobody stays behind.',
+      'Corwin Dam is east, past the Glow. The whole Depot goes together, children too, and nobody stays behind.',
       `The road takes ${formatDuration(HAVEN_ROAD_MINUTES.home * 60_000)} there and back, longer while they wait for your word at a fight. At each fight the ${numberWord(HAVEN_TEAM)} fittest go forward and the rest stay with the vehicles.`,
       `They take everything the Depot has: ${meds === 1 ? 'one med' : `${meds} meds`} and ${state.resources.ammo} ammo.`,
       ...(out.length > 0 ? [`${joinNames(out)} ${out.length === 1 ? 'comes' : 'come'} in from the outposts first.`] : []),
@@ -501,7 +501,7 @@ export function roadEastView(state: GameState): RoadEastView | undefined {
 export const EMPTY_DEPOT = 'Everyone is on the road east, children too. The Depot stands empty until they’re back.';
 
 /** The orders line for the road east, where the planner's job, approach and retreat don't come into it. */
-export const HAVEN_ORDERS = 'The whole guild, together, with everything the Depot had.';
+export const HAVEN_ORDERS = 'Everyone, together, with everything the Depot had.';
 
 export interface HavenReportView {
   headline: string;
@@ -514,7 +514,7 @@ export function havenReport(state: GameState, report: Pick<RunReport, 'summary'>
   if (!end) return undefined;
   const lines: HavenReportView['lines'] = [];
   const shot = end.shot ? state.memorial.find((s) => s.id === end.shot) : undefined;
-  if (shot) lines.push({ text: `${shot.firstName} was shot at Haven’s gate, running to warn the guild.`, tone: 'bad' });
+  if (shot) lines.push({ text: `${shot.firstName} was shot at Haven’s gate, running to warn the Depot.`, tone: 'bad' });
   const after = state.haven?.end;
   if (end.won) {
     const freed = end.freed?.length ?? 0;
@@ -524,17 +524,17 @@ export function havenReport(state: GameState, report: Pick<RunReport, 'summary'>
       lines.push({
         text:
           gone === 0
-            ? `${capital(numberWord(freed))} freed from Haven’s wards came home with the guild. They’re on the Roster now.`
+            ? `${capital(numberWord(freed))} freed from Haven’s wards came home to the Depot. They’re on the Roster now.`
             : joined === 0
               ? `${capital(numberWord(freed))} were freed from Haven’s wards. There was no room at the Depot, so they went with the Vultures.`
-              : `${capital(numberWord(freed))} were freed from Haven’s wards: ${numberWord(joined)} came home with the guild, and ${numberWord(gone)} went with the Vultures, for want of beds.`,
+              : `${capital(numberWord(freed))} were freed from Haven’s wards: ${numberWord(joined)} came home to the Depot, and ${numberWord(gone)} went with the Vultures, for want of beds.`,
         tone: 'good',
       });
     }
-    if (end.vultures) lines.push({ text: 'The Vultures fought beside the guild at the gate. They won’t forget it.', tone: 'good' });
+    if (end.vultures) lines.push({ text: 'The Vultures fought beside the Depot at the gate. They won’t forget it.', tone: 'good' });
     lines.push({ text: 'Haven is finished. The game goes on.', tone: 'plain' });
   } else {
-    if (end.vultures) lines.push({ text: 'The Vultures fought beside the guild at the gate, and dragged them out.', tone: 'plain' });
+    if (end.vultures) lines.push({ text: 'The Vultures fought beside the Depot at the gate, and dragged them out.', tone: 'plain' });
     lines.push({ text: 'Haven goes on. The Depot is still there, and so are they.', tone: 'plain' });
   }
   return { headline: end.won ? 'Haven is finished' : 'Haven goes on', lines };

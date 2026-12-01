@@ -186,9 +186,9 @@ function SaveSettings({ state, now, day }: Props) {
       <div className="setting-block">
         <h4 className="setting-title">Start over</h4>
         <ConfirmButton
-          label="Start a new guild"
+          label="Start a new game"
           warning={`${state.guildName} on day ${day} is kept as the backup copy, which you can load again from here.`}
-          confirmLabel="Start a new guild"
+          confirmLabel="Start a new game"
           onConfirm={() => store.newGuild()}
           danger
         />
@@ -439,7 +439,7 @@ function RestoreBackup({ raw }: { raw: string }) {
       </p>
       <ConfirmButton
         label="Load the backup"
-        warning="The backup becomes your guild, and the current guild becomes the backup."
+        warning="The backup becomes your game, and the current one becomes the backup."
         confirmLabel="Load the backup"
         onConfirm={() => store.replace(b)}
       />
@@ -472,12 +472,12 @@ function DeveloperSettings() {
         onChange={(on) => prefs.set({ devTools: on })}
       />
       <p className="panel-help">
-        Play ten runs at once with random crews at places up to danger 3, to give a new guild some history. Supplies are topped up as needed and
+        Play ten runs at once with random crews at places up to danger 3, to give a new game some history. Supplies are topped up as needed and
         everyone rests three days between runs.
       </p>
       <ConfirmButton
         label="Play ten runs"
-        warning="This moves the guild forward about a month. People may be hurt, change, or die. It can't be undone, so export the save first if you want to keep this moment."
+        warning="This moves the Depot forward about a month. People may be hurt, change, or die. It can't be undone, so export the save first if you want to keep this moment."
         confirmLabel="Play ten runs"
         onConfirm={run}
       />

@@ -33,7 +33,7 @@ function kitted(seed: string, place: string, band = 1): GameState {
   return state;
 }
 
-/** The guild has seen it, and it's at large. */
+/** The Depot has seen it, and it's at large. */
 function known(state: GameState, id: string): GameState {
   state.elites = { [id]: { seen: 0, status: 'atLarge', fights: 0 } };
   return state;
@@ -71,13 +71,13 @@ describe('elites: content (3.12.0)', () => {
     }
   });
 
-  test('its first sight is a line of its own, about it and nobody of the guild (4c, 3.16.0)', () => {
+  test('its first sight is a line of its own, about it and nobody of the Depot (4c, 3.16.0)', () => {
     for (const e of ELITES) {
       const sight = e.elite!.sight;
       assert.ok(sight.length > 20, e.id);
       assert.doesNotMatch(sight, /\{/, `${e.id}: no placeholders`);
       assert.doesNotMatch(sight, GROUP, `${e.id}: ${sight}`);
-      assert.doesNotMatch(sight, /\b(they|their|someone|somebody)\b/i, `${e.id}: nobody of the guild in it`);
+      assert.doesNotMatch(sight, /\b(they|their|someone|somebody)\b/i, `${e.id}: nobody of the Depot in it`);
     }
   });
 });
@@ -92,7 +92,7 @@ describe('elites: seen, then met (3.12.0)', () => {
     assert.equal(eliteOnRun(state, testPlan(state, 'rail_yard', { job: 'trade' }), 's', 5), undefined, 'only crews that go looking');
   });
 
-  test('a crew sees it, comes home, and from then on the guild knows it: on the place, with its prize', () => {
+  test('a crew sees it, comes home, and from then on the Depot knows it: on the place, with its prize', () => {
     let seen = 0;
     for (let i = 0; i < 80 && seen < 3; i++) {
       const state = kitted(`signs-${i}`, 'rail_yard');
@@ -169,7 +169,7 @@ describe('elites: going after one (3.12.0)', () => {
     }
   });
 
-  test('only for one the guild has seen and that is still at large, on a job that goes looking', () => {
+  test('only for one the Depot has seen and that is still at large, on a job that goes looking', () => {
     const state = kitted('chase', 'kessler_farm');
     assert.ok(validatePlan(state, chase(state, 'kessler_farm')).some((p) => p.includes('Nobody has seen')));
     known(state, 'the_butcher');

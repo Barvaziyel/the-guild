@@ -39,7 +39,7 @@ describe('the Depot’s corners (2.7.0)', () => {
     }
   });
 
-  test('a new guild can search all but the locked ones, one at a time', () => {
+  test('a new game can search all but the locked ones, one at a time', () => {
     const state = testGame('open');
     const locked = CORNERS.filter((c) => c.needs).map((c) => c.id);
     for (const c of CORNERS) assert.equal(cornerStatus(state, c.id), locked.includes(c.id) ? 'locked' : 'open', c.id);
@@ -112,7 +112,7 @@ describe('the Depot’s corners (2.7.0)', () => {
     }
   });
 
-  test('the freight car’s dog stays with whoever found it, unless the guild has a dog already', () => {
+  test('the freight car’s dog stays with whoever found it, unless the Depot has a dog already', () => {
     const state = testGame('dog');
     const who = state.survivors[0]!;
     const r = search(state, 'freight_car', who, 'dog')!;
@@ -139,7 +139,7 @@ describe('the Depot’s corners (2.7.0)', () => {
       const r = search(state, 'stationmaster', who, `house-${i}`)!;
       if (state.survivors.length > count) {
         joined++;
-        assert.match(r.text, /joins the guild\.$/);
+        assert.match(r.text, /joins the Depot\.$/);
       } else if (state.depot.recruits.length > 0) {
         waited++;
         assert.match(r.text, /no bed free/);

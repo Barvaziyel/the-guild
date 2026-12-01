@@ -53,7 +53,7 @@ describe('nemeses on screen', () => {
     const [a] = plan.crew;
     state.nemeses = [nemesis({ downed: [a!] })];
     const name = state.survivors.find((s) => s.id === a)!.firstName;
-    assert.ok(planWarnings(state, plan).includes(`Old Notch, a Rad-hound the guild knows by name, haunts this place. ${name} has a score to settle.`));
+    assert.ok(planWarnings(state, plan).includes(`Old Notch, a Rad-hound the Depot knows by name, haunts this place. ${name} has a score to settle.`));
     assert.ok(!planWarnings(state, testPlan(state, 'maple_street')).some((w) => w.includes('Old Notch')));
   });
 });

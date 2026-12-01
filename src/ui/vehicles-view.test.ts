@@ -29,7 +29,7 @@ describe('vehicles on screen', () => {
     assert.match(chips[4]!.label!, /more fights/);
   });
 
-  test('the Depot says what the guild has, or how to get one', () => {
+  test('the Depot says what the Depot has, or how to get one', () => {
     const state = testGame();
     assert.match(vehiclesLine(state), /^No vehicles yet\. They’re rare/);
     const car = createVehicle(state, 'car', 82);
@@ -49,7 +49,7 @@ describe('vehicles on screen', () => {
     assert.match(row!.status, /won’t run until it’s repaired/);
     assert.equal(row!.repair?.cost, '30 scrap, 4 tech');
     assert.equal(row!.repair?.problem, 'Build the Workshop first.');
-    // What the guild is short of is marked on the cost.
+    // What the Depot is short of is marked on the cost.
     assert.deepEqual(row!.repair?.costChips.map((c) => [c.glyph, c.text, c.tone ?? '']), [
       ['scrap', '30', state.resources.scrap >= 30 ? '' : 'bad'],
       ['tech', '4', state.resources.tech >= 4 ? '' : 'bad'],

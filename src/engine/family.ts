@@ -274,10 +274,10 @@ export function makeChild(state: GameState, mother: Survivor, father: Survivor |
 /** Sixteen: the child joins the guild as a survivor. */
 export function growUp(state: GameState, c: Survivor, day: number, rng: Rng): void {
   state.children = state.children.filter((x) => x !== c);
-  recruit(state, c, rng, day, `Turned ${c.age} and joined the guild.`);
+  recruit(state, c, rng, day, `Turned ${c.age} and joined the Depot.`);
   c.equipment.weapon = createItem(state, 'pipe', 'rusty');
   for (const id of [c.parents?.mother, c.parents?.father]) {
     if (id && state.survivors.some((s) => s.id === id)) adjustRelationship(state, c.id, id, REL_FAMILY, { day, useTraitMult: false, silent: true });
   }
-  addGuildLog(state, day, `${fullName(c)}, born at the Depot, is ${c.age} and joins the guild.`, ['family', c.id]);
+  addGuildLog(state, day, `${fullName(c)}, born at the Depot, is ${c.age} and joins the Depot.`, ['family', c.id]);
 }

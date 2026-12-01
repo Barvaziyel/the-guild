@@ -280,7 +280,7 @@ function eat(state: GameState, day: number, summary: DepotSummary): boolean {
   summary.eaten += eaten;
   const hungry = eaten < need;
   if (hungry) summary.hungryDays += 1;
-  if (hungry && !state.depot.hungry) addGuildLog(state, day, 'The rations ran out. The guild is going hungry.', ['hunger']);
+  if (hungry && !state.depot.hungry) addGuildLog(state, day, 'The rations ran out. The Depot is going hungry.', ['hunger']);
   if (!hungry && state.depot.hungry) addGuildLog(state, day, 'There is food on the table again.', ['hunger']);
   if (hungry) state.depot.hungry = true;
   else delete state.depot.hungry;

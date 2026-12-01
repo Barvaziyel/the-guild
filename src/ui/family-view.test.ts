@@ -52,7 +52,7 @@ describe('families on screen', () => {
     assert.equal(ageText(c, 2 + 130), '4 months old');
     assert.equal(childOriginLine(c, 2), 'Depot-Born, newborn');
     assert.equal(childOriginLine(c, 2 + 130), 'Depot-Born, 4 months');
-    assert.equal(growingLine(c, 2), 'Joins the guild at 16, in about 2 real years.');
+    assert.equal(growingLine(c, 2), 'Joins the Depot at 16, in about 2 real years.');
     assert.equal(parentsLine(state, c), `${word} of Mara Kell and Tom Voss.`);
     assert.deepEqual(familyLines(state, mother, 3), [`Mother of ${c.firstName}.`]);
     assert.deepEqual(familyLines(state, father, 3), [`Father of ${c.firstName}.`]);
@@ -60,7 +60,7 @@ describe('families on screen', () => {
     assert.equal(row!.family, `Mara and Tom's ${word.toLowerCase()}`);
     assert.equal(childrenSummary(state), '1 child at the Depot.');
     c.age = 13;
-    assert.match(growingLine(c, 3), /^Helps in the Garden\. Joins the guild at 16, in about \d+ real months\.$/);
+    assert.match(growingLine(c, 3), /^Helps in the Garden\. Joins the Depot at 16, in about \d+ real months\.$/);
     // A parent who died is "the late".
     father.status = 'dead';
     state.survivors = state.survivors.filter((s) => s !== father);

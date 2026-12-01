@@ -167,7 +167,7 @@ export const ORIGINS: readonly OriginDef[] = [
     // Never rolled: children born at the Depot (§5.3, 1.10.0).
     id: 'depot_born',
     name: 'Depot-Born',
-    description: 'Born at the Depot and raised by the whole guild.',
+    description: 'Born at the Depot and raised by everyone there.',
     statWeights: { grit: 1, brawn: 1, aim: 1, wits: 1, nerve: 1 },
     traitChances: [],
     ageRange: [16, 16],

@@ -27,7 +27,7 @@ describe('the Haven tab (§9.11)', () => {
     assert.equal(havenView(newGame({ seed: 'none', now: T0 })), undefined);
   });
 
-  test('just heard: the broadcast, nothing known, and the leads at places the guild knows', () => {
+  test('just heard: the broadcast, nothing known, and the leads at places the Depot knows', () => {
     const state = heard('fresh', false);
     const v = havenView(state)!;
     assert.match(v.broadcast, /^This is Haven\./);
@@ -37,7 +37,7 @@ describe('the Haven tab (§9.11)', () => {
     // Aviel (2.9.1): no lead at a place nobody has found, not even its name.
     assert.deepEqual(v.leads.map((l) => l.id), ['kessler_note']);
     assert.ok(!JSON.stringify(v).includes('Hilltop') && !JSON.stringify(v).includes('Metro'));
-    assert.equal(v.hidden, 'There may be more out past the places the guild knows. Scouting turns up new ones.');
+    assert.equal(v.hidden, 'There may be more out past the places the Depot knows. Scouting turns up new ones.');
     const farm = v.leads[0]!;
     assert.equal(farm.where, 'Kessler Farm, the outskirts');
     assert.equal(farm.from, undefined, 'a first lead comes from the broadcast');
@@ -270,7 +270,7 @@ describe('the road east (§9.12)', () => {
     return state;
   }
 
-  test('nothing until the guild knows the way', () => {
+  test('nothing until the Depot knows the way', () => {
     assert.equal(roadEastView(heard('no-way')), undefined);
   });
 
@@ -279,7 +279,7 @@ describe('the road east (§9.12)', () => {
     const east = roadEastView(state)!;
     assert.equal(east.stage, 'ready');
     assert.equal(east.title, 'The road east');
-    assert.match(east.lines[0]!, /whole guild goes together, children too/);
+    assert.match(east.lines[0]!, /whole Depot goes together, children too/);
     assert.match(east.lines[1]!, /2 h 35 min there and back/);
     assert.match(east.lines[1]!, /six fittest go forward/);
     assert.equal(east.lines[2], 'They take everything the Depot has: 8 meds and 20 ammo.');
@@ -296,7 +296,7 @@ describe('the road east (§9.12)', () => {
     const riders = state.survivors.length + 6;
     const short = riders - 8;
     let east = roadEastView(state)!;
-    assert.match(east.seats!, /to carry: .* of the guild and six children\. The Cargo Van seats eight\./);
+    assert.match(east.seats!, /to carry: .* of the Depot and six children\. The Cargo Van seats eight\./);
     assert.equal(east.caravan?.label, short === 1 ? 'Buy a place in a caravan' : `Buy ${['', 'one', 'two', 'three', 'four', 'five'][short]} places in a caravan`);
     assert.equal(east.caravan?.cost, `${20 * short} scrap, ${2 * short} tech`);
     assert.equal(east.caravan?.problem, undefined);
@@ -335,7 +335,7 @@ describe('the road east (§9.12)', () => {
     const state = ready('stop');
     state.vehicles = [];
     const east = roadEastView(state)!;
-    assert.match(east.seats!, /The guild has no vehicle that runs\./);
+    assert.match(east.seats!, /The Depot has no vehicle that runs\./);
     assert.equal(east.go, undefined);
   });
 
@@ -347,7 +347,7 @@ describe('the road east (§9.12)', () => {
     assert.equal(east.stage, 'out');
     assert.equal(east.runId, run.id);
     assert.match(east.lines[0]!, /the child too/);
-    assert.equal(childrenSummary(state), '1 child on the road east with the guild.');
+    assert.equal(childrenSummary(state), '1 child on the road east with everyone.');
     assert.ok(!todayReasons(state, T0 + 1000).includes('empty'), 'no raid comes while they’re away, so an empty Depot is no warning');
     // The road's fights say where they are, and have their own backdrops.
     const first = run.lead!.fights[0]!;
@@ -366,7 +366,7 @@ describe('the road east (§9.12)', () => {
     let east = roadEastView(state)!;
     assert.equal(east.stage, 'over');
     assert.equal(east.title, 'Haven is finished');
-    assert.equal(east.lines[1], 'Of those freed from its wards, two came home with the guild and one went with the Vultures: there wasn’t room for everyone.');
+    assert.equal(east.lines[1], 'Of those freed from its wards, two came home to the Depot and one went with the Vultures: there wasn’t room for everyone.');
     assert.equal(havenView(state)!.radioOff, 'On the radio, where Haven used to be: nothing.');
     state.haven!.end = { day: 40, won: false, freed: 0, withVultures: 0 };
     east = roadEastView(state)!;
@@ -385,9 +385,9 @@ describe('the road east (§9.12)', () => {
     assert.deepEqual(
       r.lines.map((l) => l.text),
       [
-        'Lio was shot at Haven’s gate, running to warn the guild.',
-        'Three freed from Haven’s wards came home with the guild. They’re on the Roster now.',
-        'The Vultures fought beside the guild at the gate. They won’t forget it.',
+        'Lio was shot at Haven’s gate, running to warn the Depot.',
+        'Three freed from Haven’s wards came home to the Depot. They’re on the Roster now.',
+        'The Vultures fought beside the Depot at the gate. They won’t forget it.',
         'Haven is finished. The game goes on.',
       ],
     );

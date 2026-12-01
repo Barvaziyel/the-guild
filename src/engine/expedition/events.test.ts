@@ -160,7 +160,7 @@ describe('events in play', () => {
     assert.equal(checked, 5);
   });
 
-  test('events the guild has seen come up less often', () => {
+  test('events the Depot has seen come up less often', () => {
     const count = (seen: number): number => {
       let n = 0;
       for (let i = 0; i < 1200; i++) {
@@ -178,7 +178,7 @@ describe('events in play', () => {
     assert.ok(stale < fresh * 0.6, `stale ${stale} vs fresh ${fresh}`);
   });
 
-  test('finished runs record their events in the guild state and the report', () => {
+  test('finished runs record their events in the Depot state and the report', () => {
     const state = openGame('record');
     let now = T0;
     let total = 0;

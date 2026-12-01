@@ -230,7 +230,7 @@ describe('taking command at the gate', () => {
 });
 
 describe('raids, measured', () => {
-  test('a new guild holds about half; a lookout on the Watchtower helps; nobody dies at the gate', () => {
+  test('a new game holds about half; a lookout on the Watchtower helps; nobody dies at the gate', () => {
     const rate = (setup: (s: GameState) => void, n: number): { held: number; hurt: number } => {
       let held = 0;
       let wounds = 0;
@@ -283,7 +283,7 @@ function attackAll(view: FightView): RoundOrders {
   return { moves: Object.fromEntries(view.crew.filter((m) => m.moves.length > 0).map((m) => [m.id, { move: 'attack' as const, target }])) };
 }
 
-/** Raiders seen on the road an hour and a half before they arrive, `at` after the guild began. */
+/** Raiders seen on the road an hour and a half before they arrive, `at` after the Depot began. */
 function seenRaid(state: GameState, seed: string, at: number) {
   const day = Math.floor((at - state.createdAt) / DAY_MS) + 1;
   const raid = scheduleRaid(state, day, new Rng(seed), 'raiders')!;
@@ -522,7 +522,7 @@ describe('who holds the gate, and a second band', () => {
 });
 
 describe('who comes', () => {
-  test('raiders always; the Reach’s other bands once the guild knows a place they come from', () => {
+  test('raiders always; the Reach’s other bands once the Depot knows a place they come from', () => {
     const bands = (known: string[]): Set<string> => {
       const seen = new Set<string>();
       for (let i = 0; i < 300; i++) {
@@ -634,7 +634,7 @@ describe('what they came for', () => {
     assert.ok(markedLoss > otherLoss * 1.8, `marked lost ${markedLoss}, the others ${otherLoss.toFixed(0)} each`);
   });
 
-  test('raiders sometimes come for something on their own, and only what the guild has', () => {
+  test('raiders sometimes come for something on their own, and only what the Depot has', () => {
     const wants = new Map<string, number>();
     for (let i = 0; i < 300; i++) {
       const state = testGame(`want-${i}`);

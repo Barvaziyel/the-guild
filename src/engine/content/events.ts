@@ -274,7 +274,7 @@ export const EVENTS: readonly EventDef[] = [
     weight: 10,
     maxDanger: 4,
     a: { trait: 'hothead' },
-    intro: 'Two strangers are stripping a wreck the guild had marked as its own. {a.first} is already walking toward them.',
+    intro: 'Two strangers are stripping a wreck the Depot had marked as its own. {a.first} is already walking toward them.',
     check: { stat: 'brawn', dc: 'normal' },
     success: {
       text: 'One shove and a lot of shouting. The strangers decide the wreck is not worth it and leave what they had pulled.',
@@ -299,7 +299,7 @@ export const EVENTS: readonly EventDef[] = [
     a: { trait: 'generous' },
     intro: 'An old woman sits by the road with an empty pack. Before anyone can argue, {a.first} is unwrapping {a.their} own rations.',
     success: {
-      text: 'She eats slowly, then draws in the dust: a way through that is not on any map the guild has.',
+      text: 'She eats slowly, then draws in the dust: a way through that is not on any map the Depot has.',
       effects: [
         { type: 'stress', who: 'all', amount: -4 },
         { type: 'explore', amount: 3 },
@@ -637,7 +637,7 @@ export const EVENTS: readonly EventDef[] = [
     weight: 9,
     minCrew: 2,
     a: { minRuns: 10 },
-    intro: 'Something on the road reminds {a.first} of the guild\'s first winter, and for once {a.they} {a.does} not keep it to {a.themself}.',
+    intro: 'Something on the road reminds {a.first} of the Depot\'s first winter, and for once {a.they} {a.does} not keep it to {a.themself}.',
     success: {
       text: 'It is a terrible story and {a.first} tells it well. The others are still laughing when the light goes.',
       effects: [

@@ -72,7 +72,7 @@ describe('the market on screen (§7.14)', () => {
     assert.equal(fitTrade(state, { ...plan, locationId: 'rail_yard', job: 'trade' }).job, 'scavenge');
   });
 
-  test('prices for ten of each, in scrap, and a mark once the guild has moved them', () => {
+  test('prices for ten of each, in scrap, and a mark once the Depot has moved them', () => {
     const { state } = atMarket();
     const rows = priceRows(state);
     assert.deepEqual(rows.map((r) => r.id), ['rations', 'meds', 'ammo', 'tech', 'gas'], 'everything but scrap, which they\u2019re priced in');
@@ -84,7 +84,7 @@ describe('the market on screen (§7.14)', () => {
     const moved = priceRows(state);
     assert.equal(moved[0]!.trend, 'cheap');
     assert.ok(moved[0]!.sell < 3);
-    assert.match(priceLine(state, 'scrap'), /Pricey lately: the guild has bought a lot here\.$/);
+    assert.match(priceLine(state, 'scrap'), /Pricey lately: the Depot has bought a lot here\.$/);
     assert.ok(!/[Dd]ear/.test(priceLine(state, 'scrap')), 'not "dear" (Aviel)');
   });
 });

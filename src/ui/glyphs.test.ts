@@ -23,7 +23,7 @@ describe('pictures for the UI (3.6.0)', () => {
     }
   });
 
-  test('a cost marks what the guild is short of, in the header’s order', () => {
+  test('a cost marks what the Depot is short of, in the header’s order', () => {
     const chips = supplyChips({ tech: 4, scrap: 30 }, { have: { scrap: 50, tech: 1 } });
     assert.deepEqual(
       chips.map((c) => [c.glyph, c.text, c.tone ?? '']),

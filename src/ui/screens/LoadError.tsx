@@ -10,14 +10,14 @@ export function LoadError({ message, raw }: { message: string; raw: string }) {
       <h1 className="screen-title">The save couldn&rsquo;t be read</h1>
       <p>{message}</p>
       <p>
-        Your guild is still stored on this device and nothing has been changed. Copy the text below and keep it somewhere safe before
+        Your game is still stored on this device and nothing has been changed. Copy the text below and keep it somewhere safe before
         doing anything else. It can be fixed by hand, or loaded again by a newer version of the game.
       </p>
       <CopyBox text={raw} fileName="the-guild-unreadable-save.json" />
       <ConfirmButton
-        label="Start a new guild"
-        warning="The unreadable save is kept as the backup copy, and a new guild with four founders takes its place."
-        confirmLabel="Start a new guild"
+        label="Start a new game"
+        warning="The unreadable save is kept as the backup copy, and a new game with four founders takes its place."
+        confirmLabel="Start a new game"
         onConfirm={() => store.newGuild()}
         danger
       />
