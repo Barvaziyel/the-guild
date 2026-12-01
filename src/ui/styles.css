@@ -7828,7 +7828,7 @@ p.is-bad {
 }
 
 .opening-shot-wrap.is-push {
-  animation: opening-in 900ms ease-out both, opening-push var(--push-s, 7s) ease-in-out both;
+  animation: opening-in 900ms ease-out both, opening-push var(--push-s, 7s) ease-in-out var(--push-delay, 0s) both;
 }
 
 .opening-caption {
@@ -8030,7 +8030,7 @@ p.is-bad {
 
 @keyframes opening-push {
   from { transform: scale(1); }
-  to { transform: scale(1.14); }
+  to { transform: scale(var(--push-to, 1.14)); }
 }
 
 @keyframes opening-caption {

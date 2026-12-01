@@ -236,6 +236,33 @@ function drivePath(trip: YardTrip): Point[] {
  * and back to where they belong, where their own figure takes over. A vehicle
  * drives off, or drives in and parks.
  */
+/**
+ * Walking in to the radio the night of the broadcast (3.17.0): once, from a point out of the picture, setting off
+ * `lead` seconds in, at an easy walk along the ground. Their own figure shows at the radio once they're there.
+ */
+export function gatherMotion(person: YardPerson, from: Spot, to: Spot, lead: number): Motion {
+  const k = `yg${hash(`gather:${person.id}`).toString(36)}`;
+  const scale = figureScale(person.look);
+  const speed = MARCH;
+  const facing = to.x >= from.x ? 1 : -1;
+  // Along the ground in front, then the step or two up or back to their place.
+  const path = Math.abs(from.y - to.y) > 1 ? [from, { x: to.x - 6 * facing, y: from.y }, to] : [from, to];
+  const moving = walk(path, lead, speed, scale, facing);
+  const total = moving.end + 0.4;
+  const hidden = (t: number, p: Point): Frame => ({ t, css: `opacity:0;${at(p, facing, scale)}` });
+  const walker_ = [hidden(0, from), hidden(lead, from), ...moving.frames, hidden(moving.end + 0.001, to), hidden(total, to)];
+  const home: Frame[] = [
+    { t: 0, css: 'opacity:0' },
+    { t: moving.end, css: 'opacity:0' },
+    { t: moving.end + 0.001, css: 'opacity:1' },
+    { t: total, css: 'opacity:1' },
+  ];
+  const run = (cls: string): string => `.yard .${k}-${cls}{animation:${k}-${cls} ${total.toFixed(2)}s linear 0s 1 both}`;
+  const css = keyframes(`${k}-w`, walker_, total) + keyframes(`${k}-h`, home, total) + run('w') + run('h');
+  const body = walker(person.look, gaitFor(person.id, speed));
+  return { css, items: [{ y: to.y, svg: `<g class="${k}-w" opacity="0" pointer-events="none">${body}</g>` }], homeClass: `${k}-h` };
+}
+
 export function tripMotion(trip: YardTrip, clock: number): Motion | undefined {
   const k = `yt${hash(`${trip.id}:${trip.at}`).toString(36)}`;
   const elapsed = (clock - trip.at) / 1000;

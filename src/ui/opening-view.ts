@@ -16,9 +16,12 @@ export interface OpeningShot {
   svg?: string;
   caption: string;
   ms: number;
-  /** A slow push in, toward this point (percent of the width and height). */
-  push?: { x: number; y: number };
-  /** The last shot: the guild's name, stamped. */
+  /**
+   * A slow push in, toward this point (percent of the width and height); `to` how far in (1.14 if not said), after
+   * `wait` seconds of the shot (3.17.0).
+   */
+  push?: { x: number; y: number; to?: number; wait?: number };
+  /** The last shot: the Depot's name, stamped. */
   title?: { name: string; day: string };
   /** The fire catches as the shot comes in. */
   catches?: boolean;

@@ -3,8 +3,8 @@
     python3 tools/audio/broadcast_voice.py <the recording, broadcast.aac>
 
 One take of each line, in the order of the script (`HAVEN_ON_AIR` in src/engine/content/haven.ts), then the ten
-names one by one, then the last two lines. A little clearer than a crew's radio, a station on a strong transmitter,
-but far off: only what a receiver keeps (about 420-1,800 Hz), driven hard, swelling and fading, with dropouts. It writes
+names one by one, then the last two lines. As hard to follow as a crew's radio: a station far off, only what a
+receiver keeps (about 680-1,100 Hz), driven hard, swelling and fading, with dropouts. It writes
 voices/broadcast/<id>.ogg, mono, for sfx.py to put the static and the carrier's hum round:
 
 - `line_1` ... `line_4`, `names`, `after_1`, `after_2`: the lines;
@@ -72,9 +72,10 @@ def gate(x):
 
 def on_air(x, rng, far=False):
     """Through a receiver: a narrow band of what it keeps, driven hard, swelling and fading with the air, and
-    dropping out for a moment about once a second (Aviel, 2026-12-01: "a bit more muffled, harder to understand")."""
+    dropping out for a moment two or three times a second. Aviel (2026-12-01) asked for "a bit more muffled, harder
+    to understand", heard five levels, and picked the most muffled."""
     x = x / (np.sqrt(np.mean(x ** 2)) + 1e-9) * 0.12
-    lo, hi, drive, flutter, drops = (520, 1500, 6.0, 0.55, 0.0) if far else (420, 1800, 4.0, 0.35, 1.0)
+    lo, hi, drive, flutter, drops = (520, 1500, 6.0, 0.55, 0.0) if far else (680, 1100, 10.0, 0.75, 2.6)
     y = sosfilt(sos('high', lo, 4), x)
     y = sosfilt(sos('low', hi, 8), y)
     y = np.tanh(y * drive)

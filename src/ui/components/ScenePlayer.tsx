@@ -71,7 +71,12 @@ export function ScenePlayer({ shots, label, onDone }: { shots: OpeningShot[]; la
             className={`opening-shot-wrap${shot.push ? ' is-push' : ''}${shot.pan ? ' is-pan' : ''}${shot.catches ? ' is-catch' : ''}`}
             style={
               shot.push || shot.pan
-                ? { ...(shot.push ? { transformOrigin: `${shot.push.x}% ${shot.push.y}%` } : {}), ['--push-s' as string]: `${shot.ms / 1000}s` }
+                ? {
+                    ...(shot.push ? { transformOrigin: `${shot.push.x}% ${shot.push.y}%` } : {}),
+                    ['--push-s' as string]: `${shot.ms / 1000 - (shot.push?.wait ?? 0)}s`,
+                    ...(shot.push?.wait ? { ['--push-delay' as string]: `${shot.push.wait}s` } : {}),
+                    ...(shot.push?.to ? { ['--push-to' as string]: String(shot.push.to) } : {}),
+                  }
                 : undefined
             }
             dangerouslySetInnerHTML={{ __html: shot.svg ?? '' }}
