@@ -1148,6 +1148,42 @@ def b_squelch():
 BROADCAST.update({name[2:]: fn for name, fn in globals().items() if name.startswith('b_') and callable(fn)})
 
 
+def j_page_tear():
+    """A page torn out of the notebook (3.17.0, the road east torn off): a quick ragged rip, the fibres crackling
+    as it goes, rising as it speeds up, and the torn piece flapping free. Made; on the list to record."""
+    d = 1.2
+    t = t_(d)
+    rip = np.zeros(len(t))
+    # The crackle: many tiny bursts, closer together as the rip speeds up.
+    k = 0.04
+    while k < 0.78:
+        g = hp(noise(rng.uniform(0.002, 0.007)), 1400) * rng.uniform(0.3, 1.0)
+        rip += at(g * np.hanning(len(g)), k, d)
+        k += rng.uniform(0.004, 0.016) * (1.15 - k)
+    body = bp(noise(d), 500, 2400) * (0.55 + 0.45 * np.sign(np.sin(2 * np.pi * 70 * t + np.cumsum(rng.normal(0, 0.06, len(t))))))
+    shape = np.interp(t, [0, 0.05, 0.55, 0.78, 0.86, d], [0, 0.5, 1.0, 0.9, 0.05, 0])
+    flap = at(lp(noise(0.12), 900) * np.hanning(int(0.12 * SR)) * 0.6, 0.9, d)
+    return master(fade_end((bp(rip, 1200, 9000) * 0.9 + body * 0.35) * shape + flap, 0.1), -22.0)
+
+
+def j_pen_scratch():
+    """A pen on paper, inking a line in quick strokes (3.17.0: the road east drawn on the Haven tab). Made."""
+    d = 1.7
+    t = t_(d)
+    strokes = np.zeros(len(t))
+    k = 0.05
+    while k < d - 0.2:
+        n = rng.uniform(0.12, 0.3)
+        e = np.interp(np.linspace(0, 1, int(n * SR)), [0, 0.1, 0.8, 1], [0, 1, 0.8, 0]) * rng.uniform(0.6, 1.0)
+        strokes += at(e, k, d)
+        k += n + rng.uniform(0.03, 0.09)
+    grain = bp(noise(d), 2500, 9000) * (0.7 + 0.3 * np.sin(2 * np.pi * 37 * t))
+    return master(fade_end(grain * strokes, 0.08), -30.0)
+
+
+JOURNAL = {name[2:]: fn for name, fn in globals().items() if name.startswith('j_') and callable(fn)}
+
+
 # ---------------------------------------------------------------- ambience (stereo loops)
 
 def loop_xfade(x, fade):
@@ -1333,6 +1369,13 @@ if __name__ == '__main__':
     # Haven's broadcast after them, on its own random numbers (3.17.0).
     rng.bit_generator.state = np.random.default_rng(317).bit_generator.state
     for name, fn in BROADCAST.items():
+        x = fade_end(np.asarray(fn(), dtype=float), 0.01)
+        index[name] = [round(sum(len(p) for p in parts) / SR, 4), round(len(x) / SR, 4)]
+        parts.append(x)
+        parts.append(np.zeros(int(gap * SR)))
+    # The notebook's own (3.17.0): the page torn, the pen; after the broadcast, on numbers of their own.
+    rng.bit_generator.state = np.random.default_rng(318).bit_generator.state
+    for name, fn in JOURNAL.items():
         x = fade_end(np.asarray(fn(), dtype=float), 0.01)
         index[name] = [round(sum(len(p) for p in parts) / SR, 4), round(len(x) / SR, 4)]
         parts.append(x)

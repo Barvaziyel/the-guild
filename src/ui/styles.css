@@ -5740,6 +5740,27 @@ p.is-bad {
   line-height: 1.1;
 }
 
+/* The week's latest hint of Haven (3.17.0): a note in the margin, in the notebook's hand, typed out as it's heard. */
+.story-hint {
+  --hand: 'Caveat Variable', 'Segoe Print', cursive;
+  margin: 0.5rem 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid #6b6156;
+  background: rgb(0 0 0 / 0.05);
+  font-family: var(--hand);
+  font-size: 1.05rem;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.story-hint.is-radio {
+  border-left-color: var(--rust);
+}
+
+.story-hint-rest {
+  visibility: hidden;
+}
+
 .story-goal {
   font-weight: 700;
 }
@@ -5934,6 +5955,68 @@ p.is-bad {
   stroke: var(--pencil);
   stroke-width: 1.5;
   stroke-dasharray: 2 5;
+}
+
+/* The first look since the broadcast (3.17.0): the road inked in from the Depot to the far end, each stop
+   coming up as the pen reaches it, the end ringed, then the goal stamped across it. */
+.haven-map.is-first {
+  position: relative;
+}
+
+.haven-map .haven-ink {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  animation: jr-ink 1.4s ease-in-out 0.15s both;
+}
+
+.haven-map.is-first .haven-stop,
+.haven-map.is-first .haven-map-end {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: jr-pop 380ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.haven-map.is-first .haven-map-end {
+  animation-delay: 1.4s;
+}
+
+.haven-goal {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  pointer-events: none;
+}
+
+.haven-goal span {
+  padding: 0.15rem 0.75rem;
+  border: 3px solid var(--rust);
+  border-radius: 4px;
+  font-family: var(--stencil);
+  font-size: 2rem;
+  line-height: 1.1;
+  color: var(--rust);
+  background: rgb(233 223 198 / 0.82);
+  rotate: -7deg;
+  animation: haven-stamp 320ms cubic-bezier(0.5, 0, 0.75, 0) 1.45s both;
+}
+
+.haven-map.is-first {
+  animation: haven-jolt 260ms ease-out 1.76s;
+}
+
+@keyframes haven-stamp {
+  from { opacity: 0; transform: scale(2.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes haven-jolt {
+  30% { translate: 0 3px; }
+  60% { translate: 0 -1px; }
 }
 
 .haven-stop.is-found {
@@ -7998,6 +8081,228 @@ p.is-bad {
   .opening *::before {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+/* ------------------------------------------------------------------ the night of the broadcast (3.17.0) */
+
+/* What comes over the radio: the voice's own color, the dial's amber, and in with a crackle. */
+.opening-caption.is-radio {
+  color: #f2c46d;
+  animation: rd-crackle 900ms steps(1, end) 150ms both;
+}
+
+.opening-caption.is-quote.is-radio {
+  animation: rd-crackle 900ms steps(1, end) 150ms both, opening-quote 1600ms ease-out 150ms both;
+}
+
+@keyframes rd-crackle {
+  0% { opacity: 0; }
+  12% { opacity: 0.8; }
+  20% { opacity: 0.2; }
+  32% { opacity: 1; }
+  44% { opacity: 0.55; }
+  56%, 100% { opacity: 1; }
+}
+
+/* The set in the dark: its glow breathing on the wall, the lamp behind the dial unsteady, the meter kicking. */
+.opening .rd-set .rd-wash,
+.opening .rd-face .rd-facewash {
+  animation: op-firelight 2.6s ease-in-out infinite alternate;
+}
+
+.opening .rd-set .rd-lamp {
+  animation: rd-lamp 3.7s steps(1, end) infinite;
+}
+
+@keyframes rd-lamp {
+  0%, 100% { opacity: 0.25; }
+  41% { opacity: 0.08; }
+  43% { opacity: 0.3; }
+  77% { opacity: 0.16; }
+  79% { opacity: 0.25; }
+}
+
+.opening .rd-set .rd-vu {
+  animation: rd-vu 1.9s linear infinite;
+}
+
+.opening .rd-set.is-tuning .rd-vu {
+  animation-delay: 3.3s;
+}
+
+@keyframes rd-vu {
+  0%, 100% { rotate: 0deg; }
+  9% { rotate: 38deg; }
+  17% { rotate: 22deg; }
+  29% { rotate: 52deg; }
+  41% { rotate: 14deg; }
+  55% { rotate: 44deg; }
+  68% { rotate: 30deg; }
+  83% { rotate: 48deg; }
+}
+
+/* Turning the dial: the needle runs in from the left, past the station, back, and settles on it. */
+.opening .rd-set.is-tuning .rd-needle {
+  animation: rd-tune 2.6s cubic-bezier(0.3, 0, 0.3, 1) 0.6s both;
+}
+
+.opening .rd-set.is-tuning .rd-turn {
+  animation: rd-knob 2.6s cubic-bezier(0.3, 0, 0.3, 1) 0.6s both;
+}
+
+@keyframes rd-tune {
+  from { translate: -136px 0; }
+  62% { translate: 12px 0; }
+  80% { translate: -5px 0; }
+  to { translate: 0 0; }
+}
+
+@keyframes rd-knob {
+  from { rotate: -200deg; }
+  62% { rotate: 18deg; }
+  80% { rotate: -8deg; }
+  to { rotate: 0deg; }
+}
+
+/* Before it starts again after the game was closed: an ember the colour of the dial. */
+.opening-ember.is-dial {
+  background: #ffcf7a;
+  box-shadow: 0 0 1.2rem 0.5rem rgba(255, 190, 90, 0.5), 0 0 4rem 1.5rem rgba(180, 118, 31, 0.25);
+}
+
+/* The page for the road east: a leaf of the notebook dropped on the table, the road inked in, the far end torn
+   off and gone with a rip, then what's ahead popping up one by one, then the choice. */
+.opening.road-page {
+  --hand: 'Caveat Variable', 'Segoe Print', cursive;
+  grid-template-rows: 1fr;
+  overflow-y: auto;
+  background: radial-gradient(ellipse at 50% 35%, #2a2016 0%, #0b0a0c 75%);
+}
+
+.road-page-sheet {
+  display: grid;
+  gap: 1rem;
+  align-content: center;
+  min-height: 100%;
+  width: min(100%, 26rem);
+  margin: 0 auto;
+  padding: 1rem 1.25rem;
+}
+
+.road-page-title {
+  margin: 0;
+  font-family: var(--stencil);
+  font-size: 2.2rem;
+  line-height: 1;
+  text-align: center;
+  color: var(--bone);
+  animation: opening-caption 800ms ease-out both;
+}
+
+.road-page-leaf {
+  rotate: -1.5deg;
+  filter: drop-shadow(0 0.6rem 1rem rgba(0, 0, 0, 0.6));
+  animation: jr-drop 650ms cubic-bezier(0.2, 0.8, 0.3, 1.1) both;
+}
+
+.road-page-leaf svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+@keyframes jr-drop {
+  from { opacity: 0; transform: translateY(-2.5rem) rotate(-6deg) scale(1.05); }
+  to { opacity: 1; transform: none; }
+}
+
+.road-page-leaf .jr-road {
+  animation: jr-ink 800ms ease-in-out 200ms both;
+}
+
+@keyframes jr-ink {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+
+.road-page-leaf .jr-torn {
+  transform-box: fill-box;
+  transform-origin: 0% 0%;
+  animation: jr-tear 950ms cubic-bezier(0.55, 0, 0.85, 0.4) 1s forwards;
+}
+
+@keyframes jr-tear {
+  0% { transform: none; }
+  10% { transform: translate(3px, -3px) rotate(2deg); }
+  22% { transform: translate(10px, -4px) rotate(6deg); opacity: 1; }
+  100% { transform: translate(90px, 320px) rotate(34deg); opacity: 0; }
+}
+
+.road-page-ahead {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.75rem 0.5rem;
+  list-style: none;
+  border-radius: 0.5rem;
+  background: #e9dfc6;
+  color: #2b2420;
+  rotate: 1deg;
+  animation: jr-drop 600ms cubic-bezier(0.2, 0.8, 0.3, 1.1) 1.9s both;
+}
+
+.road-page-ahead-item {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  text-align: center;
+  animation: jr-pop 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.road-page-ahead-item svg {
+  display: block;
+  width: 3.1rem;
+  height: 3.1rem;
+}
+
+.road-page-ahead-label {
+  font-family: var(--hand);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+@keyframes jr-pop {
+  from { opacity: 0; transform: scale(0.4) rotate(-12deg); }
+  to { opacity: 1; transform: none; }
+}
+
+.road-page-foot {
+  display: grid;
+  gap: 0.5rem;
+  animation: opening-caption 900ms ease-out 3.4s both;
+}
+
+.road-page-go {
+  min-height: 3rem;
+  font-family: var(--stencil);
+  font-size: 1.4rem;
+}
+
+.road-page-price {
+  margin-left: 0.5rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 0.35rem;
+  background: rgba(0, 0, 0, 0.3);
+  font-size: 1.1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .road-page-leaf .jr-torn {
+    animation: none;
+    opacity: 0;
   }
 }
 

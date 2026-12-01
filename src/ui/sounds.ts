@@ -146,6 +146,8 @@ export const SPRITE = {
   dial: [270.5853, 2.6],
   static: [273.2653, 30.0],
   squelch: [303.3453, 0.45],
+  page_tear: [303.8753, 1.2],
+  pen_scratch: [305.1553, 1.7],
 } as const;
 
 export type MusicId = keyof typeof MUSIC;

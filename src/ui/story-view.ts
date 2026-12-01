@@ -3,7 +3,7 @@
  * its goal and reward, and how the last one went. Plain TypeScript so it can
  * be tested in Node.
  */
-import { FIRST_WEEK, RESOURCE_IDS, buildingName, getLocation, getVehicleDef, locationState, storyProgress, storyStep, type GameState, type StoryGift, type StoryGoal } from '../engine/index.ts';
+import { FIRST_WEEK, RESOURCE_IDS, STORY_SEEDS, buildingName, getLocation, getVehicleDef, locationState, storyProgress, storyStep, type GameState, type StoryGift, type StoryGoal } from '../engine/index.ts';
 import { suppliesLine } from './dilemma-view.ts';
 import type { Route } from './route.ts';
 
@@ -18,8 +18,28 @@ export interface StoryCard {
   reward: string;
   /** The goal is met: the reward is there to collect. */
   met: boolean;
+  /** Collecting it plays the night of the broadcast (3.17.0): the button says Listen. */
+  listen?: boolean;
+  /** The latest of the week's hints of Haven (3.17.0), typed out the first time it's shown, with its sound. */
+  hint?: StoryHint;
   /** Where it's done, until it is: the Gear screen, a building, the planner; or further down this tab (the corners). */
   go?: { label: string; to: Route } | { label: string; scrollTo: string };
+}
+
+export interface StoryHint {
+  id: string;
+  text: string;
+  /** Over the radio: static and a word ("…clean water…"), or the dial; else a pen, as it's written down. */
+  sound: 'water' | 'dial' | 'pen_scratch';
+  radio: boolean;
+}
+
+/** The latest hint of Haven the week has brought, if any. */
+export function storyHint(state: GameState): StoryHint | undefined {
+  const last = state.story?.seeds?.at(-1);
+  if (!last) return undefined;
+  const radio = STORY_SEEDS.find((s) => s.id === last.id)?.radio === true;
+  return { id: `${last.id}:${last.day}`, text: last.text, sound: last.id === 'static' ? 'water' : radio ? 'dial' : 'pen_scratch', radio };
 }
 
 /** The step under way, or undefined once the week is done (or while the last step's ending waits to be read). */
@@ -27,6 +47,7 @@ export function storyCard(state: GameState): StoryCard | undefined {
   const step = storyStep(state);
   if (!step || storyEnding(state)) return undefined;
   const p = storyProgress(state);
+  const hint = storyHint(state);
   const count = p.need !== undefined && p.need > 1 ? `: ${p.have} of ${p.need}` : '';
   return {
     kicker: `Getting started · ${state.story!.step + 1} of ${FIRST_WEEK.length}`,
@@ -35,6 +56,8 @@ export function storyCard(state: GameState): StoryCard | undefined {
     goal: p.met ? `Done: ${lowerFirst(step.goalText)}.` : `${step.goalText}${count}.`,
     reward: `Reward: ${giftsText(step.gives)}.`,
     met: p.met,
+    ...(p.met && step.id === 'on_air' ? { listen: true } : {}),
+    ...(hint ? { hint } : {}),
     ...(p.met ? {} : goTo(state, step.goal)),
   };
 }

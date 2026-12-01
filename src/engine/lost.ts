@@ -80,3 +80,19 @@ export function passThePromise(state: GameState, day: number): Survivor | undefi
   addGuildLog(state, day, lostText(HAVEN_LOST.promisedNews, lost, { a: heir }).replaceAll('{dead}', goneName), ['haven', heir.id]);
   return heir;
 }
+
+/**
+ * The four names the broadcast reads the night it's first heard: the one the Depot lost third, the others ones nobody
+ * at the Depot has, men's and women's in turn (3.17.0).
+ */
+export function broadcastNames(state: GameState): string[] {
+  const lost = state.lost;
+  const taken = new Set([...state.survivors.map((s) => s.firstName), ...(lost ? [lost.name] : [])]);
+  const rng = new Rng(`lost:${state.seed}:names`);
+  const free = (sex: 'he' | 'she'): string[] => BROADCAST_NAMES[sex].filter((n) => !taken.has(n));
+  const women = rng.shuffle([...free('she')]);
+  const men = rng.shuffle([...free('he')]);
+  const others = [men[0], women[0], men[1] ?? women[1]].filter((n): n is string => n !== undefined);
+  if (!lost) return [...others, women[1] ?? men[2]!].filter(Boolean);
+  return [others[0]!, others[1]!, lost.name, others[2]!];
+}

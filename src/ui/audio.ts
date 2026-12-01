@@ -61,8 +61,13 @@ export class SoundSystem {
   private volumes: Volumes = { on: true, music: 0.6, sound: 0.8, ambience: 0.5 };
   private hidden = false;
   /** A scene's sounds, scheduled ahead: cut when the scene moves on or is skipped. */
-  private staged: { src: AudioBufferSourceNode; gain: GainNode; at: number }[] = [];
+  private staged: { src: AudioBufferSourceNode; gain: GainNode; at: number; end: number }[] = [];
   private sceneId = 0;
+
+  /** The audio has been started by a touch and is playing: a scene can start without one (3.17.0). */
+  get awake(): boolean {
+    return this.ctx?.state === 'running';
+  }
 
   /** From a touch or a key: start the audio, or wake it. */
   unlock(): void {
@@ -153,14 +158,17 @@ export class SoundSystem {
     const id = ++this.sceneId;
     if (ctx && this.bus) {
       const now = ctx.currentTime;
+      // Still to start: dropped. Still playing: rings out, and stays on the list so a cut later (the scene skipped or
+      // over) fades it too (3.17.0: the radio's static bed runs under several shots).
+      const ringing: typeof this.staged = [];
       for (const s of this.staged) {
         if (s.at > now) s.src.stop();
         else if (cut) {
           s.gain.gain.setTargetAtTime(0, now, 0.08);
           s.src.stop(now + 0.6);
-        }
+        } else if (s.end > now) ringing.push(s);
       }
-      this.staged = [];
+      this.staged = ringing;
       const bed = this.bus.bed.gain;
       bed.cancelScheduledValues(now);
       bed.setTargetAtTime(1, now, 0.25);
@@ -185,7 +193,7 @@ export class SoundSystem {
         gain.connect(this.bus.sound);
         const at = now + Math.max(0, wait);
         src.start(at, start + into, length - into);
-        this.staged.push({ src, gain, at });
+        this.staged.push({ src, gain, at, end: at + (length - into) / (cue.rate ?? 1) });
       }
       for (const sting of stings) void this.playSting(sting, asked, id);
       if (duck) {
@@ -220,7 +228,7 @@ export class SoundSystem {
     gain.connect(this.bus.music);
     const at = ctx.currentTime + Math.max(0, wait);
     src.start(at, into);
-    this.staged.push({ src, gain, at });
+    this.staged.push({ src, gain, at, end: at + length - into });
   }
 
   /** The game went into the background, or came back. */

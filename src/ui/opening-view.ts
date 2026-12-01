@@ -26,7 +26,19 @@ export interface OpeningShot {
   quote?: boolean;
   /** The camera pans across, ending on whoever is about to speak. */
   pan?: boolean;
+  /** The caption is a voice over the radio (3.17.0): set apart from what's told. */
+  radio?: boolean;
+  /** Lines that follow the caption over the same shot (3.17.0), each from so many seconds in. */
+  then?: ShotLine[];
   sound: ShotSound;
+}
+
+/** A line that comes up part way through a shot (3.17.0). */
+export interface ShotLine {
+  at: number;
+  text: string;
+  quote?: boolean;
+  radio?: boolean;
 }
 
 
@@ -37,14 +49,16 @@ const NUMBERS = ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 const FIRESIDE = { x: 151, y: 316, w: 120, h: 180 };
 
 /** A yard drawing cropped to a part of it, shown up close. */
-export function closeUp(svg: string, box: { x: number; y: number; w: number; h: number }): string {
+export function closeUp(svg: string, box: { x: number; y: number; w: number; h: number }, fill = false): string {
   // Night closes in round the fire: dark at the edges, so up close it isn't washed out by the fire's glow.
   const vignette =
     `<defs><radialGradient id="op-vig" cx="50%" cy="44%" r="58%"><stop offset="0.25" stop-color="#05040a" stop-opacity="0"/><stop offset="1" stop-color="#05040a" stop-opacity="0.92"/></radialGradient>` +
     `<radialGradient id="op-warmth" cx="50%" cy="44%" r="42%"><stop offset="0" stop-color="#ffb25a" stop-opacity="0.55"/><stop offset="1" stop-color="#ffb25a" stop-opacity="0"/></radialGradient></defs>` +
     `<rect class="op-warmth" x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" fill="url(#op-warmth)" style="mix-blend-mode:soft-light" pointer-events="none"/>` +
     `<rect x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" fill="url(#op-vig)" pointer-events="none"/>`;
-  return svg.replace(/viewBox="[^"]*"/, `viewBox="${box.x} ${box.y} ${box.w} ${box.h}"`).replace('class="yard', 'class="op-close yard').replace(/<\/svg>$/, `${vignette}</svg>`);
+  // `fill`: cropped to fill the screen rather than fitted in it, so nothing outside the box shows above or below (3.17.0).
+  const view = `viewBox="${box.x} ${box.y} ${box.w} ${box.h}"${fill ? ' preserveAspectRatio="xMidYMid slice"' : ''}`;
+  return svg.replace(/viewBox="[^"]*"/, view).replace('class="yard', 'class="op-close yard').replace(/<\/svg>$/, `${vignette}</svg>`);
 }
 
 /** Someone's face in the dark, lit from below by a fire just out of the frame: warm, flickering, embers rising. */

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { buyCaravan, havenNew, seenHaven, setOutForHaven, workOutClue, type GameState } from '../../engine/index.ts';
+import { buyCaravan, havenNew, sawHavenRoad, seenHaven, setOutForHaven, workOutClue, type GameState } from '../../engine/index.ts';
 import { HavenFindNote } from '../components/HavenFind.tsx';
 import { Sheet } from '../components/Sheet.tsx';
 import { HEARD_SHOWN, havenView, roadEastView, roadPoints, roadView, smoothPath, type HavenLeadView, type RoadEastView, type RoadView } from '../haven-view.ts';
-import { navigate, useAction } from '../hooks.ts';
+import { navigate, useAction, useServices } from '../hooks.ts';
 import { HAVEN_TABS, type HavenTab } from '../route.ts';
 
 const TAB_LABELS: Record<HavenTab, string> = { leads: 'Leads', found: 'Found', heard: 'Heard' };
@@ -31,6 +31,16 @@ export function Haven({ state, tab }: { state: GameState; tab: HavenTab }) {
   useEffect(() => {
     if (fresh > 0) act((s) => seenHaven(s));
   }, [fresh, act]);
+  // The first look since the broadcast (3.17.0): the road inks itself in and the goal is stamped on it, once.
+  const [first] = useState(() => state.haven?.firstLook === true);
+  const { sound } = useServices();
+  useEffect(() => {
+    if (!first) return;
+    act((s) => sawHavenRoad(s));
+    sound.play({ id: 'pen_scratch', gain: 0.8, delay: 0.15 });
+    sound.play({ id: 'stamp', delay: 1.75 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [first]);
   if (!view || !road) return <p className="empty">Nobody here has heard of Haven yet.</p>;
   const newFound = view.found.filter((f) => f.isNew).length;
   const newHeard = view.heard.filter((h) => h.isNew).length;
@@ -46,7 +56,7 @@ export function Haven({ state, tab }: { state: GameState; tab: HavenTab }) {
         <p className="screen-sub">{view.since}</p>
       </div>
 
-      <Road road={road} />
+      <Road road={road} first={first} />
       {view.radioOff ? (
         <p className="haven-radio">{view.radioOff}</p>
       ) : (
@@ -253,25 +263,35 @@ function RoadEast({ east, error, onCaravan, onGo }: { east: RoadEastView; error:
 }
 
 /** The road from the Depot to Haven, drawn by hand: inked as far as the clues go, pencilled after. */
-function Road({ road }: { road: RoadView }) {
+function Road({ road, first }: { road: RoadView; first: boolean }) {
   const pts = roadPoints(road.total);
   const done = pts.slice(0, road.found + 1);
   const ahead = pts.slice(road.found);
   const end = pts[pts.length - 1]!;
   const start = pts[0]!;
   return (
-    <figure className="haven-map">
+    <figure className={first ? 'haven-map is-first' : 'haven-map'}>
       <svg viewBox="0 0 340 120" role="img" aria-label={`The road from the Depot to ${road.end.replace('?', '')}: ${road.line}`}>
-        <path className="haven-map-ahead" d={smoothPath(ahead)} />
-        {road.found > 0 && <path className="haven-map-done" d={smoothPath(done)} />}
+        {/* The first look (3.17.0): the whole road drawn in, start to end, through a mask that's inked along it. */}
+        {first && (
+          <mask id="haven-ink" maskUnits="userSpaceOnUse" x="0" y="0" width="340" height="120">
+            <path className="haven-ink" d={smoothPath(pts)} pathLength={100} />
+          </mask>
+        )}
+        <g mask={first ? 'url(#haven-ink)' : undefined}>
+          <path className="haven-map-ahead" d={smoothPath(ahead)} />
+          {road.found > 0 && <path className="haven-map-done" d={smoothPath(done)} />}
+        </g>
         {road.stops.map((s, i) => {
           const p = pts[i + 1]!;
+          // On the first look each stop comes up as the ink reaches it.
+          const style = first ? { animationDelay: `${0.25 + ((i + 1) / (pts.length - 1)) * 1.1}s` } : undefined;
           return s === 'found' ? (
-            <circle key={i} className="haven-stop is-found" cx={p.x} cy={p.y} r={4.5} />
+            <circle key={i} className="haven-stop is-found" cx={p.x} cy={p.y} r={4.5} style={style} />
           ) : s === 'open' ? (
-            <circle key={i} className="haven-stop is-open" cx={p.x} cy={p.y} r={5} />
+            <circle key={i} className="haven-stop is-open" cx={p.x} cy={p.y} r={5} style={style} />
           ) : (
-            <circle key={i} className="haven-stop is-unknown" cx={p.x} cy={p.y} r={2.2} />
+            <circle key={i} className="haven-stop is-unknown" cx={p.x} cy={p.y} r={2.2} style={style} />
           );
         })}
         <rect className="haven-map-depot" x={start.x - 7} y={start.y - 7} width={14} height={14} />
@@ -283,6 +303,11 @@ function Road({ road }: { road: RoadView }) {
           {road.end}
         </text>
       </svg>
+      {first && (
+        <p className="haven-goal" aria-live="polite">
+          <span>Find Haven.</span>
+        </p>
+      )}
       <figcaption className="haven-map-foot">
         <span className="haven-map-key" aria-hidden="true">
           <span>

@@ -38,7 +38,9 @@ export type Place =
   /** Waiting outside the gate to join. */
   | { kind: 'gate'; slot: number }
   /** One of the Depot's children, playing in front of the fire; babies sit. */
-  | { kind: 'child'; slot: number; baby: boolean };
+  | { kind: 'child'; slot: number; baby: boolean }
+  /** Gathered at the foot of the Radio Tower, the night of the broadcast (3.17.0). */
+  | { kind: 'radio'; slot: number };
 
 export interface YardPerson {
   id: string;

@@ -1,7 +1,9 @@
 import { claimStory, seenStory, type GameState } from '../../engine/index.ts';
-import { navigate, scrollBehavior, useAction, usePrefs } from '../hooks.ts';
+import { useEffect, useState } from 'react';
+import { listening } from './BroadcastNight.tsx';
+import { navigate, scrollBehavior, useAction, usePrefs, useServices } from '../hooks.ts';
 import { tourStep } from '../tour.ts';
-import { storyCard, storyEnding, type StoryCard as StoryCardView } from '../story-view.ts';
+import { storyCard, storyEnding, type StoryCard as StoryCardView, type StoryHint } from '../story-view.ts';
 
 /**
  * The first week (§9.10, 2.8.0), at the top of the Yard, above the drawing so
@@ -16,6 +18,7 @@ function go(where: NonNullable<StoryCardView['go']>): void {
 
 export function StoryCard({ state }: { state: GameState }) {
   const { act, error } = useAction();
+  const { sound } = useServices();
   const touring = tourStep(usePrefs().tour) !== undefined;
   const ending = storyEnding(state);
   const card = storyCard(state);
@@ -57,12 +60,24 @@ export function StoryCard({ state }: { state: GameState }) {
       <h3 id="story-title" className="story-title">
         {card!.title}
       </h3>
+      {card!.hint && <Hint hint={card!.hint} />}
       <p>{card!.text}</p>
       <p className="story-goal">{card!.goal}</p>
       <div className="story-foot">
         {card!.met ? (
-          <button type="button" className="btn btn-primary" onClick={() => act((s) => void claimStory(s, Date.now()))}>
-            Collect
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => {
+              // The broadcast's scene has sound: start it from this touch.
+              if (card!.listen) {
+                sound.unlock();
+                listening.tapped = true;
+              }
+              act((s) => void claimStory(s, Date.now()));
+            }}
+          >
+            {card!.listen ? 'Listen' : 'Collect'}
           </button>
         ) : card!.go ? (
           <button type="button" className="btn" onClick={() => go(card!.go!)}>
@@ -73,5 +88,45 @@ export function StoryCard({ state }: { state: GameState }) {
       </div>
       {error && <p className="field-error">{error}</p>}
     </section>
+  );
+}
+
+/** Hints typed out already while the game's been open: shown whole after that. */
+const typed = new Set<string>();
+
+/**
+ * The week's latest hint of Haven (3.17.0), typed out the first time it's shown, a couple of letters at a time,
+ * with its sound: the radio's static and a word, the dial, or a pen. The rest of it is there unseen, so nothing jumps.
+ */
+function Hint({ hint }: { hint: StoryHint }) {
+  const { sound } = useServices();
+  const [shown, setShown] = useState(() => (typed.has(hint.id) ? hint.text.length : 0));
+  useEffect(() => {
+    if (typed.has(hint.id)) return;
+    const all = hint.text.length;
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    sound.play({ id: hint.sound, ...(hint.sound === 'pen_scratch' ? { gain: 0.6 } : {}) });
+    if (still) {
+      typed.add(hint.id);
+      setShown(all);
+      return;
+    }
+    const t = window.setInterval(() => setShown((n) => Math.min(all, n + 2)), 28);
+    const end = window.setTimeout(() => typed.add(hint.id), (all / 2) * 28);
+    return () => {
+      window.clearInterval(t);
+      window.clearTimeout(end);
+      typed.add(hint.id);
+      setShown(all);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hint.id]);
+  return (
+    <p className={hint.radio ? 'story-hint is-radio' : 'story-hint'} onClick={() => setShown(hint.text.length)}>
+      <span>{hint.text.slice(0, shown)}</span>
+      <span className="story-hint-rest" aria-hidden="true">
+        {hint.text.slice(shown)}
+      </span>
+    </p>
   );
 }
