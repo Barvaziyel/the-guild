@@ -36,13 +36,13 @@ describe('buildings on screen', () => {
     const state = testGame();
     const garden = buildingRow(state, 'garden');
     assert.equal(garden.built, true);
-    assert.match(garden.status, /^Grows about [\d.]+ rations a day\. The guild at home eats \d+\. Rations keep 10 days; after that, half of what's left goes off each day\.$/);
+    assert.match(garden.status, /^Grows about [\d.]+ rations a day\. Everyone at home eats \d+\. Rations keep 10 days; after that, half of what's left goes off each day\.$/);
     assert.equal(garden.workers.length, 2);
     assert.equal(garden.slots, 2);
     const infirmary = buildingRow(state, 'infirmary');
     assert.equal(infirmary.built, false);
     assert.equal(infirmary.next?.cost, '25 scrap, 2 meds');
-    assert.equal(infirmary.next?.problem ?? '', '', 'a new guild can afford its Infirmary (1.7.2)');
+    assert.equal(infirmary.next?.problem ?? '', '', 'a new game can afford its Infirmary (1.7.2)');
     state.resources.scrap = 0;
     assert.match(buildingRow(state, 'infirmary').next?.problem ?? '', /Needs/);
     assert.equal(buildingRows(state).length, 9);
@@ -127,8 +127,8 @@ describe('while you were away', () => {
     const lines = summaryLines(mergeSummaries(a, b));
     assert.deepEqual(lines, [
       '3 days passed at the Depot.',
-      'The Garden grew 15 rations and the guild ate 12.',
-      'The guild went hungry for a day.',
+      'The Garden grew 15 rations and the Depot ate 12.',
+      'The Depot went hungry for a day.',
       'The Workshop made 3 ammo.',
       'Rest healed 6 health, and the Infirmary treated one patient.',
     ]);
@@ -140,7 +140,7 @@ describe('while you were away', () => {
       ['heart', '+6', 'good'],
     ]);
     assert.equal(summaryTitle(both), '3 days at the Depot');
-    assert.deepEqual(summaryWarnings(both), ['The guild went hungry for a day.']);
+    assert.deepEqual(summaryWarnings(both), ['The Depot went hungry for a day.']);
     assert.deepEqual(summaryChips(emptySummary()), []);
     const state = testGame();
     state.log.push({ day: 2, text: 'The crew returned from X.', tags: ['run'] }, { day: 2, text: 'A stray dog nosed around.', tags: ['animal'] });
@@ -192,7 +192,7 @@ describe('food on the Depot', () => {
 
   test('no warning while the Garden keeps up', () => {
     const state = guild(0, 0);
-    assert.ok(gardenYield(state) >= guildUpkeep(state), 'a new guild feeds itself');
+    assert.ok(gardenYield(state) >= guildUpkeep(state), 'a new game feeds itself');
     assert.equal(foodWarning(state), undefined);
   });
 
@@ -201,7 +201,7 @@ describe('food on the Depot', () => {
     const short = guildUpkeep(state) - gardenYield(state);
     assert.ok(short > 0);
     const days = Math.floor(6 / short);
-    assert.match(foodWarning(state)!, new RegExp(`^Food is running short\\. The guild eats ${guildUpkeep(state)} rations a day .* lasts about ${days === 0 ? 'a day' : `${days} more days?`}\\. Hunting runs`));
+    assert.match(foodWarning(state)!, new RegExp(`^Food is running short\\. The Depot eats ${guildUpkeep(state)} rations a day .* lasts about ${days === 0 ? 'a day' : `${days} more days?`}\\. Hunting runs`));
     state.resources.rations = 500;
     assert.equal(foodWarning(state), undefined, 'no nagging with plenty stored');
   });
@@ -217,7 +217,7 @@ describe('food on the Depot', () => {
     assert.equal(newMouthNote(plenty), undefined);
     const tight = guild(0, 2);
     assert.ok(gardenYield(tight) < guildUpkeep(tight) + 1);
-    assert.match(newMouthNote(tight)!, /^Another person eats at least a ration a day\. The guild already eats \d+, and the Garden grows about [\d.]+\.$/);
+    assert.match(newMouthNote(tight)!, /^Another person eats at least a ration a day\. The Depot already eats \d+, and the Garden grows about [\d.]+\.$/);
   });
 });
 
@@ -281,7 +281,7 @@ describe('the next day, up top', () => {
 });
 
 describe('a caravan at the gate (3.4.0)', () => {
-  test('says plainly what the guild gives and what it gets, and what the Drive-In would give', () => {
+  test('says plainly what the Depot gives and what it gets, and what the Drive-In would give', () => {
     const state = testGame();
     state.resources.rations = 120;
     const swap = offerView(state, { id: 'o1', give: { rations: 40 }, get: { scrap: 20 }, expiresDay: 3 }, 2);

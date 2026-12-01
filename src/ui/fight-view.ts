@@ -128,7 +128,7 @@ export function fightCard(state: GameState, run: Run, now: number): FightCardVie
     // On the road east nobody is at the Depot to radio: they've stopped on the road (§9.12).
     line: waitsForWord(run)
       ? f.took !== undefined
-        ? 'The guild waits on the road for your next orders.'
+        ? 'The Depot waits on the road for your next orders.'
         : `${name} has called a halt: they're about to fight, and wait for your word.`
       : f.took !== undefined
         ? `${name}'s crew is waiting for your next orders.`

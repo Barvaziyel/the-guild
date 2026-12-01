@@ -282,7 +282,7 @@ export const SOCIAL_SHARE: SocialText = {
 export const SOCIAL_TALK: SocialText = {
   title: 'Quiet Moment',
   lines: [
-    '{a.first} tells {b.first} about life before the guild. {b.first} listens.',
+    '{a.first} tells {b.first} about life before the Depot. {b.first} listens.',
     '{b.first} makes {a.first} laugh, properly, for the first time in days.',
     '{a.first} and {b.first} keep watch together and talk until the light changes.',
     '{a.first} teaches {b.first} a card game with half the deck missing.',

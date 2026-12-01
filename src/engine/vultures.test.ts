@@ -56,7 +56,7 @@ function arrived(seed: string): GameState {
 const home = (state: GameState): string => state.vultures.camps.find((c) => c.home)!.locationId;
 
 describe('the Vultures arrive', () => {
-  test('on day 40, at a danger-3 or 4 place, with a boss and three lieutenants, and the guild hears of it', () => {
+  test('on day 40, at a danger-3 or 4 place, with a boss and three lieutenants, and the Depot hears of it', () => {
     const state = openGame('arrive');
     advanceTime(state, dayStart(state, VULTURES_ARRIVE_DAY - 1) + 1);
     assert.equal(state.vultures.arrived, false);
@@ -93,10 +93,10 @@ describe('standing and strength', () => {
     const state = arrived('bands');
     changeStanding(state, 25, 2);
     assert.equal(vultureBand(state), 'truce');
-    assert.equal(state.log.at(-1)!.text, 'The guild and the Vultures have a truce now.');
+    assert.equal(state.log.at(-1)!.text, 'The Depot and the Vultures have a truce now.');
     changeStanding(state, -500, 3);
     assert.equal(state.vultures.standing, -100);
-    assert.equal(state.log.at(-1)!.text, 'The Vultures are at war with the guild now.');
+    assert.equal(state.log.at(-1)!.text, 'The Vultures are at war with the Depot now.');
   });
 
   test('they grow, set up camps next to theirs while their strength allows, and give them up when weak', () => {
@@ -108,7 +108,7 @@ describe('standing and strength', () => {
     assert.ok(camps.length >= 2 && camps.length <= 3, `${camps.length} camps`);
     for (const c of camps.filter((x) => !x.home)) assert.ok(camps.some((o) => o !== c && neighbours(o.locationId).includes(c.locationId)), `${c.locationId} is next to another camp`);
     for (const c of camps) assert.ok(turf(state).includes(c.locationId));
-    for (const id of turf(state)) assert.ok(getLocation(id).danger >= 2, `${id}: the safe places near the Depot stay the guild's`);
+    for (const id of turf(state)) assert.ok(getLocation(id).danger >= 2, `${id}: the safe places near the Depot stay the Depot's`);
     state.vultures.strength = 10;
     playVulturesDay(state, 121, new Rng('weak'));
     assert.equal(state.vultures.camps.length, camps.length - 1, 'a camp is given up');
@@ -313,7 +313,7 @@ describe('prisoners', () => {
     state.buildings.bunks = 3;
     decidePrisoner(state, c!.person.id, 'recruit', dayStart(state, 5));
     assert.ok(c!.status === 'joined' ? state.survivors.includes(c!.person) : c!.status === 'captured');
-    assert.throws(() => decidePrisoner(state, a!.person.id, 'release', dayStart(state, 6)), /not the guild's prisoner/);
+    assert.throws(() => decidePrisoner(state, a!.person.id, 'release', dayStart(state, 6)), /not the Depot's prisoner/);
   });
 
   test('prisoners eat a ration a day, and now and then slip out', () => {

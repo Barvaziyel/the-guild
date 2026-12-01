@@ -36,7 +36,7 @@ function roadGuild(seed: string, opts: { children?: number; vultures?: boolean; 
   return state;
 }
 
-/** Leave every fight to them and bring the guild home. */
+/** Leave every fight to them and bring the Depot home. */
 function goAndComeHome(state: GameState, at = T0 + 60_000): Run {
   const run = setOutForHaven(state, at);
   // Every fight waits for the word, however long (§9.12): the word comes a minute in, to fight it out.
@@ -124,7 +124,7 @@ describe('the road east: setting out (§9.12)', () => {
     assert.deepEqual(roadProblems(state), [], 'they come in first');
     const lost = roadGuild('lost');
     lost.haven!.found = lost.haven!.found.filter((f) => f.id !== 'bearing');
-    assert.ok(roadProblems(lost).includes('The guild doesn’t know the way yet.'));
+    assert.ok(roadProblems(lost).includes('The Depot doesn’t know the way yet.'));
     const out = roadGuild('out');
     out.survivors[0]!.status = 'away';
     out.runs.push({ id: 'r1' } as Run);
@@ -216,7 +216,7 @@ describe('the road east: the road (§9.12)', () => {
     }
   });
 
-  test('the Vultures come once they’ve given their word, fight beside the guild, and never come home with it', () => {
+  test('the Vultures come once they’ve given their word, fight beside the Depot, and never come home with it', () => {
     let fought = 0;
     for (let i = 0; i < 20; i++) {
       const state = roadGuild(`allies-${i}`, { vultures: true });
@@ -258,7 +258,7 @@ describe('the road east: the road (§9.12)', () => {
 });
 
 describe('the road east: home again (§9.12)', () => {
-  test('the end is kept for good, the one who went east is on the Memorial Wall, and the guild is home', () => {
+  test('the end is kept for good, the one who went east is on the Memorial Wall, and the Depot is home', () => {
     const state = roadGuild('home', { vultures: true });
     const s = testSurvivor('east', { firstName: 'Rosa', status: 'left' });
     state.departed.push(s);

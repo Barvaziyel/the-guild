@@ -115,9 +115,9 @@ export function havenPlanProblems(state: GameState, plan: RunPlan): string[] {
   const problems: string[] = [];
   const haven = state.haven;
   if (plan.locationId !== 'corwin_dam') problems.push('The road east goes to Corwin Dam.');
-  if (!haven || !havenRoadOpen(state)) problems.push('The guild doesn’t know the way yet.');
+  if (!haven || !havenRoadOpen(state)) problems.push('The Depot doesn’t know the way yet.');
   else if (haven.end) problems.push('That’s over now.');
-  else if (haven.road) problems.push('The guild is on the road already.');
+  else if (haven.road) problems.push('The Depot is on the road already.');
   if (state.runs.length > 0) problems.push('A crew is still out. Everyone goes together.');
   const raid = openRaid(state);
   if (raid && (raid.seen !== undefined || raid.defenders !== undefined)) problems.push('Raiders are coming. Deal with them first.');
@@ -276,7 +276,7 @@ export function planWarnings(state: GameState, plan: RunPlan): string[] {
     const kind = getEnemy(n.enemyId).name;
     const settle = crew.filter((s) => n.downed.includes(s.id)).map((s) => s.firstName);
     const scores = settle.length === 0 ? '' : ` ${settle.length === 1 ? `${settle[0]} has` : `${settle.slice(0, -1).join(', ')} and ${settle[settle.length - 1]} have`} a score to settle.`;
-    warnings.push(`${n.name[0]!.toUpperCase()}${n.name.slice(1)}, ${/^[AEIOU]/.test(kind) ? 'an' : 'a'} ${kind} the guild knows by name, haunts this place.${scores}`);
+    warnings.push(`${n.name[0]!.toUpperCase()}${n.name.slice(1)}, ${/^[AEIOU]/.test(kind) ? 'an' : 'a'} ${kind} the Depot knows by name, haunts this place.${scores}`);
   }
   // The Vultures (§7.11): their turf, and what hitting a camp does.
   if (plan.job === 'assault' && campAt(state, plan.locationId)) {
@@ -285,7 +285,7 @@ export function planWarnings(state: GameState, plan: RunPlan): string[] {
     const band = vultureBand(state);
     warnings.push(
       band === 'war'
-        ? 'The Vultures work here, and they\'re at war with the guild: if the crew meets them, they\'ll fight.'
+        ? 'The Vultures work here, and they\'re at war with the Depot: if the crew meets them, they\'ll fight.'
         : band === 'wary'
           ? 'The Vultures work here: if the crew meets them, they\'ll want a toll, or a fight.'
           : 'The Vultures work here, so finds are thinner.',

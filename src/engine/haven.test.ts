@@ -418,7 +418,7 @@ describe('Haven: the one who goes (§9.11)', () => {
     }
   });
 
-  test('nobody listens before the guild knows a little, or while it’s small', () => {
+  test('nobody listens before the Depot knows a little, or while it’s small', () => {
     const early = guild('early', HAVEN_DREAMER_CLUES - 1);
     for (let d = 10; d < 60; d++) playHavenDay(early, d);
     assert.equal(early.haven!.dreamer, undefined);
@@ -471,7 +471,7 @@ describe('Haven: the one who goes (§9.11)', () => {
     assert.equal(gone, 10);
   });
 
-  test('the lines wait for what the guild knows', () => {
+  test('the lines wait for what the Depot knows', () => {
     const state = guild('wait');
     for (let d = 10; d < 300; d++) playHavenDay(state, d);
     const lines = state.haven!.heard.filter((h) => h.id.startsWith('dreamer_')).map((h) => h.id);
@@ -515,7 +515,7 @@ describe('Haven: the one who goes (§9.11)', () => {
     }
   });
 
-  test('home again, they’ve left the guild with what they carried, the goodbye is filed, and the crew remembers it', () => {
+  test('home again, they’ve left the Depot with what they carried, the goodbye is filed, and the crew remembers it', () => {
     let checked = 0;
     for (let i = 0; i < 10 && checked < 3; i++) {
       const state = guild(`home-${i}`);

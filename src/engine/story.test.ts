@@ -52,7 +52,7 @@ describe('the first week (2.8.0)', () => {
     assert.match(FIRST_WEEK.at(-1)!.done, /Haven/);
   });
 
-  test('a new guild starts on the first step, with the starting gear still in the stash', () => {
+  test('a new game starts on the first step, with the starting gear still in the stash', () => {
     const state = testGame('start');
     assert.equal(storyStep(state)!.id, 'kit_out');
     assert.equal(storyProgress(state).met, false);
@@ -136,9 +136,9 @@ describe('the first week (2.8.0)', () => {
     assert.equal(bike.condition, 60);
     assert.deepEqual(endings.find((e) => e.stepId === 'wheels')!.gifts, ['a Motorcycle']);
     assert.match(endings.at(-1)!.text, /This is Haven/);
-    assert.ok(state.log.some((l) => l.text === 'The guild has found its feet.'));
+    assert.ok(state.log.some((l) => l.text === 'The Depot has found its feet.'));
     assert.equal(storyStep(state), undefined);
-    assert.equal(storyProblem(state), 'The guild has found its feet.');
+    assert.equal(storyProblem(state), 'The Depot has found its feet.');
     assert.throws(() => claimStory(state, T0), /found its feet/);
   });
 

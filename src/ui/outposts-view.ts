@@ -191,7 +191,7 @@ export function outpostView(state: GameState, id: string): OutpostView {
     contactLine:
       limit === 0
         ? 'Outposts need the Radio Tower to keep in contact.'
-        : `The Radio Tower keeps in contact with ${limit === 1 ? 'one outpost' : `${limit} outposts`}. The guild has ${state.outposts.length === 0 ? 'none yet' : state.outposts.length}.`,
+        : `The Radio Tower keeps in contact with ${limit === 1 ? 'one outpost' : `${limit} outposts`}. The Depot has ${state.outposts.length === 0 ? 'none yet' : state.outposts.length}.`,
     staff: staff.map((s) => person(state, s)),
     room: `${staff.length} of ${OUTPOST_STAFF}`,
     full: staff.length >= OUTPOST_STAFF,

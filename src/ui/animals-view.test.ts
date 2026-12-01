@@ -14,7 +14,7 @@ describe('animals on screen', () => {
     assert.match(row!.leaves, /^It will wander off by .+\.$/);
   });
 
-  test('the guild’s animals, their keepers, and the sheet’s line', () => {
+  test('the Depot’s animals, their keepers, and the sheet’s line', () => {
     const state = testGame('kept');
     const [a, b] = state.survivors;
     const dog = adopt(state, newAnimal(state, 'dog', new Rng('d'), 1), a, 1, 'at the gate');

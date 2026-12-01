@@ -65,9 +65,9 @@ export function outpostNear(state: GameState, locationId: string): Outpost | und
 
 export function buildOutpostProblem(state: GameState, locationId: string): string | undefined {
   const here = locationState(state, locationId);
-  if (!isOpen(state, 'outposts')) return 'Not yet: the guild has to find its feet first.';
+  if (!isOpen(state, 'outposts')) return 'Not yet: the Depot has to find its feet first.';
   if (!here.discovered) return 'Nobody knows where that is yet.';
-  if (findOutpost(state, locationId)) return 'The guild already has an outpost here.';
+  if (findOutpost(state, locationId)) return 'The Depot already has an outpost here.';
   if (here.explored < 100) return `Explore the outskirts fully first (${here.explored}% so far).`;
   const limit = outpostLimit(state);
   if (limit === 0) return 'Build the Radio Tower first: it keeps the outposts in contact.';

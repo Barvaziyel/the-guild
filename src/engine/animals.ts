@@ -100,7 +100,7 @@ export function expireStrays(state: GameState, day: number): void {
 export function keepProblem(state: GameState, animalId: string): string | undefined {
   const stray = state.depot.strays.find((s) => s.animal.id === animalId);
   if (!stray) return 'It has wandered off.';
-  if (animalOf(state, stray.animal.kind)) return `The guild already has a ${getAnimal(stray.animal.kind).name}.`;
+  if (animalOf(state, stray.animal.kind)) return `The Depot already has a ${getAnimal(stray.animal.kind).name}.`;
   if (state.survivors.length === 0) return 'There is nobody to look after it.';
   return undefined;
 }
@@ -130,7 +130,7 @@ export function adopt(state: GameState, a: Animal, keeper: Survivor | undefined,
     addChronicle(keeper, day, `Took in a ${getAnimal(a.kind).name} ${where} and named it ${a.name}.`, ['animal', a.id]);
   }
   state.animals.push(a);
-  addGuildLog(state, day, `The guild has a ${getAnimal(a.kind).name} now: ${a.name}${keeper ? `, looked after by ${keeper.firstName}` : ''}.`, ['animal', a.id]);
+  addGuildLog(state, day, `The Depot has a ${getAnimal(a.kind).name} now: ${a.name}${keeper ? `, looked after by ${keeper.firstName}` : ''}.`, ['animal', a.id]);
   return a;
 }
 
@@ -139,7 +139,7 @@ export function animalsFollowHome(state: GameState, found: readonly Animal[], da
   for (const a of found) {
     const keeper = (a.keeper ? state.survivors.find((s) => s.id === a.keeper) : undefined) ?? likelyKeeper(state);
     if (animalOf(state, a.kind)) {
-      addGuildLog(state, day, `A ${getAnimal(a.kind).name} followed the crew from ${place}, but the guild's own ${getAnimal(a.kind).name} ran it off.`, ['animal']);
+      addGuildLog(state, day, `A ${getAnimal(a.kind).name} followed the crew from ${place}, but the Depot's own ${getAnimal(a.kind).name} ran it off.`, ['animal']);
       continue;
     }
     delete a.keeper;

@@ -6,7 +6,7 @@ import { openingShots } from './opening-view.ts';
 import { SPRITE } from './sounds.ts';
 
 describe('the opening scene (3.14.0)', () => {
-  test('the rail line, the founders up close, the depot, the fire, a pan across them, a face and “We stay.”, then the guild’s name', () => {
+  test('the rail line, the founders up close, the depot, the fire, a pan across them, a face and “We stay.”, then the Depot’s name', () => {
     const state = newGame({ seed: 'opening', now: T0, guided: true, guildName: 'The Ash Line' });
     const shots = openingShots(state);
     assert.equal(shots.length, 7);

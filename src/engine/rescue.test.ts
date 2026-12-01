@@ -107,7 +107,7 @@ describe('calls for help', () => {
         joined = true;
       }
       const s = state.survivors.find((x) => x.id === person.id)!;
-      assert.ok(s, 'in the guild');
+      assert.ok(s, 'in the Depot');
       assert.match(s.chronicle[0]!.text, /^Brought out of The Rail Yard alive by /);
       assert.ok(s.chronicle.some((c) => c.text.startsWith('Owes ') && c.text.includes('a life after')));
       assert.ok(hasFlag(state, s.id, by.id, 'owesLife'));

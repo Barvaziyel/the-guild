@@ -110,13 +110,13 @@ export function vulturesBeat(sim: Sim): void {
 function friendly(sim: Sim, v: SimVultures, leader: VultureMember | undefined): void {
   say(sim, 'They raise a hand and keep their distance. Nobody reaches for anything.', { tone: 'good' });
   v.news.standing += v.band === 'trade' ? VULTURES_PARTNER_NOD_STANDING : VULTURES_NOD_STANDING;
-  if (leader) meet(v, sim, leader, `Passed a guild crew at ${sim.loc.name}, peaceably.`);
+  if (leader) meet(v, sim, leader, `Passed a Depot crew at ${sim.loc.name}, peaceably.`);
   if (!sim.rng.chance(VULTURES_NEWS_CHANCE)) return;
   const unknown = getLocation(sim.loc.id).leadsTo.filter((id) => !locationState(sim.state, id).discovered && !sim.discovered.includes(id));
   if (unknown.length === 0) return;
   const id = sim.rng.pick(unknown);
   sim.discovered.push(id);
-  say(sim, `In passing, they mention a place the guild hasn't found: ${getLocation(id).name}.`, { tone: 'good' });
+  say(sim, `In passing, they mention a place the Depot hasn't found: ${getLocation(id).name}.`, { tone: 'good' });
 }
 
 /** Trying to get by unseen: the quietest Wits against their lookouts. */
@@ -192,13 +192,13 @@ function standoff(sim: Sim, v: SimVultures, leader: VultureMember | undefined, i
     const paid = payToll(sim, VULTURES_TOLL);
     say(sim, paid ? `${crewWord(sim)} hands over ${paid}, and they step aside.` : 'The packs are empty. They laugh, and wave them on.', paid ? {} : { tone: 'good' });
     if (paid) v.news.standing += VULTURES_TOLL_STANDING;
-    if (leader) meet(v, sim, leader, `Took a toll from a guild crew at ${sim.loc.name}.`);
+    if (leader) meet(v, sim, leader, `Took a toll from a Depot crew at ${sim.loc.name}.`);
     return;
   }
   const result = check(sim, talker, 'nerve', VULTURES_STANDOFF_DC + Math.floor(v.strength / 25), ['intimidate'], { crew: true });
   if (result.success) {
     say(sim, `${talker.s.firstName} stares them down. After a long moment the Vultures step aside.`, { check: result.info, tone: 'good' });
-    if (leader) meet(v, sim, leader, `Backed down from a guild crew at ${sim.loc.name}.`);
+    if (leader) meet(v, sim, leader, `Backed down from a Depot crew at ${sim.loc.name}.`);
     return;
   }
   // Talked back and lost: the toll goes up.
@@ -208,7 +208,7 @@ function standoff(sim: Sim, v: SimVultures, leader: VultureMember | undefined, i
     paid ? `${talker.s.firstName} can't talk them out of it, and now they want half. ${crewWord(sim)} hands over ${paid}.` : 'They want a toll, but the packs are empty. They laugh, and wave them on.',
     { check: result.info, tone: 'bad' },
   );
-  if (leader) meet(v, sim, leader, `Took a toll from a guild crew at ${sim.loc.name}.`);
+  if (leader) meet(v, sim, leader, `Took a toll from a Depot crew at ${sim.loc.name}.`);
 }
 
 /** At war: they haven't seen the crew yet. A fork: slip by, strike first, or turn for home. */
@@ -264,15 +264,15 @@ export function settle(sim: Sim, v: SimVultures, enemies: readonly Enemy[], end:
     if (end === 'won' && sim.rng.chance(VULTURES_CAPTURE_CHANCE)) {
       v.news.captured.push(leader.person.id);
       say(sim, `${e.vulture.name} is down, and alive. ${crewWord(sim)} ties ${p.them} up and brings ${p.them} along.`, { tone: 'good' });
-      meet(v, sim, leader, `Captured by the guild at ${place}.`);
+      meet(v, sim, leader, `Captured by the Depot at ${place}.`);
     } else {
       v.news.killed.push(leader.person.id);
       v.news.standing += VULTURES_KILL_STANDING;
       say(sim, `${e.vulture.name} is dead.`, { tone: 'bad' });
-      meet(v, sim, leader, `Killed by the guild at ${place}.`);
+      meet(v, sim, leader, `Killed by the Depot at ${place}.`);
     }
   }
-  if (leader && !enemies.some((e) => e.vulture && e.dead)) meet(v, sim, leader, `Fought a guild crew at ${place}.`);
+  if (leader && !enemies.some((e) => e.vulture && e.dead)) meet(v, sim, leader, `Fought a Depot crew at ${place}.`);
 }
 
 /** Hit their camp: a bigger fight, with whoever holds it; win, and the camp and its stores are the guild's. */
@@ -299,7 +299,7 @@ function assault(sim: Sim, v: SimVultures): void {
     left -= n;
   }
   for (const r of RESOURCE_IDS) if (stores[r]) addLoot(sim, r, stores[r]!);
-  say(sim, `The camp is the guild's. Their stores: ${lootText(stores)}.`, { tone: 'good' });
+  say(sim, `The camp is the Depot's. Their stores: ${lootText(stores)}.`, { tone: 'good' });
   const finder = bestBy(standing(sim), (m) => effectiveStat(m.s, 'wits'));
   if (finder && sim.rng.chance(VULTURES_CAMP_GEAR_CHANCE)) findGear(sim, finder);
 }

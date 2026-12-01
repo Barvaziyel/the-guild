@@ -109,7 +109,7 @@ describe('simulateRun', () => {
     assert.equal(result.deaths.length, 0);
     for (const s of result.crew) {
       assert.equal(s.counters.runs, 1);
-      assert.ok(s.chronicle.some((c) => /First run for the guild: The Rail Yard/.test(c.text)));
+      assert.ok(s.chronicle.some((c) => /First run for the Depot: The Rail Yard/.test(c.text)));
     }
     assert.ok(result.highlights.length >= 3);
   });

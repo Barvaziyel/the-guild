@@ -5,7 +5,7 @@ import { T0, openGame, testGame, testPlan } from '../engine/test-utils.ts';
 import { DEPOT_SPOT, MAP_SPOTS, ROAD_SHARE, crewMarker, routeTo } from './reach-map.ts';
 
 describe('crews on the map (3.2.0)', () => {
-  test('the road to a place the guild started with goes straight there; further places go through the ones between', () => {
+  test('the road to a place the Depot started with goes straight there; further places go through the ones between', () => {
     const state = openGame('roads');
     assert.deepEqual(routeTo(state, 'maple_street'), [DEPOT_SPOT, MAP_SPOTS.maple_street]);
     assert.deepEqual(routeTo(state, 'drowned_mall'), [DEPOT_SPOT, MAP_SPOTS.maple_street, MAP_SPOTS.drowned_mall]);

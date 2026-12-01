@@ -521,7 +521,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
             ],
           },
           {
-            text: 'Nobody wins. Both are bruised, and the guild is two pairs of hands short for a day.',
+            text: 'Nobody wins. Both are bruised, and the Depot is two pairs of hands short for a day.',
             effects: [
               { kind: 'hurt', who: 'both', amount: 2 },
               { kind: 'bond', amount: -5 },
@@ -566,9 +566,9 @@ export const DILEMMAS: readonly DilemmaDef[] = [
   {
     id: 'grief',
     title: 'Grief at the fire',
-    text: '{a.first} hasn\'t eaten since the news. Tonight {a.they} asked whether the guild would do something, anything, to mark it.',
+    text: '{a.first} hasn\'t eaten since the news. Tonight {a.they} asked whether the Depot would do something, anything, to mark it.',
     cast: { a: { trait: 'grieving' }, b: {} },
-    chronicle: { a: 'Asked the guild to mark the loss.' },
+    chronicle: { a: 'Asked the Depot to mark the loss.' },
     choices: [
       {
         label: 'Hold a wake, with the good rations.',
@@ -628,13 +628,13 @@ export const DILEMMAS: readonly DilemmaDef[] = [
         label: 'Leave {a.first} be.',
         outcomes: [
           { test: { chance: 0.3 }, text: 'Some things you get through alone. {a.first} does.', effects: [{ kind: 'stress', who: 'a', amount: -5 }] },
-          { text: '{a.first} keeps to {a.themself}, and the guild lets {a.them}.', effects: [{ kind: 'stress', who: 'a', amount: 4 }] },
+          { text: '{a.first} keeps to {a.themself}, and the Depot lets {a.them}.', effects: [{ kind: 'stress', who: 'a', amount: 4 }] },
         ],
       },
     ],
     unanswered: [
       {
-        text: '{a.first} took the guild\'s silence as an answer.',
+        text: '{a.first} took the Depot\'s silence as an answer.',
         effects: [
           { kind: 'stress', who: 'a', amount: 8 },
           { kind: 'standing', who: 'a', amount: -4 },
@@ -803,7 +803,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
   {
     id: 'whose_kill',
     title: 'Whose kill was it?',
-    text: 'Back from the Reach, {a.first} and {b.first} both tell the story of the same kill, and only one of them can be right. The guild is taking sides.',
+    text: 'Back from the Reach, {a.first} and {b.first} both tell the story of the same kill, and only one of them can be right. The Depot is taking sides.',
     cast: { a: {}, b: {} },
     chronicle: { a: 'Argued with {b.first} over whose kill it was.', b: 'Argued with {a.first} over whose kill it was.' },
     choices: [
@@ -881,7 +881,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
   {
     id: 'old_map',
     title: 'An old map',
-    text: '{a.first} found a map in the station master\'s desk, marked in red pencil. Most of the marks are places the guild knows. One isn\'t.',
+    text: '{a.first} found a map in the station master\'s desk, marked in red pencil. Most of the marks are places the Depot knows. One isn\'t.',
     cast: { a: {} },
     needs: { undiscovered: true },
     chronicle: { a: 'Found an old map in the station master\'s desk.' },
@@ -891,7 +891,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
         outcomes: [
           {
             test: { chance: 0.6 },
-            text: 'The red mark is real: {place}, a place nobody in the guild has seen. It\'s on the Reach map now.',
+            text: 'The red mark is real: {place}, a place nobody at the Depot has seen. It\'s on the Reach map now.',
             effects: [{ kind: 'reveal' }, { kind: 'practice', who: 'a', stat: 'wits', amount: 1 }],
           },
           { text: 'The red mark is a gas station that burned down years ago. {a.first} keeps the map anyway.', effects: [{ kind: 'stress', who: 'a', amount: 2 }] },
@@ -922,10 +922,10 @@ export const DILEMMAS: readonly DilemmaDef[] = [
   {
     id: 'party',
     title: 'They want a party',
-    text: '{a.first} and {b.first} want to mark their time together. They\'d like the whole guild there, and the good rations.',
+    text: '{a.first} and {b.first} want to mark their time together. They\'d like the whole Depot there, and the good rations.',
     cast: { a: {}, b: { with: 'partner' } },
     needs: { supplies: { rations: 10 } },
-    chronicle: { a: 'Asked the guild for a party with {b.first}.', b: 'Asked the guild for a party with {a.first}.' },
+    chronicle: { a: 'Asked the Depot for a party with {b.first}.', b: 'Asked the Depot for a party with {a.first}.' },
     choices: [
       {
         label: 'Throw the party.',
@@ -1081,7 +1081,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
     title: 'Them or me',
     text: '{a.first} has a bag packed by the gate. "{b.first} goes, or I do," {a.they} says, loud enough for the whole Depot to hear. {b.first} says nothing, which is worse.',
     cast: { a: {}, b: { with: 'feud' } },
-    chronicle: { a: 'Told the guild it was {b.first} or {a.them}.', b: 'Heard {a.first} say it was {b.them} or {a.them}.' },
+    chronicle: { a: 'Told the Depot it was {b.first} or {a.them}.', b: 'Heard {a.first} say it was {b.them} or {a.them}.' },
     choices: [
       {
         label: 'Ask {b.first} to leave.',
@@ -1090,7 +1090,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
             test: { trait: 'loyal', who: 'b' },
             text: '{b.first} goes without a word, and stops at the gate to look back once. Some of the others think the wrong one went.',
             effects: [
-              { kind: 'leaves', who: 'b', reason: 'Left the guild when asked to, rather than live with {a.first}.' },
+              { kind: 'leaves', who: 'b', reason: 'Left the Depot when asked to, rather than live with {a.first}.' },
               { kind: 'stress', who: 'a', amount: -10 },
               { kind: 'standing', who: 'a', amount: -8 },
             ],
@@ -1098,7 +1098,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
           {
             text: '{b.first} doesn\'t argue. By noon {b.they} is a speck on the road with what {b.they} carries, and the Depot is quieter.',
             effects: [
-              { kind: 'leaves', who: 'b', reason: 'Left the guild when asked to, rather than live with {a.first}.' },
+              { kind: 'leaves', who: 'b', reason: 'Left the Depot when asked to, rather than live with {a.first}.' },
               { kind: 'stress', who: 'a', amount: -10 },
               { kind: 'standing', who: 'a', amount: -4 },
             ],
@@ -1119,7 +1119,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
           {
             text: 'Nobody stops {a.first}. {b.first} watches from the fire until {a.they} is out of sight.',
             effects: [
-              { kind: 'leaves', who: 'a', reason: 'Left the guild over the feud with {b.first}.' },
+              { kind: 'leaves', who: 'a', reason: 'Left the Depot over the feud with {b.first}.' },
               { kind: 'stress', who: 'b', amount: -8 },
             ],
           },
@@ -1173,7 +1173,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
         test: { chance: 0.5 },
         text: '{a.first} didn\'t wait for an answer. The bag, and a week of rations, were gone by morning.',
         effects: [
-          { kind: 'leaves', who: 'a', reason: 'Left the guild in the night over the feud with {b.first}.' },
+          { kind: 'leaves', who: 'a', reason: 'Left the Depot in the night over the feud with {b.first}.' },
           { kind: 'supplies', change: { rations: -7 } },
         ],
       },
@@ -1181,7 +1181,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
         text: '{a.first} and {b.first} settled it with fists behind the bunks. {b.first} limps for a week, and {a.first} left anyway.',
         effects: [
           { kind: 'hurt', who: 'b', amount: 4 },
-          { kind: 'leaves', who: 'a', reason: 'Fought {b.first} one last time, and left the guild.' },
+          { kind: 'leaves', who: 'a', reason: 'Fought {b.first} one last time, and left the Depot.' },
         ],
       },
     ],
@@ -1198,14 +1198,14 @@ export const DILEMMAS: readonly DilemmaDef[] = [
     choices: [
       {
         label: 'Agree: your places and ours.',
-        outcomes: [{ text: '{v.first} nods once and leaves the way {v.they} came. The Vultures will remember that the guild talked first.', effects: [{ kind: 'vultures', standing: 20 }] }],
+        outcomes: [{ text: '{v.first} nods once and leaves the way {v.they} came. The Vultures will remember that the Depot talked first.', effects: [{ kind: 'vultures', standing: 20 }] }],
       },
       {
         label: 'Ask {v.them} in for a meal.',
         outcomes: [
           {
             test: { stat: 'nerve', who: 'a', dc: 10 },
-            text: '{v.first} eats like someone who hasn\'t in a while, and talks more than {v.they} meant to: about the Vultures, and about a place the guild hasn\'t found, {place}.',
+            text: '{v.first} eats like someone who hasn\'t in a while, and talks more than {v.they} meant to: about the Vultures, and about a place the Depot hasn\'t found, {place}.',
             effects: [{ kind: 'supplies', change: { rations: -6 } }, { kind: 'vultures', standing: 15 }, { kind: 'reveal' }],
           },
           { text: '{v.first} eats in silence, thanks {a.first}, and goes. Hard to say what {v.they} made of the place.', effects: [{ kind: 'supplies', change: { rations: -6 } }, { kind: 'vultures', standing: 10 }] },
@@ -1252,7 +1252,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
             effects: [{ kind: 'supplies', change: { scrap: -15, rations: -10 } }, { kind: 'vultures', standing: 5, strength: 1 }],
           },
           {
-            text: '{v.first} doesn\'t haggle. The guild pays the full toll, and a little more for the trouble.',
+            text: '{v.first} doesn\'t haggle. The Depot pays the full toll, and a little more for the trouble.',
             effects: [{ kind: 'supplies', change: { scrap: -35, rations: -20 } }, { kind: 'vultures', standing: 5, strength: 2 }],
           },
         ],
@@ -1294,7 +1294,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
       },
       {
         label: 'Ask what they\'ve heard instead.',
-        outcomes: [{ text: '{v.first} trades gossip for a cup of something hot: a place the guild hasn\'t found, {place}.', effects: [{ kind: 'reveal' }, { kind: 'vultures', standing: 2 }] }],
+        outcomes: [{ text: '{v.first} trades gossip for a cup of something hot: a place the Depot hasn\'t found, {place}.', effects: [{ kind: 'reveal' }, { kind: 'vultures', standing: 2 }] }],
       },
       {
         label: 'Not today.',
@@ -1312,7 +1312,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
     choices: [
       {
         label: 'Accept.',
-        outcomes: [{ text: '{v.first} ties the rag to the gate and leaves it there. The guild leaves it there too.', effects: [{ kind: 'vultures', atLeast: 10 }] }],
+        outcomes: [{ text: '{v.first} ties the rag to the gate and leaves it there. The Depot leaves it there too.', effects: [{ kind: 'vultures', atLeast: 10 }] }],
       },
       {
         label: 'Make them pay for it.',
@@ -1346,7 +1346,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
   {
     id: 'vulture_defector',
     title: 'A Vulture at the gate',
-    text: 'Someone is at the gate with the black feathers torn off {s.their} collar: {s.first}, who says the Vultures are no place for {s.them} any more. "I know how they work. Let me in." {v.first} won\'t like it, whatever the guild does. {a.first} keeps an eye on {s.them}.',
+    text: 'Someone is at the gate with the black feathers torn off {s.their} collar: {s.first}, who says the Vultures are no place for {s.them} any more. "I know how they work. Let me in." {v.first} won\'t like it, whatever the Depot does. {a.first} keeps an eye on {s.them}.',
     cast: { a: {} },
     needs: { vultures: {}, stranger: true },
     choices: [

@@ -40,7 +40,7 @@ export const DEPOT_SITE: LocationDef = {
   id: 'depot',
   name: 'the Depot',
   biome: 'Home',
-  description: 'The guild’s rail depot.',
+  description: 'The old rail depot, home.',
   danger: RAID_DANGER,
   radiation: 0,
   durationMin: 0,

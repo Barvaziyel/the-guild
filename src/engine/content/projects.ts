@@ -80,7 +80,7 @@ export const PROJECTS: readonly ProjectDef[] = [
     id: 'the_relay',
     name: 'The Relay',
     description: 'A mast and a dish on the station roof, and a generator to run them, to hear the whole Reach.',
-    effect: 'Two more outposts, and word of every place the guild hasn’t found.',
+    effect: 'Two more outposts, and word of every place the Depot hasn’t found.',
     needs: { building: ['radio_tower', 3] },
     workStat: 'wits',
     stages: [

@@ -223,8 +223,8 @@ export const HAVEN_VULTURES = {
   id: 'vultures_word',
   title: 'The Vultures’ word',
   after: ['intake_list'] as readonly string[],
-  text: 'One of the Vultures came to the fence alone, hands empty. Word had got round that the guild found a list with three of theirs on it. They went east last winter to answer the broadcast, and nobody heard from them again. “When you go,” she said, “send for us. We’re going too.”',
-  learned: 'The Vultures lost three people to Haven. When the guild goes, they want to come.',
+  text: 'One of the Vultures came to the fence alone, hands empty. Word had got round that the Depot found a list with three of theirs on it. They went east last winter to answer the broadcast, and nobody heard from them again. “When you go,” she said, “send for us. We’re going too.”',
+  learned: 'The Vultures lost three people to Haven. When the Depot goes, they want to come.',
 };
 
 /**
@@ -319,7 +319,7 @@ export const HAVEN_HINTS: readonly HavenHint[] = [
   { id: 'brother', from: 'gate', tier: 4, text: '{a.first}’s brother went to Haven and said he’d send for {a.them}. That was two years ago.' },
   { id: 'doctor', from: 'gate', tier: 4, needs: 'intake_forms', text: '{a.first} knows the name Marr. A doctor at St. Jude’s before the bombs, who stayed when everyone else ran. “Saved my mother’s life,” {a.they} says. “If Marr runs Haven, it’s in good hands.”' },
   { id: 'old_left', from: 'gate', tier: 5, text: '{a.first} says Haven doesn’t take everyone. Old people and the sick get left at the fire.' },
-  { id: 'counted', from: 'gate', tier: 7, text: '{a.first} won’t talk about the east. {a.They} only asked, twice, whether the guild counts its people.' },
+  { id: 'counted', from: 'gate', tier: 7, text: '{a.first} won’t talk about the east. {a.They} only asked, twice, whether the Depot counts its people.' },
   { id: 'sister_letter', from: 'gate', tier: 3, text: '{a.first} carries a letter from {a.their} sister in Haven, all about the hot water and the gardens. It isn’t in her handwriting.' },
   { id: 'scarred', from: 'gate', tier: 9, text: '{a.first} has a long scar from {a.their} collarbone down, far too neat for a field doctor, and won’t say where it came from.' },
   // A trader at the gate.
@@ -357,7 +357,7 @@ export const HAVEN_HINTS: readonly HavenHint[] = [
   // The Vultures, once they're in the Reach.
   { id: 'gone', from: 'vultures', tier: 2, text: 'A Vulture on the road says they’ve lost people to Haven. Not dead, she says. Gone.' },
   { id: 'the_best', from: 'vultures', tier: 6, text: 'A Vulture says the three they lost to Haven were the strongest they had. “Haven only takes the best,” she says. “So why does nobody ever come back?”' },
-  { id: 'waiting', from: 'vultures', tier: 9, text: 'A Vulture on the road asks whether it’s true the guild knows the way now. She looks like she’s been waiting a long time to ask.' },
+  { id: 'waiting', from: 'vultures', tier: 9, text: 'A Vulture on the road asks whether it’s true the Depot knows the way now. She looks like she’s been waiting a long time to ask.' },
 ];
 
 /**
@@ -365,7 +365,7 @@ export const HAVEN_HINTS: readonly HavenHint[] = [
  * {a} is the one who went east (§9.11), {v} the Vultures' boss.
  */
 export const HAVEN_JOURNEY = {
-  depart: 'The whole guild goes out of the gate together, for once, and there is nobody left behind to close it.',
+  depart: 'The whole Depot goes out of the gate together, for once, and there is nobody left behind to close it.',
   /** What the Vultures send before the guild sets out, by how things stand with them (Aviel, 2026-11-18). */
   word: {
     trade: 'About time. We’ll be on the road right behind you, all the way to their door. Leave some of them for us.',
@@ -384,7 +384,7 @@ export const HAVEN_JOURNEY = {
   children: 'The children ride with the packs, wide awake.',
   highway: {
     title: 'The old highway',
-    lines: ['The old highway runs east, straight and empty, past the last sign anyone in the guild has ever read.'],
+    lines: ['The old highway runs east, straight and empty, past the last sign anyone at the Depot has ever read.'],
   },
   toll: {
     title: 'Red Hand’s toll',
@@ -436,13 +436,13 @@ export const HAVEN_JOURNEY = {
       'On the long drive home nobody says much. Then the Depot’s lights come up out of the dark: the haven they built themselves.',
     ],
     /** With the Vultures there. */
-    vultures: 'The Vultures take the stores they want. The guild takes the people.',
+    vultures: 'The Vultures take the stores they want. The Depot takes the people.',
   },
   lost: {
     title: 'Haven goes on',
     /** How the fight at the gate was lost: the first line. */
     first: {
-      routed: 'The Shepherd doesn’t stop. One by one the guild goes down under it.',
+      routed: 'The Shepherd doesn’t stop. One by one they go down under it.',
       withdrew: 'They pull back from the gate, and the Shepherd lets them go. It doesn’t need to chase.',
       stalemate: 'It goes on until nobody can lift an arm, and the Shepherd is still standing.',
     } as Record<string, string>,
@@ -453,14 +453,14 @@ export const HAVEN_JOURNEY = {
     vultures: 'The Vultures drag them back to the trucks.',
     alone: 'They drag each other back to the vehicles.',
   },
-  home: { won: 'The guild comes home from Haven.', lost: 'The guild comes home from Haven, beaten.' },
+  home: { won: 'The Depot comes home from Haven.', lost: 'The Depot comes home from Haven, beaten.' },
   /** The Memorial Wall, for the one shot at the gate. */
-  shot: 'Shot at Haven’s gate, running to the guild.',
-  shotNews: '{a.first} was shot at Haven’s gate, running to warn the guild.',
+  shot: 'Shot at Haven’s gate, running to the Depot.',
+  shotNews: '{a.first} was shot at Haven’s gate, running to warn the Depot.',
   wentWon: 'Went to Haven, and saw it end.',
   wentLost: 'Went to Haven, and came home beaten.',
   saw: 'Saw {a.first} shot at Haven’s gate.',
-  freed: 'Freed from Haven’s wards, and came home with the guild.',
+  freed: 'Freed from Haven’s wards, and came home to the Depot.',
   /** Who didn't fit at the Depot, and went with the Vultures (Aviel: "what if you don't have room in the depot for everyone?"). */
   withVultures: 'There wasn’t room at the Depot for everyone freed from Haven: {n} went with the Vultures.',
 };

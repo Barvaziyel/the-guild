@@ -228,7 +228,7 @@ describe('Reach map', () => {
     for (const loc of LOCATIONS) for (const line of mapLabel(loc.name)) assert.ok(line.length <= 14, line);
   });
 
-  test('a new guild sees three places, the market, and question marks one step beyond', () => {
+  test('a new game sees three places, the market, and question marks one step beyond', () => {
     const map = reachMap(testGame());
     const known = map.nodes.filter((n) => n.known).map((n) => n.id).sort();
     assert.deepEqual(known, ['drive_in', 'kessler_farm', 'maple_street', 'rail_yard']);

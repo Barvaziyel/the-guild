@@ -1,6 +1,6 @@
 /**
  * The 1.6.2 economy: upkeep for upper building levels, traders who buy what
- * the guild has too much of, and raids that take more from big stockpiles.
+ * the Depot has too much of, and raids that take more from big stockpiles.
  */
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
@@ -65,7 +65,7 @@ describe('upkeep', () => {
 });
 
 describe('traders', () => {
-  test('with more than it needs of something, the guild gets offers to sell it for scrap', () => {
+  test('with more than it needs of something, the Depot gets offers to sell it for scrap', () => {
     const state = openGame('sell');
     state.resources = { scrap: 10, rations: 400, meds: 5, ammo: 10, tech: 120, gas: 3 };
     assert.equal(spare(state, 'meds'), 0);
@@ -86,7 +86,7 @@ describe('traders', () => {
     assert.deepEqual([...sold].sort(), ['rations', 'tech']);
   });
 
-  test('swaps grow with what the guild can spare, up to 200', () => {
+  test('swaps grow with what the Depot can spare, up to 200', () => {
     const sizes = (scrap: number): number[] => {
       const state = openGame('swap');
       state.resources = { scrap, rations: 10, meds: 2, ammo: 5, tech: 1, gas: 0 };
@@ -98,7 +98,7 @@ describe('traders', () => {
       return out;
     };
     const poor = sizes(30);
-    assert.ok(Math.max(...poor) <= 20 && Math.min(...poor) >= 8, 'a new guild sees the old 8-20');
+    assert.ok(Math.max(...poor) <= 20 && Math.min(...poor) >= 8, 'a new game sees the old 8-20');
     const rich = sizes(1200);
     assert.ok(Math.min(...rich) >= 96 && Math.max(...rich) <= 180, `a rich one sees an eighth or so: ${Math.min(...rich)}-${Math.max(...rich)}`);
     assert.ok(Math.max(...sizes(5000)) === 200, 'never more than 200');

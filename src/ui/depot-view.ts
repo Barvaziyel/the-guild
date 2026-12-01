@@ -90,7 +90,7 @@ export function buildingStatus(state: GameState, id: BuildingId): string {
     case 'bunks':
       return bedsLine(state);
     case 'garden':
-      return `Grows about ${oneDecimal(gardenYield(state))} rations a day. The guild at home${state.outposts.length > 0 ? ' and at the outposts' : ''} eats ${dailyUpkeep(state)}. ${spoilLine(state)}`;
+      return `Grows about ${oneDecimal(gardenYield(state))} rations a day. Everyone at home${state.outposts.length > 0 ? ' and at the outposts' : ''} eats ${dailyUpkeep(state)}. ${spoilLine(state)}`;
     case 'scrapyard': {
       const n = workingAt(state, id).length;
       return n === 0 ? 'Nobody is working here, so nothing is stripped.' : `Strips about ${oneDecimal(scrapyardYield(state))} scrap a day.`;
@@ -131,7 +131,7 @@ export function statusChips(state: GameState, id: BuildingId): Chip[] {
     case 'garden': {
       const grow = gardenYield(state);
       const eat = dailyUpkeep(state);
-      return [{ glyph: 'rations', text: `+${oneDecimal(grow)} −${eat}/day`, tone: grow >= eat ? 'good' : 'bad', label: `Grows about ${oneDecimal(grow)} rations a day; the guild eats ${eat}` }];
+      return [{ glyph: 'rations', text: `+${oneDecimal(grow)} −${eat}/day`, tone: grow >= eat ? 'good' : 'bad', label: `Grows about ${oneDecimal(grow)} rations a day; the Depot eats ${eat}` }];
     }
     case 'scrapyard':
       return [{ glyph: 'scrap', text: n === 0 ? 'idle' : `+${oneDecimal(scrapyardYield(state))}/day`, ...(n === 0 ? { tone: 'bad' as const } : { tone: 'good' as const }), label: buildingStatus(state, id) }];
@@ -400,9 +400,9 @@ function addResources(a: Partial<Resources>, b: Partial<Resources>): Partial<Res
 export function summaryLines(s: DepotSummary, state?: GameState): string[] {
   if (s.days === 0) return [];
   const out = [`${s.days === 1 ? 'A day' : `${s.days} days`} passed at the Depot.`];
-  out.push(`The Garden grew ${s.grown} rations and the guild ate ${s.eaten}.`);
+  out.push(`The Garden grew ${s.grown} rations and the Depot ate ${s.eaten}.`);
   if ((s.spoiled ?? 0) > 0) out.push(`${s.spoiled} ${s.spoiled === 1 ? 'ration' : 'rations'} kept too long went off.`);
-  if (s.hungryDays > 0) out.push(`The guild went hungry for ${s.hungryDays === 1 ? 'a day' : `${s.hungryDays} days`}.`);
+  if (s.hungryDays > 0) out.push(`The Depot went hungry for ${s.hungryDays === 1 ? 'a day' : `${s.hungryDays} days`}.`);
   if ((s.stripped ?? 0) > 0) out.push(`The Scrapyard stripped ${s.stripped} scrap.`);
   if (s.ammoMade > 0) out.push(`The Workshop made ${s.ammoMade} ammo.`);
   if (s.healed > 0) out.push(`Rest healed ${s.healed} health${s.cured > 0 ? `, and the Infirmary treated ${s.cured === 1 ? 'one patient' : `${s.cured} patients`}` : ''}.`);
@@ -448,7 +448,7 @@ export function summaryTitle(s: DepotSummary): string {
 
 export function summaryWarnings(s: DepotSummary, state?: GameState): string[] {
   const out: string[] = [];
-  if (s.hungryDays > 0) out.push(`The guild went hungry for ${s.hungryDays === 1 ? 'a day' : `${s.hungryDays} days`}.`);
+  if (s.hungryDays > 0) out.push(`The Depot went hungry for ${s.hungryDays === 1 ? 'a day' : `${s.hungryDays} days`}.`);
   if ((s.spoiled ?? 0) > 0) out.push(`${s.spoiled} ${s.spoiled === 1 ? 'ration' : 'rations'} kept too long went off.`);
   const short = (s.unpaid ?? []).map((id) => (state ? buildingName(state, id) : buildingDef(id).name));
   if (short.length > 0) out.push(`The ${joinList(short)} ran short and worked a level lower.`);
@@ -503,11 +503,11 @@ export function foodWarning(state: GameState): string | undefined {
   if (grow >= eat) return undefined;
   const stored = state.resources.rations;
   if (stored <= 0) {
-    return `The rations are gone. The guild eats ${eat} a day and the Garden grows about ${oneDecimal(grow)}, so people at home go hungry and can't rest. Crews can still go out, hungry. ${FOOD_FIXES}`;
+    return `The rations are gone. The Depot eats ${eat} a day and the Garden grows about ${oneDecimal(grow)}, so people at home go hungry and can't rest. Crews can still go out, hungry. ${FOOD_FIXES}`;
   }
   const days = Math.floor(stored / (eat - grow));
   if (days > FOOD_WARNING_DAYS) return undefined;
-  return `Food is running short. The guild eats ${eat} rations a day and the Garden grows about ${oneDecimal(grow)}, so what's stored lasts about ${days === 0 ? 'a day' : `${days} more ${days === 1 ? 'day' : 'days'}`}. ${FOOD_FIXES}`;
+  return `Food is running short. The Depot eats ${eat} rations a day and the Garden grows about ${oneDecimal(grow)}, so what's stored lasts about ${days === 0 ? 'a day' : `${days} more ${days === 1 ? 'day' : 'days'}`}. ${FOOD_FIXES}`;
 }
 
 /**
@@ -528,7 +528,7 @@ export function newMouthNote(state: GameState): string | undefined {
   const eat = guildUpkeep(state);
   const grow = gardenYield(state);
   if (grow >= eat + 1) return undefined;
-  return `Another person eats at least a ration a day. The guild already eats ${eat}, and the Garden grows about ${oneDecimal(grow)}.`;
+  return `Another person eats at least a ration a day. The Depot already eats ${eat}, and the Garden grows about ${oneDecimal(grow)}.`;
 }
 
 function joinList(xs: readonly string[]): string {

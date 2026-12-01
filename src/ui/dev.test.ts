@@ -12,7 +12,7 @@ describe('developer fast-forward', () => {
 
     assert.ok(result.runs >= 1);
     assert.ok(result.days > 0);
-    assert.ok(state.createdAt < T0, 'the guild now looks older');
+    assert.ok(state.createdAt < T0, 'the Depot now looks older');
     assert.equal(dayAt(state, now), 3 + result.days);
     assert.equal(state.runs.length, 0);
     for (const r of state.reports) assert.ok(r.returnAt <= now);

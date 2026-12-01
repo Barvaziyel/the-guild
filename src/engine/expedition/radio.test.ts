@@ -155,7 +155,7 @@ describe('forks in play', () => {
 describe('a crew on the radio', () => {
   function sendForked(seedStart = 0): { state: GameState; runId: string } {
     const hit = findForked(undefined, seedStart)!;
-    // startRun draws its own seed from the guild's dice: try until a run forks.
+    // startRun draws its own seed from the Depot's dice: try until a run forks.
     for (let i = 0; i < 400; i++) {
       const state = structuredClone(hit.state);
       state.rng = new Rng(`send-${seedStart}-${i}`).getState();

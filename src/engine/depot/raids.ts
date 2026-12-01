@@ -142,7 +142,7 @@ export function scheduleRaid(state: GameState, day: number, rng: RngType, by: 'r
     if (lead) {
       raid.leadId = lead.person.id;
       lead.met = true;
-      noteMember(lead, day, `Led a raid on the guild’s ${raid.outpost ? 'outpost' : 'Depot'}.`);
+      noteMember(lead, day, `Led a raid on the Depot’s ${raid.outpost ? 'outpost' : 'Depot'}.`);
     }
   }
   const wants = pickWant(state, raid, new Rng(`raid-wants:${seed}`));
@@ -532,7 +532,7 @@ export function raidPrice(state: GameState, raid: DepotRaid): RaidPrice {
   const want = raid.wants && !raid.wants.missing ? raid.wants : undefined;
   if (!want) {
     const toll = raidToll(state, raid);
-    return { text: costText(toll), ...(canAfford(state, toll) ? {} : { problem: 'The guild doesn’t have it.' }) };
+    return { text: costText(toll), ...(canAfford(state, toll) ? {} : { problem: 'The Depot doesn’t have it.' }) };
   }
   switch (want.what) {
     case 'vehicle':
@@ -543,7 +543,7 @@ export function raidPrice(state: GameState, raid: DepotRaid): RaidPrice {
       return { text: want.name, refused: true, problem: `They won’t take anything for ${want.name}.` };
     case 'store': {
       const cost = { [want.resource]: want.amount };
-      return { text: costText(cost), ...(canAfford(state, cost) ? {} : { problem: 'The guild doesn’t have it.' }) };
+      return { text: costText(cost), ...(canAfford(state, cost) ? {} : { problem: 'The Depot doesn’t have it.' }) };
     }
   }
 }
@@ -562,7 +562,7 @@ export function payRaiders(state: GameState, now: number): void {
     state.vehicles = state.vehicles.filter((v) => v.id !== want.vehicleId);
     gave = `the ${want.name}`;
   } else if (want?.what === 'prisoner') {
-    giveBack(state, want.id, day, 'Handed back to the Vultures at the guild’s gate.');
+    giveBack(state, want.id, day, 'Handed back to the Vultures at the Depot’s gate.');
     gave = want.name;
   } else {
     paid = want?.what === 'store' ? { [want.resource]: want.amount } : raidToll(state, raid);
@@ -573,7 +573,7 @@ export function payRaiders(state: GameState, now: number): void {
   if (raid.by === 'vultures') {
     applyVultureNews(state, { standing: VULTURES_TOLL_STANDING, strength: VULTURES_TAKEN_STRENGTH, met: [], killed: [], captured: [], history: [] }, day, new Rng(`raid-after:${raid.seed}`));
   }
-  addGuildLog(state, day, `${name} came for ${raidPlace(raid)}. The guild ${gave ? `handed over ${gave}` : `paid them ${costText(paid)}`} to make them go away.`, ['raid', raid.id]);
+  addGuildLog(state, day, `${name} came for ${raidPlace(raid)}. The Depot ${gave ? `handed over ${gave}` : `paid them ${costText(paid)}`} to make them go away.`, ['raid', raid.id]);
   raid.ended = now;
   raid.end = 'paid';
 }

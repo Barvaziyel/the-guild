@@ -11,7 +11,7 @@ function bare(state: GameState): void {
 }
 
 describe('where to look (3.5.0)', () => {
-  test('the first look counts everything there is as seen; a new guild starts over', () => {
+  test('the first look counts everything there is as seen; a new game starts over', () => {
     const state = testGame('seen');
     // A new guild's stash has gear nobody has on yet (the first week's first step): those people get a dot.
     const kitted = dots(state, T0, seenFor(state, undefined)).survivors;

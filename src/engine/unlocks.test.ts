@@ -70,7 +70,7 @@ describe('systems the story opens (3.14.0)', () => {
     assert.equal(state.locations.drive_in!.discovered, true);
   });
 
-  test('a vehicle the guild has opens vehicles, however it came', () => {
+  test('a vehicle the Depot has opens vehicles, however it came', () => {
     const state = guided('ride');
     state.vehicles.push(createVehicle(state, 'motorcycle', 60));
     assert.equal(isOpen(state, 'vehicles'), true);

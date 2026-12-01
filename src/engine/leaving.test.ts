@@ -9,7 +9,7 @@ import { arePartners, becomePartners, relationshipLabel } from './relationships.
 import { Rng } from './rng.ts';
 import { testGame } from './test-utils.ts';
 
-describe('leaving the guild', () => {
+describe('leaving the Depot', () => {
   test('someone who walks out takes what they carry, leaves a partner behind, and hands on their animals', () => {
     const state = testGame('leave');
     const [a, b, c] = state.survivors;
@@ -21,15 +21,15 @@ describe('leaving the guild', () => {
     a!.post = { building: 'garden' };
     const dog = adopt(state, newAnimal(state, 'dog', new Rng('d'), 1), a, 1, 'at the gate');
     const stress = b!.stress;
-    leaveGuild(state, a!, 5, 'Left the guild over the feud with someone.', new Rng('l'));
+    leaveGuild(state, a!, 5, 'Left the Depot over the feud with someone.', new Rng('l'));
     assert.ok(!state.survivors.includes(a!));
     assert.deepEqual(state.departed, [a]);
     assert.equal(a!.status, 'left');
     assert.equal(a!.leftDay, 5);
     assert.equal(a!.post, undefined);
     assert.ok(a!.equipment.weapon, 'the rifle went with her');
-    assert.equal(a!.chronicle.at(-1)!.text, 'Left the guild over the feud with someone.');
-    assert.match(state.log.at(-1)!.text, /left the guild, taking what she carried/);
+    assert.equal(a!.chronicle.at(-1)!.text, 'Left the Depot over the feud with someone.');
+    assert.match(state.log.at(-1)!.text, /left the Depot, taking what she carried/);
     assert.equal(arePartners(state, a!.id, b!.id), false);
     assert.ok(b!.stress > stress, 'upset');
     assert.ok(b!.chronicle.some((x) => x.text.startsWith('Was left behind when')));

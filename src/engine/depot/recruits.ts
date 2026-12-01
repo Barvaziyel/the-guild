@@ -84,7 +84,7 @@ export function takeIn(state: GameState, candidateId: string, rng: Rng, day: num
     // Found out there by a crew and waiting for a bed (§10).
     joinFound(state, s, state.survivors.find((x) => x.id === c!.found!.by), c!.found.locationId, rng, day);
   } else {
-    recruit(state, s, rng, day, c!.wanderer ? 'Came in off the road and stayed.' : 'Answered the radio and joined the guild.');
+    recruit(state, s, rng, day, c!.wanderer ? 'Came in off the road and stayed.' : 'Answered the radio and joined the Depot.');
   }
   // Someone new brings news from the roads, Haven's too (§9.11).
   gateHint(state, s, day);

@@ -23,7 +23,7 @@ describe('the Vultures on screen', () => {
     assert.match(v.note!, /Nobody here has met them yet/);
   });
 
-  test('once here: how things stand, what it means, what they do to the guild', () => {
+  test('once here: how things stand, what it means, what they do to the Depot', () => {
     const state = arrived('here');
     const v = vulturesView(state, 2);
     assert.equal(v.bandName, 'Wary');
@@ -44,7 +44,7 @@ describe('the Vultures on screen', () => {
     const lt = freeLieutenants(state)[0]!;
     applyVultureNews(state, { standing: 0, strength: 0, met: [lt.person.id], killed: [], captured: [lt.person.id], history: [] }, 3, new Rng('c'));
     const row = vulturePeople(state).find((r) => r.id === lt.person.id)!;
-    assert.equal(row.where, 'The guild\'s prisoner.');
+    assert.equal(row.where, 'The Depot\'s prisoner.');
     assert.ok(row.person);
     const [p] = prisonerRows(state);
     assert.equal(p!.id, lt.person.id);

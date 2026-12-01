@@ -136,8 +136,8 @@ export function decideCaptive(state: GameState, id: string, action: CaptiveActio
     const s = c.person;
     s.status = 'ready';
     s.stress = Math.min(s.stress, 30);
-    recruit(state, s, rng, day, c.from === 'vultures' ? 'Left the Vultures and joined the guild.' : 'Was held at the Depot after a raid, and joined the guild.');
-    return { text: `${name} joined the guild.` };
+    recruit(state, s, rng, day, c.from === 'vultures' ? 'Left the Vultures and joined the Depot.' : 'Was held at the Depot after a raid, and stayed on as one of its own.');
+    return { text: `${name} joined the Depot.` };
   });
 }
 

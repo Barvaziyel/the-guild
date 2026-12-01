@@ -12,7 +12,7 @@ describe('the game is The Depot (3.15.1)', () => {
     return deserialize(JSON.stringify(saved));
   }
 
-  test('a new guild is The Depot unless the player names it', () => {
+  test('a new game is The Depot unless the player names it', () => {
     assert.equal(newGame({ seed: 'd', now: T0 }).guildName, 'The Depot');
     assert.equal(newGame({ seed: 'd', now: T0, guildName: 'The Ash Line' }).guildName, 'The Ash Line');
   });

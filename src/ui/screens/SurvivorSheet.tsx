@@ -78,7 +78,7 @@ export function SurvivorSheet({ state, id, tab, day, now }: Props) {
     return (
       <div className="sheet">
         <BackLink to="roster" />
-        <p className="empty">This survivor isn&rsquo;t in the guild&rsquo;s records any more.</p>
+        <p className="empty">This survivor isn&rsquo;t in the Depot&rsquo;s records any more.</p>
       </div>
     );
   }
@@ -187,7 +187,7 @@ function SheetHeader({ state, survivor: s, day, now }: { state: GameState; survi
             {dead ? `Died on day ${s.diedDay}. ${s.causeOfDeath ? `${s.causeOfDeath}.` : ''}` : `Gone since day ${s.leftDay}. ${s.leftReason ?? ''}`}
           </p>
           <p className="death-days">
-            {daysSurvived(s, day)} days with the guild, {s.counters.runs} {s.counters.runs === 1 ? 'run' : 'runs'}.
+            {daysSurvived(s, day)} days at the Depot, {s.counters.runs} {s.counters.runs === 1 ? 'run' : 'runs'}.
           </p>
         </div>
       ) : (
@@ -349,7 +349,7 @@ function StatsPanel({ survivor: s, growing = false }: { survivor: Survivor; grow
           ))}
         </dl>
       </Sheet>
-      {growing && <p className="panel-help">What {pronounForms(s.pronouns).they} will bring to the guild at 16.</p>}
+      {growing && <p className="panel-help">What {pronounForms(s.pronouns).they} will bring to the Depot at 16.</p>}
       <ul className="stats">
         {statRows(s).map((r) => (
           <li key={r.id} className="stat">
@@ -554,7 +554,7 @@ function BondsPanel({ state, survivor: s }: { state: GameState; survivor: Surviv
         How {s.firstName} gets on with everyone
       </h3>
       {list.length === 0 ? (
-        <p className="empty">Nobody else is in the guild yet.</p>
+        <p className="empty">Nobody else is at the Depot yet.</p>
       ) : (
         <ul className="bonds">
           {list.map((b) => (

@@ -67,7 +67,7 @@ export function projectNeeds(state: GameState, id: ProjectId): string | undefine
 export function stageProblem(state: GameState, id: ProjectId): string | undefined {
   const stage = currentStage(state, id);
   if (!stage) return `${getProject(id).name} is finished.`;
-  if (!isOpen(state, 'projects')) return 'Not yet: the guild has to find its feet first.';
+  if (!isOpen(state, 'projects')) return 'Not yet: the Depot has to find its feet first.';
   const needs = projectNeeds(state, id);
   if (needs) return needs;
   const busy = projectUnderWay(state);

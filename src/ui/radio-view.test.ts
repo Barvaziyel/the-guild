@@ -72,7 +72,7 @@ describe('a crew on the radio', () => {
     const order = call.orders[1]!;
     answerRadio(answered.state, answered.run.id, order.id, call.at + 1000);
     const report = completeRun(answered.state, answered.run.id, answered.run.returnAt);
-    assert.equal(radioReportLine(report), `${answered.run.result.crew.find((s) => s.id === call.by)!.firstName} called home about ${titleInLine(call.title)}. The guild said: ${titleInLine(order.label)}.`);
+    assert.equal(radioReportLine(report), `${answered.run.result.crew.find((s) => s.id === call.by)!.firstName} called home about ${titleInLine(call.title)}. The Depot said: ${titleInLine(order.label)}.`);
 
     const ignored = calling('report-n');
     const report2 = completeRun(ignored.state, ignored.run.id, ignored.run.returnAt);

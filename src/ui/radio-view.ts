@@ -151,7 +151,7 @@ export function radioReportLine(report: RunReport): string | undefined {
   const title = titleInLine(call.title);
   const order = call.orders.find((o) => o.id === call.answer);
   if (!order) return `${name} called home about ${title}. Nobody answered in time, so ${name} made the call.`;
-  return `${name} called home about ${title}. The guild said: ${titleInLine(order.label)}.`;
+  return `${name} called home about ${title}. The Depot said: ${titleInLine(order.label)}.`;
 }
 
 /**

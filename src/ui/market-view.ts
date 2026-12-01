@@ -189,10 +189,10 @@ export function priceRows(state: GameState): PriceRow[] {
   });
 }
 
-/** "Cheap lately: the guild has sold a lot here." */
+/** "Cheap lately: the Depot has sold a lot here." */
 export function trendText(trend: PriceRow['trend']): string {
-  if (trend === 'cheap') return 'Cheap lately: the guild has sold a lot here.';
-  if (trend === 'pricey') return 'Pricey lately: the guild has bought a lot here.';
+  if (trend === 'cheap') return 'Cheap lately: the Depot has sold a lot here.';
+  if (trend === 'pricey') return 'Pricey lately: the Depot has bought a lot here.';
   return '';
 }
 

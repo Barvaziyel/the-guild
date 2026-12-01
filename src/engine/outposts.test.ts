@@ -353,7 +353,7 @@ describe('deeper levels', () => {
       completeRun(state, run.id, run.returnAt);
       if (state.locations.maple_street!.explored >= 100) break;
     }
-    assert.ok(state.log.some((l) => l.text === 'The outskirts of Maple Street are fully explored. The way deeper in is open, and the guild could set up an outpost here.'));
+    assert.ok(state.log.some((l) => l.text === 'The outskirts of Maple Street are fully explored. The way deeper in is open, and the Depot could set up an outpost here.'));
   });
 
   test('deeper in is deadlier, and gives up more when a crew comes back with it', () => {

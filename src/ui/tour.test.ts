@@ -51,7 +51,7 @@ describe('tour', () => {
     }
   });
 
-  test('every step reads cleanly for a new guild and an older one', () => {
+  test('every step reads cleanly for a new game and an older one', () => {
     const fresh = openGame('tour-new');
     const older = openGame('tour-old');
     fastForward(older, T0, { runs: 6 });
@@ -68,7 +68,7 @@ describe('tour', () => {
     }
   });
 
-  test('a first run is suggested at the safest place the guild knows', () => {
+  test('a first run is suggested at the safest place the Depot knows', () => {
     const state = openGame('tour-plan');
     const plan = tourStep('plan')!;
     const route = plan.route(state);
@@ -109,7 +109,7 @@ describe('tour', () => {
     assert.doesNotMatch(text('lead'), /call home|radio/i, 'leading a fight needs no tower');
     assert.doesNotMatch(text('gate'), /floor/, 'nobody joins without a bed');
     assert.match(text('corners'), /^Nobody has been through the old depot yet\..*5 to 20 minutes/);
-    // Shown again later from Settings, it says how far the guild has got (2.8.3).
+    // Shown again later from Settings, it says how far the Depot has got (2.8.3).
     state.corners.searched.push('ticket_office', 'signal_box', 'water_tower');
     assert.match(text('corners'), /^Five corners of the old depot are still to search\./);
     state.corners.searched.push('freight_car', 'cellar', 'coal_bunker', 'stationmaster');
@@ -147,7 +147,7 @@ describe('tour', () => {
     assert.equal(nextPartStepId(state, 'vultures'), null);
   });
 
-  test('a new guild\u2019s tour is its first day: nothing the story hasn\u2019t opened (3.14.0)', () => {
+  test('a new game\u2019s tour is its first day: nothing the story hasn\u2019t opened (3.14.0)', () => {
     const state = newGame({ seed: 'tour-new', now: T0, guided: true });
     const ids = tourSteps(state).map((s) => s.id);
     for (const closed of ['market', 'lead', 'raids', 'decisions', 'vehicles', 'further', 'elites', 'projects', 'vultures']) assert.ok(!ids.includes(closed), closed);
@@ -185,10 +185,10 @@ test('durations read as prose', () => {
   assert.equal(proseDays(0.4), 'a real day');
 });
 
-describe('the tour and a new guild', () => {
+describe('the tour and a new game', () => {
   const opts = { now: () => T0, newSeed: () => 'tour-seed' };
 
-  test('a new guild starts the tour, on first launch and from Settings', () => {
+  test('a new game starts the tour, on first launch and from Settings', () => {
     const started: string[] = [];
     const kv = memoryStore();
     const store = createGameStore(kv, { ...opts, onNewGuild: (s) => started.push(s.seed) });

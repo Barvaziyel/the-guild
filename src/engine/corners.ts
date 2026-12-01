@@ -165,7 +165,7 @@ function give(state: GameState, gift: CornerGift, by: Survivor, corner: CornerDe
         recruit(state, person, rng, day, `Was found living in ${lower(corner.name)} at the Depot by ${fullName(by)}, and stayed.`);
         adjustRelationship(state, by.id, person.id, REL_FOUND, { day, useTraitMult: false });
         addChronicle(by, day, `Talked ${fullName(person)} out of hiding in ${lower(corner.name)}.`, ['recruit', person.id]);
-        return fill(`{First} ${person.lastName} joins the guild.`, person);
+        return fill(`{First} ${person.lastName} joins the Depot.`, person);
       }
       state.depot.recruits.push({ survivor: person, expiresDay: day + RESCUE_WAIT_DAYS, wanderer: true });
       return fill(`{First} ${person.lastName} would stay, but there’s no bed free, so {they} will wait at the gate a few days.`, person);

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 
 interface Props {
-  /** The button that starts it, e.g. "Start a new guild". */
+  /** The button that starts it, e.g. "Start a new game". */
   label: string;
   /** What will happen, shown before the final button. */
   warning: ReactNode;

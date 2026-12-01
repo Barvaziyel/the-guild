@@ -47,7 +47,7 @@ describe('captives', () => {
     assert.ok(questionChance(testGame('odds')) > 0);
   });
 
-  test('asked to join: some say yes and join the guild; a no is final', () => {
+  test('asked to join: some say yes and join the Depot; a no is final', () => {
     let joined = 0;
     for (let i = 0; i < 60; i++) {
       const state = testGame(`join-${i}`);
@@ -55,7 +55,7 @@ describe('captives', () => {
       const c = takeCaptive(state, 'raiders', 1, new Rng(`j${i}`));
       const n = state.survivors.length;
       const result = decideCaptive(state, c.person.id, 'recruit', dayStart(state, 2));
-      if (/joined the guild/.test(result.text)) {
+      if (/joined the Depot/.test(result.text)) {
         joined++;
         assert.equal(state.survivors.length, n + 1);
         assert.equal(state.captives.length, 0);

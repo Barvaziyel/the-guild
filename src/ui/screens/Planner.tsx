@@ -61,7 +61,7 @@ export function Planner({ state, locationId, step }: { state: GameState; locatio
     return (
       <div className="sheet">
         <PlannerNav step="crew" locationId={locationId} />
-        <p className="empty">The guild doesn&rsquo;t know the way there yet.</p>
+        <p className="empty">The Depot doesn&rsquo;t know the way there yet.</p>
       </div>
     );
   }

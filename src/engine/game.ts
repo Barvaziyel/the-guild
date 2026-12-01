@@ -87,12 +87,12 @@ function replaceWord(text: string, from: string, to: string): string {
 }
 
 /** Add a survivor to the guild: relationships, Chronicle, guild log. */
-export function recruit(state: GameState, s: Survivor, rng: Rng, day: number, joinText = 'Joined the guild.'): void {
+export function recruit(state: GameState, s: Survivor, rng: Rng, day: number, joinText = 'Joined the Depot.'): void {
   initRelationships(state, s, rng);
   state.survivors.push(s);
   s.joinedDay = day;
   addChronicle(s, day, joinText, ['joined']);
-  addGuildLog(state, day, `${fullName(s)} joined the guild.`, ['recruit', s.id]);
+  addGuildLog(state, day, `${fullName(s)} joined the Depot.`, ['recruit', s.id]);
 }
 
 /** Start a new game: a handful of founders with mixed origins, starting resources and stash. */
@@ -141,7 +141,7 @@ export function newGame(opts: NewGameOptions): GameState {
       const origin = pickOrigin(rng, usedOrigins);
       usedOrigins.push(origin.id);
       const s = generateSurvivor(state, rng, { day: 1, origin: origin.id });
-      recruit(state, s, rng, 1, 'Founded the guild at the Depot.');
+      recruit(state, s, rng, 1, 'Founded the Depot.');
     }
     state.stash.push(createItem(state, 'leather_jacket', 'common'));
     state.stash.push(createItem(state, 'crowbar', 'rusty'));
