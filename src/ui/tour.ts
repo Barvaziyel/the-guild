@@ -397,7 +397,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
     title: 'Raids',
     route: depot,
     text: () =>
-      `Raiders and worse come for the Depot or an outpost. A Watchtower may see them coming, in time to shore up the fence, hide stores or, with a Radio Tower, call a crew home. At the gate they wait ${Math.round(RAID_WAIT / 3_600_000)} hours for you: pay, talk, or fight.`,
+      `Every few real days trouble comes, and shows first: smoke on the horizon before raiders, a cough before a fever goes round. A Watchtower may see raiders coming, in time to shore up the fence, hide stores or, with a Radio Tower, call a crew home. At the gate they wait ${Math.round(RAID_WAIT / 3_600_000)} hours for you: pay, talk, or fight.`,
   },
   {
     id: 'decisions',

@@ -23,6 +23,7 @@ import { validatePlan } from './expedition/plan.ts';
 import { locationState } from './locations.ts';
 import { startCall, playRescueDay } from './rescue.ts';
 import { Rng } from './rng.ts';
+import { playStorytellerDay } from './storyteller.ts';
 import { deserialize } from './save.ts';
 import { T0, openGame, testPlan } from './test-utils.ts';
 import type { GameState, RunPlan } from './types.ts';
@@ -266,9 +267,11 @@ describe('what they compete for', () => {
       state.vultures.standing = standing;
       let n = 0;
       for (let i = 0; i < 600; i++) {
-        // One raid at a time (§9.8): each roll starts with none on the way.
+        // The storyteller sends them (§9.13): a crisis due today, on its own dice for each try.
         delete state.depot.raid;
-        if (rollDepotEvents(state, 4, new Rng(`r${i}`)).includes('vultureRaid' as never)) n++;
+        state.storyteller = { next: 4, count: i };
+        playStorytellerDay(state, 4);
+        if (openRaid(state)?.by === 'vultures') n++;
       }
       return n;
     };

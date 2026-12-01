@@ -49,6 +49,7 @@ import { dayAt, recruit, withRng } from './game.ts';
 import { generateSurvivor } from './generator.ts';
 import { ensureLocationState, locationState } from './locations.ts';
 import { raidOutpost } from './outposts.ts';
+import { troubleQuiet } from './storyteller.ts';
 import { relationshipLabel } from './relationships.ts';
 import type { Rng } from './rng.ts';
 import { fullName } from './text.ts';
@@ -347,7 +348,7 @@ function outpostRaids(state: GameState, day: number, rng: Rng): void {
   if (chance <= 0) return;
   const theirs = new Set(turf(state));
   for (const o of [...state.outposts]) {
-    if (!theirs.has(o.locationId) || !rng.chance(chance)) continue;
+    if (!theirs.has(o.locationId) || !rng.chance(chance) || troubleQuiet(state, day)) continue;
     raidOutpost(state, o, day, rng, 'vultures');
   }
 }

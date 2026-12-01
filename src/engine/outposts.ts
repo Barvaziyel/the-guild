@@ -34,6 +34,7 @@ import { addTrait, expireConditions, mulTraitHook } from './traits.ts';
 import { RESOURCE_IDS, type DepotRaid, type GameState, type Outpost, type Resources, type Survivor } from './types.ts';
 import { scheduleRaid } from './depot/raids.ts';
 import { relayOutposts } from './projects.ts';
+import { troubleQuiet } from './storyteller.ts';
 import { isOpen } from './unlocks.ts';
 
 export function findOutpost(state: GameState, locationId: string): Outpost | undefined {
@@ -201,7 +202,8 @@ export function playOutpostsDay(state: GameState, day: number, rng: Rng, sent: P
     }
 
     if (staff.length > 0 && rng.chance(OUTPOST_TROUBLE_BASE + OUTPOST_TROUBLE_PER_DANGER * loc.danger)) outpostTrouble(state, outpost, day, rng);
-    if (rng.chance(OUTPOST_RAID_BASE + OUTPOST_RAID_PER_DANGER * loc.danger)) raidOutpost(state, outpost, day, rng);
+    // Left alone in the storyteller's quiet stretch, and while trouble is on its way to the Depot (§9.13).
+    if (rng.chance(OUTPOST_RAID_BASE + OUTPOST_RAID_PER_DANGER * loc.danger) && !troubleQuiet(state, day)) raidOutpost(state, outpost, day, rng);
   }
 }
 

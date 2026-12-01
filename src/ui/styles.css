@@ -3377,6 +3377,46 @@ li:nth-child(even) .pinned {
   animation: yard-shoot 17s linear infinite;
 }
 
+/* Trouble on its way on the map (§9.13): a little smoke rising near the Depot. */
+.map-omen-puff {
+  fill: #6a665d;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: map-omen-puff 4.5s ease-out infinite;
+}
+
+.map-omen.is-vultures .map-omen-puff {
+  fill: #2a2824;
+}
+
+@keyframes map-omen-puff {
+  from { transform: translate(0, 1px) scale(0.5); opacity: 0; }
+  15% { opacity: 0.8; }
+  to { transform: translate(2px, -11px) scale(2.4, 1.8); opacity: 0; }
+}
+
+/* Trouble on its way (§9.13): smoke rising off the horizon, puff after puff, and feathers stirring on the fence. */
+.yard .yard-omen-puff {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: yard-omen-puff 7s ease-out infinite;
+}
+
+@keyframes yard-omen-puff {
+  from { transform: translate(0, 6px) scale(0.5); opacity: 0; }
+  12% { opacity: 0.85; }
+  to { transform: translate(14px, -78px) scale(2.8, 2); opacity: 0; }
+}
+
+.yard .yard-feather {
+  animation: yard-feather 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes yard-feather {
+  from { rotate: -8deg; }
+  to { rotate: 10deg; }
+}
+
 .yard .yard-weed {
   animation: yard-weed 47s linear infinite;
 }
@@ -7947,6 +7987,28 @@ p.is-bad {
 @keyframes op-logo-d {
   from { opacity: 0; transform: translateY(-60px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+/* How hard (3.18.0), on the title before a new game's opening: after the chapter, before the ember and Begin. */
+.opening-difficulty {
+  width: min(22rem, 88vw);
+  margin-bottom: 0.4rem;
+  animation: opening-caption 900ms ease-out 1700ms both;
+}
+
+.opening-difficulty .seg {
+  grid-template-columns: 1fr;
+  row-gap: 0.4rem;
+  text-align: center;
+}
+
+.opening-difficulty .seg-legend {
+  color: var(--bone-2);
+}
+
+.opening-difficulty .seg-desc {
+  grid-column: 1;
+  justify-self: center;
 }
 
 .opening-ember {

@@ -3,10 +3,10 @@
  * not inside logic. See docs/DESIGN.md for the reasoning behind each value.
  */
 
-import type { BuildingId, Quality, RelationshipLabel, ResourceId, Resources } from './types.ts';
+import type { BuildingId, GameDifficulty, Quality, RelationshipLabel, ResourceId, Resources } from './types.ts';
 
 /** Save format version. Bump together with a migration in save.ts. */
-export const SAVE_VERSION = 35;
+export const SAVE_VERSION = 36;
 /** A guild this many game days old or younger, coming in from an older version, gets the first week too (§9.10). */
 export const STORY_OLD_SAVE_DAYS = 14;
 
@@ -672,6 +672,37 @@ export const DILEMMA_GAP: readonly [number, number] = [5, 11];
 export const DILEMMA_DAYS = 8;
 /** The first one in a new guild, on this day. */
 export const DILEMMA_FIRST_DAY = 4;
+
+// ---------------------------------------------------------------- the storyteller (§9.13, 3.18.0)
+
+/**
+ * Game days from one crisis to the next, by how hard the game is (8 game days are a real day). Aviel (2026-12-01):
+ * a crisis every 3–5 real days on Standard.
+ */
+export const CRISIS_GAP: Readonly<Record<GameDifficulty, readonly [number, number]>> = { gentle: [32, 48], standard: [24, 40], hard: [16, 30] };
+/** The first crisis in a new game, this many game days after the first one could come. */
+export const CRISIS_FIRST: readonly [number, number] = [10, 18];
+/** At war with the Vultures, the gap is this much shorter. */
+export const CRISIS_WAR_GAP = 0.8;
+/** Game days before a crisis that its signs show (6 real hours). */
+export const CRISIS_WARN_DAYS = 2;
+/** Game days after a crisis with no trouble at the outposts either: the quiet stretch. */
+export const CRISIS_QUIET_DAYS = 8;
+/** How big a raid comes, by how hard the game is. Aviel: Standard "a bit harder than today". */
+export const CRISIS_SIZE: Readonly<Record<GameDifficulty, number>> = { gentle: 0.8, standard: 1.15, hard: 1.35 };
+/** A richer Depot draws a bigger band: what's stored beyond this... */
+export const CRISIS_WEALTH_FREE = 150;
+/** ...adds this much per unit stored (scrap, rations and ammo count once, meds and tech three times), up to the cap. */
+export const CRISIS_WEALTH_PER = 0.00025;
+export const CRISIS_WEALTH_CAP = 0.25;
+/** What kind of crisis comes: raiders, the Vultures (at war; a quarter of that wary), a fever going round. */
+export const CRISIS_WEIGHTS = { raiders: 3, vultures: 3, fever: 2 } as const;
+/** A fever going round (§9.13): how long it lasts, and each day the chance someone at home catches it. */
+export const FEVER_DAYS: readonly [number, number] = [4, 6];
+export const FEVER_SPREAD: Readonly<Record<GameDifficulty, number>> = { gentle: 0.12, standard: 0.2, hard: 0.28 };
+/** Each working level of the Infirmary keeps it from spreading this much. */
+export const FEVER_INFIRMARY = 0.04;
+export const FEVER_SPREAD_MIN = 0.05;
 
 // ---------------------------------------------------------------- calls for help (§10.1, 1.9.0)
 

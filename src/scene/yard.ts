@@ -265,6 +265,34 @@ function gateOpen(model: YardModel, clock: number): { seconds: number; elapsed: 
  * (3.2.0): people's errands and crews going through the gate, so the same
  * moment drawn again looks the same.
  */
+/**
+ * Smoke from a camp out past the skyline (§9.13): puffs rising and spreading from one spot, one after another. The
+ * Vultures' is blacker and further round.
+ */
+function smokeOnTheHorizon(omen: 'smoke' | 'vultures', phase: DayPhase): string {
+  const dark = phase === 'night' || phase === 'dusk';
+  const x = omen === 'vultures' ? 178 : 70;
+  // Lighter after dark, lit by the camp's fire, so it shows against the night sky.
+  const color = omen === 'vultures' ? (dark ? '#5e5850' : '#2a2824') : dark ? '#9a9284' : '#6a665d';
+  // It rises from behind the station's roof.
+  const base = Y.skyline - 40;
+  let puffs = '';
+  for (let i = 0; i < 7; i++) {
+    const dx = ((i * 7) % 5) - 2;
+    puffs += `<ellipse class="yard-omen-puff" cx="${x + dx}" cy="${base}" rx="10" ry="7" fill="${color}" style="animation-delay:-${(i * 1.0).toFixed(1)}s"/>`;
+  }
+  return `<g class="yard-omen" pointer-events="none" aria-hidden="true">${puffs}</g>`;
+}
+
+/** Black feathers tied along the fence by the gate in the night: the Vultures have been looking. */
+function feathersOnTheFence(): string {
+  let out = '';
+  for (const fx of [GATE.x - 30, GATE.x - 12, GATE.x + GATE.w + 10, GATE.x + GATE.w + 28]) {
+    out += `<g class="yard-feather" style="transform-origin:${fx}px ${Y.fence - 12}px"><line x1="${fx}" y1="${Y.fence - 12}" x2="${fx}" y2="${Y.fence - 8}" stroke="#2b2420" stroke-width="0.8"/><path d="M ${fx} ${Y.fence - 8} q 2.5 5 0 10 q -2.5 -5 0 -10 Z" fill="#141210"/></g>`;
+  }
+  return `<g pointer-events="none" aria-hidden="true">${out}</g>`;
+}
+
 /** A radio on a crate, its dial glowing, for everyone to sit round. */
 function radioOnCrate(): string {
   return (
@@ -378,9 +406,11 @@ export function yardSvg(model: YardModel, clock = 0): string {
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="yard yard-${model.phase}" role="group" aria-label="The Depot yard">` +
     `<defs>${defs}</defs>` +
     sky(model.phase) +
+    (model.omen ? smokeOnTheHorizon(model.omen, model.phase) : '') +
     skyLife(model.phase) +
     ground() +
     items.map((i) => i.svg).join('') +
+    (model.omen === 'vultures' ? feathersOnTheFence() : '') +
     (shade.opacity > 0 ? `<rect class="yard-shade" width="${W}" height="${H}" fill="${shade.color}" opacity="${shade.opacity}" pointer-events="none"/>` : '') +
     (dark ? `<g class="yard-lights" pointer-events="none">${lights(model)}</g>` : '') +
     '</svg>'

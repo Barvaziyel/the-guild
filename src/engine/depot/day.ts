@@ -335,7 +335,7 @@ function listenToRadio(state: GameState, day: number, rng: Rng): void {
 }
 
 /** Conditions the Infirmary can treat with meds. */
-const TREATABLE = ['rad_sickness', 'feverish'];
+const TREATABLE = ['rad_sickness', 'feverish', 'down_with_fever'];
 
 function treat(state: GameState, day: number, rng: Rng, summary: DepotSummary): void {
   const level = workingLevel(state, 'infirmary');

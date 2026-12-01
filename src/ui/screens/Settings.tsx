@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { SAVE_VERSION, dayAt, serialize, type GameState } from '../../engine/index.ts';
+import { SAVE_VERSION, dayAt, serialize, setDifficulty, type GameState } from '../../engine/index.ts';
+import { Segmented } from '../components/Choices.tsx';
 import { ConfirmButton } from '../components/Confirm.tsx';
 import { startTour } from '../components/TourCard.tsx';
 import { usePrefs, useServices } from '../hooks.ts';
 import { fastForward, type FastForwardResult } from '../dev.ts';
+import { difficultyChoices } from '../difficulty-view.ts';
 import { saveFileLabel, saveTextFile } from '../files.ts';
 import { isNative } from '../native.ts';
 import { exportFileName, parseImport } from '../persist.ts';
@@ -66,15 +68,12 @@ function GameSettings({ state }: { state: GameState }) {
   return (
     <div className="panel">
       <h3 className="panel-title">Game</h3>
-      <Toggle
-        label="Mercy mode"
-        help="Nobody dies. A wound that would kill someone leaves a scar instead. Crews already out keep the rules they left with."
-        checked={state.settings.mercyMode}
-        onChange={(on) =>
-          store.update((s) => {
-            s.settings.mercyMode = on;
-          })
-        }
+      <Segmented
+        legend="How hard"
+        name="difficulty"
+        choices={difficultyChoices()}
+        value={state.settings.difficulty}
+        onChange={(d) => store.update((s) => setDifficulty(s, d))}
       />
       <Toggle
         label="Tell me when crews come back"

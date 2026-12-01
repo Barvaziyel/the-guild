@@ -114,9 +114,9 @@ describe('simulateRun', () => {
     assert.ok(result.highlights.length >= 3);
   });
 
-  test('mercy mode: nobody dies, however reckless the run', () => {
+  test('Gentle: nobody dies, however reckless the run', () => {
     const state = openGame('mercy');
-    state.settings.mercyMode = true;
+    state.settings.difficulty = 'gentle';
     let downs = 0;
     for (let i = 0; i < 600; i++) {
       const { result } = simulateRun(state, testPlan(state, 'the_glow', { retreat: 'never', approach: 'aggressive' }, 1 + (i % 3)), `m${i}`, 0);

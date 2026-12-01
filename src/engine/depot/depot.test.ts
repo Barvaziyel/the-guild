@@ -433,16 +433,16 @@ describe('the Workshop', () => {
 });
 
 describe('Depot events', () => {
-  test('every kind of event happens, and nobody dies at the Depot', () => {
+  test('every kind of event happens, and nobody dies at the Depot; raids and fevers are the storyteller’s (3.18.0)', () => {
     const seen = new Set<string>();
-    for (let i = 0; i < 400 && seen.size < 6; i++) {
+    for (let i = 0; i < 400 && seen.size < 4; i++) {
       const state = testGame(`events-${i}`);
       const count = state.survivors.length;
       for (let d = 2; d < 12; d++) for (const k of rollDepotEvents(state, d, new Rng(`ev-${i}-${d}`))) seen.add(k);
       assert.equal(state.survivors.length, count);
       assert.ok(state.survivors.every((s) => s.status === 'ready'));
     }
-    assert.deepEqual([...seen].sort(), ['celebration', 'raid', 'sickness', 'stray', 'trader', 'wanderer']);
+    assert.deepEqual([...seen].sort(), ['celebration', 'stray', 'trader', 'wanderer']);
   });
 
   test('feuding survivors at home come to blows', () => {

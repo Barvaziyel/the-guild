@@ -386,6 +386,16 @@ export const TRAITS: readonly TraitDef[] = [
     durationDays: [3, 7],
   },
   {
+    // A fever going round the Depot (§9.13, 3.18.0): one of the storyteller's crises.
+    id: 'down_with_fever',
+    name: 'Down with fever',
+    kind: 'condition',
+    description: 'Caught the fever going round the Depot. In bed until it breaks, or the Infirmary treats it.',
+    statMods: { grit: -1, brawn: -1 },
+    blocksRuns: true,
+    durationDays: [2, 4],
+  },
+  {
     id: 'feverish',
     name: 'Feverish',
     kind: 'condition',

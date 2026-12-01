@@ -54,28 +54,24 @@ import { changeStanding, freeLieutenants, noteMember, tradeCut, vultureBand, vul
 import { traderHint } from '../haven.ts';
 import { isOpen } from '../unlocks.ts';
 
-type EventKind = 'wanderer' | 'trader' | 'raid' | 'celebration' | 'sickness' | 'stray' | 'vultureRaid' | 'vultureTrader';
+// Raids (raiders' and the Vultures') and sickness aren't rolled here since 3.18.0: the storyteller sends them (§9.13).
+type EventKind = 'wanderer' | 'trader' | 'celebration' | 'stray' | 'vultureTrader';
 
 const EVENT_WEIGHTS: Record<EventKind, number> = {
   // Most new people come from the Reach (rescues, people found on runs) rather than turning up (1.9.0).
   wanderer: 1.5,
   trader: 3,
-  raid: 2,
   celebration: 2,
-  sickness: 2,
   stray: 2,
-  // The Vultures (§7.11): raids as often as raiders' at war, a quarter of that wary; their traders once partners.
-  vultureRaid: 2,
+  // The Vultures (§7.11): their traders once partners.
   vultureTrader: 1.5,
 };
 
 /** How much the Vultures' events weigh today, by how things stand with them. */
 function vultureWeight(state: GameState, k: EventKind): number {
-  if (k !== 'vultureRaid' && k !== 'vultureTrader') return 1;
+  if (k !== 'vultureTrader') return 1;
   if (!vulturesActive(state)) return 0;
-  const band = vultureBand(state);
-  if (k === 'vultureTrader') return band === 'trade' ? 1 : 0;
-  return band === 'war' ? 1 : band === 'wary' ? VULTURES_WARY_RAIDS : 0;
+  return vultureBand(state) === 'trade' ? 1 : 0;
 }
 
 /** Roll the day's events. Returns what happened, for tests. */
@@ -85,17 +81,11 @@ export function rollDepotEvents(state: GameState, day: number, rng: Rng): EventK
   if (!rng.chance(DEPOT_EVENT_CHANCE)) return happened;
   const home = state.survivors.filter(atDepot);
   const options = (Object.keys(EVENT_WEIGHTS) as EventKind[]).filter((k) => {
-    // One raid at a time.
-    if ((k === 'raid' || k === 'vultureRaid') && openRaid(state)) return false;
-    // A new guild has nothing worth taking until it has worked the farm (3.14.0).
-    if (k === 'raid' && !isOpen(state, 'raids')) return false;
     if (k === 'celebration') return home.length >= 2 && state.resources.rations >= home.length * 2;
-    if (k === 'sickness' || k === 'stray') return home.length > 0;
+    if (k === 'stray') return home.length > 0;
     return vultureWeight(state, k) > 0;
   });
-  // Raiders watch the Depot: an empty one draws them.
-  const weight = (k: EventKind): number =>
-    EVENT_WEIGHTS[k] * vultureWeight(state, k) * ((k === 'raid' || k === 'vultureRaid') && home.filter(canWork).length <= 1 ? RAID_EMPTY_WEIGHT : 1);
+  const weight = (k: EventKind): number => EVENT_WEIGHTS[k] * vultureWeight(state, k);
   const kind = rng.weightedBy(options, weight);
   HANDLERS[kind](state, day, rng, home);
   happened.push(kind);
@@ -117,14 +107,6 @@ const HANDLERS: Record<EventKind, (state: GameState, day: number, rng: Rng, home
   },
 
   // Raiders set out for the gate, to arrive later in the day (§9.8).
-  raid(state, day, rng) {
-    scheduleRaid(state, day, rng, 'raiders');
-  },
-
-  vultureRaid(state, day, rng) {
-    scheduleRaid(state, day, rng, 'vultures');
-  },
-
   vultureTrader(state, day, rng) {
     const offer = makeOffer(state, day, rng, { vultures: true });
     state.depot.offers.push(offer);
@@ -139,12 +121,6 @@ const HANDLERS: Record<EventKind, (state: GameState, day: number, rng: Rng, home
       for (let j = i + 1; j < home.length; j++) adjustRelationship(state, home[i]!.id, home[j]!.id, 3, { day, everyday: true });
     }
     addGuildLog(state, day, `The Depot threw a party in the old ticket hall. It cost ${cost} rations and was worth every one.`, ['party']);
-  },
-
-  sickness(state, day, rng, home) {
-    const s = rng.pick(home);
-    addTrait(s, 'feverish', { day, rng, source: 'something going round the Depot' });
-    addGuildLog(state, day, `${s.firstName} came down with a fever.`, ['sickness', s.id]);
   },
 
   stray(state, day, rng, home) {

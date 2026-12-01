@@ -246,6 +246,12 @@ const MIGRATIONS: Record<number, (save: Record<string, unknown>) => void> = {
   // Someone the Depot lost (3.17.0, `state.lost`) and what the first week heard of Haven (`story.seeds`): missing
   // in an older save, which means nobody named and nothing heard, so there's nothing to change.
   34: () => {},
+  35: (save) => {
+    // 3.18.0: how hard the game is replaces the mercy switch (§9.13); mercy on is Gentle. The storyteller starts
+    // on the first day played.
+    const settings = (save.settings ?? {}) as { mercyMode?: boolean; difficulty?: string };
+    save.settings = { difficulty: settings.mercyMode ? 'gentle' : 'standard' };
+  },
 };
 
 export function serialize(state: GameState): string {

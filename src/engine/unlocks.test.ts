@@ -12,6 +12,7 @@ import { playRescueDay } from './rescue.ts';
 import { Rng } from './rng.ts';
 import { deserialize, serialize } from './save.ts';
 import { claimStory, storyStep } from './story.ts';
+import { playStorytellerDay } from './storyteller.ts';
 import { T0, testGame, testPlan } from './test-utils.ts';
 import { SYSTEM_IDS, type GameState } from './types.ts';
 import { isFirstTrip, isOpen, openSystem, planAsOpened, seenIntro } from './unlocks.ts';
@@ -41,7 +42,9 @@ describe('systems the story opens (3.14.0)', () => {
     const rng = new Rng('quiet');
     for (let day = 1; day <= 60; day++) {
       assert.equal(playDilemmaDay(state, day, rng), undefined);
-      assert.ok(!rollDepotEvents(state, day, rng).includes('raid'));
+      rollDepotEvents(state, day, rng);
+      playStorytellerDay(state, day);
+      assert.equal(state.depot.raid, undefined);
       assert.equal(playRescueDay(state, day, rng), undefined);
     }
     assert.equal(state.dilemmas.active, undefined);
