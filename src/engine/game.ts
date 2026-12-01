@@ -8,7 +8,7 @@ import { closeForStory } from './unlocks.ts';
 import { initRelationships } from './relationships.ts';
 import { Rng } from './rng.ts';
 import { fullName } from './text.ts';
-import type { GameState, Survivor } from './types.ts';
+import type { GameDifficulty, GameState, Survivor } from './types.ts';
 import { newVultures } from './vultures.ts';
 
 export interface NewGameOptions {
@@ -21,6 +21,8 @@ export interface NewGameOptions {
    * map, and the opening scene waits to be watched. Without it (tests, bots), everything is open from day one.
    */
   guided?: boolean;
+  /** How hard (§9.13): Standard if not said. */
+  difficulty?: GameDifficulty;
 }
 
 /** Game day for a moment in time (Day 1 starts at createdAt). */
@@ -132,7 +134,7 @@ export function newGame(opts: NewGameOptions): GameState {
     animals: [],
     rescue: { nextDay: 1 },
     log: [],
-    settings: { mercyMode: false },
+    settings: { difficulty: opts.difficulty ?? 'standard' },
   };
 
   withRng(state, (rng) => {

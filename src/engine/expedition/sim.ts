@@ -687,7 +687,7 @@ export function simulateRun(state: GameState, plan: RunPlan, seed: string, depar
     meds: plan.meds,
     ammo: plan.ammo,
     // Nobody dies on a new guild's first trip (3.14.0).
-    mercy: state.settings.mercyMode || plan.first === true,
+    mercy: state.settings.difficulty === 'gentle' || plan.first === true,
     hadCombat: false,
     turnBack: false,
     routed: false,

@@ -3,6 +3,7 @@ import type { GameState } from '../../engine/index.ts';
 import { navigate, useNow, usePrefs } from '../hooks.ts';
 import { crewMarker, DEPOT_SPOT, reachMap, type CrewMarker, type LabelSide, type MapNode, type MapSpot } from '../reach-map.ts';
 import { joinNames } from '../runs-view.ts';
+import { mapSmokeAt, omenOf } from '../omen-view.ts';
 
 /** Marker fill by danger, 1 to 5, on paper. */
 const DANGER_FILL = ['#8aa77e', '#c2a654', '#c77d3f', '#a64d27', '#7e2a22'];
@@ -55,6 +56,7 @@ export function ReachMapSvg({ state, selected, onPick, marks = {}, news }: Props
         ))}
       </g>
       <Depot />
+      <Omen state={state} />
       {map.nodes.map((n) => (
         <Node key={n.id} node={n} selected={n.id === selected} onPick={onPick} dot={marks[n.id] === true && n.id !== selected} fresh={newNode(n.id)} from={news?.from[n.id]} />
       ))}
@@ -133,6 +135,20 @@ function MapBike() {
       <line x1={-0.3} y1={-0.9} x2={0} y2={-2} stroke="#7d6c4f" strokeWidth={0.7} strokeLinecap="round" />
       <line x1={0.1} y1={-1.6} x2={1.2} y2={-1.3} stroke={INK} strokeWidth={0.3} strokeLinecap="round" />
       <circle cx={0.15} cy={-2.6} r={0.6} fill="#a64d27" stroke={INK} strokeWidth={0.2} />
+    </g>
+  );
+}
+
+/** Smoke from a camp out past the Depot (§9.13): trouble on its way. */
+function Omen({ state }: { state: GameState }) {
+  const omen = omenOf(state);
+  if (!omen) return null;
+  const at = mapSmokeAt(DEPOT_SPOT, omen);
+  return (
+    <g className={`map-omen is-${omen}`} aria-label={omen === 'vultures' ? 'Black smoke near the Depot' : 'Smoke near the Depot'}>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <ellipse key={i} className="map-omen-puff" cx={at.x} cy={at.y} rx={1.8} ry={1.3} style={{ animationDelay: `-${i * 0.9}s` }} />
+      ))}
     </g>
   );
 }

@@ -21,6 +21,7 @@ export * from './evolution.ts';
 export * from './vehicles.ts';
 export * from './outposts.ts';
 export * from './dilemmas.ts';
+export * from './storyteller.ts';
 export * from './projects.ts';
 export * from './rescue.ts';
 export * from './animals.ts';

@@ -142,7 +142,7 @@ export function scheduleRaid(state: GameState, day: number, rng: RngType, by: 'r
     if (lead) {
       raid.leadId = lead.person.id;
       lead.met = true;
-      noteMember(lead, day, `Led a raid on the Depot’s ${raid.outpost ? 'outpost' : 'Depot'}.`);
+      noteMember(lead, day, `Led a raid on ${raid.outpost ? 'an outpost of the Depot' : 'the Depot'}.`);
     }
   }
   const wants = pickWant(state, raid, new Rng(`raid-wants:${seed}`));

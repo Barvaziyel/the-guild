@@ -114,6 +114,11 @@ export interface YardModel {
    * of where they'd go, only the station, the water tower and the fence. `fire`: the first fire lit in the yard.
    */
   bare?: 'empty' | 'fire';
+  /**
+   * Trouble on its way (the storyteller's signs, §9.13, 3.18.0): smoke from a camp on the horizon before raiders;
+   * black smoke, and black feathers tied to the fence, before the Vultures.
+   */
+  omen?: 'smoke' | 'vultures';
 }
 
 /** The light by the hour on the player's clock. */

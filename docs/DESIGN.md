@@ -451,7 +451,7 @@ The wounded can't be sent on runs until they heal. If an ally's help lifted the 
   Before 1.6.1 the same crew finished every run at every place, the Glow included, with no deaths. `balance.test.ts` checks that a seasoned crew is safe at danger 3 but finishes under 65% of runs in the Glow, with deaths.
 - **Whole crew downed (a rout):** with nobody standing, nobody can help. Wound rolls get no ally bonuses and Medkits can't be used. The crew loses all loot and everyone gains +30 stress. In a crew of two or more, at least one member always survives to drag the others home, so there are no total wipes. A survivor who goes out **alone** has no such guarantee.
 - **Death:** the survivor goes to the Memorial Wall with their portrait, name, days survived, cause of death and Chronicle. Their gear comes home with the survivors.
-- **Mercy mode:** an optional setting where survivors are never killed and mortal wounds become scars instead. It's off by default.
+- **Mercy mode:** an optional setting where survivors are never killed and mortal wounds become scars instead. It's off by default. Since 3.18.0 it's part of *Gentle* (§9.13).
 
 ### 7.6 Loot
 
@@ -936,7 +936,7 @@ Building is instant. Numbers live in `constants.ts`, and the building text in `c
 
 ### 9.3 Depot events
 
-At most one event a day (a 20% chance), weighted:
+At most one event a day (a 20% chance), weighted. Since 3.18.0 raids (raiders' and the Vultures') and fevers aren't among them: the storyteller sends them (§9.13). The rows below for them are how they were.
 
 | Event | What happens |
 |---|---|
@@ -1055,7 +1055,7 @@ Several kinds, each with its own effect (Aviel's choice). The guild keeps at mos
 
 Aviel's answers, 2026-11-13: raiders come; with a Watchtower a roll may see them coming, with a notice and time to prepare (keep people home); otherwise they're at the gate with a notice, and when he opens the game he deals with it, picking the fight with whoever is at the Depot. They wait **a few hours**, then fight alone. **Only those at the Depot when the raiders arrived can defend** (his correction: otherwise waiting for a crew to come back would be a trick). This finishes taking command of a fight (§7.13): the game is 2.0.0.
 
-- **When they come.** The Depot day that rolls a raid (§9.3) sets a time for it to arrive, 50–160 minutes into the day. One raid at a time.
+- **When they come.** Since 3.18.0 the storyteller sends them (§9.13), with signs a few hours before; before, any Depot day could roll one (§9.3). The day it comes sets a time for them to arrive, 50–160 minutes into it. One raid at a time.
 - **Seen coming.** With a Watchtower, a chance it's seen on the road: 50/70/90% by level, +10% per lookout posted, at most 95%. Seen, it's spotted 45/75/120 minutes before it arrives (never before the day began), with a notice and a card on the Depot: when they'll be at the gate, who's home, and which crews will be back in time. The defenders are ready and strike first (the raiders don't attack in the first round).
 - **At the gate.** On arrival, who is home and fit is fixed: those who can defend. Tired from a run is fit (Exhausted only limits runs); laid up isn't. A crew that gets back later holds back until it's over, and nobody sets out while the raiders are there. They wait **3 hours** for the player (`RAID_WAIT`), with a notice and a card: *Take command* or *Let them fight*. After 3 hours, they fight it out on their own. With nobody home, they walk in.
 - **The fight.** Played like a fight on a run (§7.3), at the Depot (danger 2), on the battle stage with the Depot's own backdrop. Raiders: scavs, gunners and brutes, bought like a fight at danger 2 ×1.05, for a fence of at least three (fewer at home doesn't mean fewer raiders). The Vultures (at war, or now and then wary, §7.11) come with one of their named people at their head, stronger as they grow. The defenders use the Depot's ammo and meds, and what they use comes out of the stores. On their own they fight until someone goes down, then pull back inside. Under command it's replayed from a copy of the defenders taken when the fight began, round by round, like a led run's fight; their gear can't change until it's over.
@@ -1292,6 +1292,72 @@ A door bangs open in the wall and **the one who went east** (§9.11) runs out in
 
 **Balance.** The Shepherd: 64 HP before Haven's danger (90 at the gate), armor 2, attack 5, damage 6, heavy blows, two strikes a round. The toll is a danger-4 band of six raiders, the Glow a danger-5 band of six hollows with a hulk, the gate the Shepherd, two orderlies and a marksman at danger 5. Measured on 24 of the bot's guilds saved at day 35 of a 5-week game (a script outside the repo; 12 trips each, every fight left to the guild): the engaged bot's guilds win at the gate 77% of the time, the casual one's 45% (a guild of 9 with little ammo never does); nobody dies on the road; the Vultures come 92–100% of the time; six fight at the gate, beside the Vultures. Not yet measured with the fights under command.
 
+### 9.13 The storyteller (3.18.0)
+
+Step 6 of *Built as if for the store* (§15). The design review (3.8.0) found trouble arriving at random from half a dozen systems, each on its own dice: two raids in a day, then none for a week. Now one director decides when trouble hits the Depot, shows it coming, then leaves a quiet stretch after. Aviel (2026-12-01) picked:
+- a crisis every **3–5 real days** on Standard;
+- Standard **a bit harder** than the game was;
+- *Gentle / Standard / Hard* **changeable in Settings**;
+- the director paces **raids** (raiders and the Vultures) and **sickness**, which now goes round. Calls for help and decisions keep their own rhythm.
+
+**When** (`storyteller.ts`, `state.storyteller`).
+- The next crisis is drawn when the last one comes: `CRISIS_GAP` game days, by difficulty:
+
+  | | Game days | Real days |
+  |---|---|---|
+  | Gentle | 32–48 | 4–6 |
+  | Standard | 24–40 | 3–5 |
+  | Hard | 16–30 | 2–4 |
+
+- At war with the Vultures the gap is a fifth shorter.
+- The first one comes 10–18 game days into a game.
+- Game days pass in real time whether or not anyone looks, so it's a real-day rhythm: someone who opens the game four times a day isn't buried, and someone away for a day comes back to one crisis, not three.
+- A day skipped while away still brings it, on the first day played after.
+- One that can't come (a raid still at the gate, nobody home to catch a fever) waits a day or two, then passes over.
+
+**What.** Picked when its signs begin, `CRISIS_WARN_DAYS` (2 game days, 6 real hours) before. The weights:
+- raiders: 3, once raids are open;
+- the Vultures: 3 at war, a quarter of that wary;
+- a fever going round: 2, with two or more at home.
+
+**Signs before it.** There's no meter on screen; the signs say it:
+- **Before raiders:** smoke from a camp past the skyline over the yard, puff after puff, lighter after dark. A little smoke near the Depot on the Reach map. A line in the news: a lookout's from the Watchtower when someone's posted there ("Ezra saw riders on the ridge from the Watchtower, twice, and smoke from a camp past them."), or the smoke itself.
+- **Before the Vultures:** black smoke, black feathers tied to the fence by the gate, and their tone in the news (a slow ride past the gate).
+- **Before a fever:** "A cough going round" in the news.
+- The Watchtower's own look-out on the day (§9.8) still comes on top.
+
+**How big.** A raid the storyteller sends is bought bigger (`DepotRaid.size`):
+- ×0.8 on Gentle, ×1.15 on Standard, ×1.35 on Hard;
+- up to a quarter more for a richer Depot. What's stored beyond 150 counts, with meds and tech three times.
+
+**A fever going round.**
+- One person at home goes down with it: *Down with fever*, −1 Grit, −1 Brawn, in bed and off runs for 2–4 days.
+- For 4–6 days, each day anyone at home who hasn't got it catches it: 20% on Standard, 12% on Gentle, 28% on Hard, 4 points less for each working level of the Infirmary.
+- The Infirmary treats it like any fever, a med each.
+- It ends when it burns out. Nobody dies of it.
+
+**After: the quiet stretch.** Nothing more comes for the gap. The outposts aren't raided (by raiders or the Vultures) for 8 game days after a crisis, nor while one's signs are showing.
+
+**How hard** (`settings.difficulty`, `difficulty-view.ts`):
+- Picked on the title before a new game's opening, under the chapter. Standard is picked to start with.
+- Changed in Settings → Game. What each means is three pictures: whether anyone can die, trouble every so many real days, raids smaller or bigger.
+- *Gentle* is mercy mode too: nobody dies on a run, and a wound that would kill leaves a scar.
+- Older games: mercy on became Gentle, off became Standard (save 36).
+
+**Measured** (12 idle guilds of four over 5 real weeks each, no runs, the Vultures in the Reach from day 40; against the game before 3.18.0 measured the same way):
+
+| | Before | Gentle | Standard | Hard |
+|---|---|---|---|---|
+| Crises a real week | 4.0 (raids and single fevers) | 1.5 | 1.8 | 2.5 |
+| Time between them (median, shortest) | 1.3 real days, 0.1 | 4.8, 3.4 | 3.9, 2.4 | 2.8, 1.6 |
+| Raids held / broken (no Watchtower, starting gear) | 30 / 99 | 32 / 25 | 12 / 59 | 9 / 88 |
+| Hungry days (all guilds) | 103 | 0 | 56 | 121 |
+| Most down with a fever at once | 2 | 3 | 4 | 4 |
+
+Raids come less often than before on Standard but bigger, and an idle Depot goes hungry half as much. Nobody died: nobody dies at the gate (§9.8), and these guilds sent nobody out.
+
+**Tour:** the *Raids* step now says trouble comes every few real days and shows first.
+
 ## 10. Recruitment
 
 - **Where new people come from** (Aviel, 2026-11-12: fewer turning up at random, more from rescues and events). Most come from out in the Reach.
@@ -1371,7 +1437,7 @@ With a Radio Tower, now and then someone calls for help from a known place; `res
    - **A crew that is out:** a countdown, and the log so far, revealed beat by beat as time passes.
    - **Run report:** what came home, deaths, places found, the beat-by-beat log with the dice under each line, then what changed for each person. For example: *"Mara gained Rad-Hardened"*, *"Dex & Ava are now Friends"*, and the loot. It opens in place of the countdown when the crew gets back.
 7. **Memorial Wall:** faded portraits with the day and cause of death; tap one for their sheet and Chronicle. Opened from the bottom of the roster. *Built (PR 5).* Since 1.9.0, *Gone their own way* below lists those who walked out (§9.5), and their sheets say when and why.
-8. **Settings:** mercy mode, notices when crews come back (and when something needs deciding, since 1.7.0), portrait wobble, the tour, export and import save, load the backup copy, start a new guild, developer shortcuts and fast-forward (§11, §13). *Built (PR 5, 6, 10).*
+8. **Settings:** how hard (Gentle / Standard / Hard, §9.13; mercy mode before 3.18.0), notices when crews come back (and when something needs deciding, since 1.7.0), portrait wobble, the tour, export and import save, load the backup copy, start a new guild, developer shortcuts and fast-forward (§11, §13). *Built (PR 5, 6, 10).*
 9. **The tour** (PR 10). A new guild starts with it, and Settings can show it again. A card pinned above the tab bar walks through 33 short steps in 7 parts: the Depot (the yard, its corners, the red dots, notices, days passing), supplies and food, your people (with gear and new people), runs (with leading the fights), building, raids and decisions, and later on (the radio, vehicles, further out, projects, the Vultures, Haven). In 2.8.2 Aviel found steps out of date or in odd places (the corners under people; the radio step read as if fights still needed the tower), so each was checked against the game and the parts reordered: what's on the Depot first, and what a new guild won't meet for a while last. Each step opens its screen and outlines what it's talking about, with live numbers where they help (what the Garden grows, what the first buildings cost). *Next*, *Skip this part* and *Skip tour* are always there. Opening the game mid-tour (from a notice, say) stays where it opened; the next step moves on from there.
 10. **Gear** (1.1.1). The stash by slot (weapons, armor, tools, trinkets), each piece with a *Give* button that lists everyone: those at the Depot can take it, those out on a run can't yet. Since 1.8.0, a *Spare gear* panel above it takes the Rusty and Common weapons and armor apart at once, and each *Give* list ends with *Take apart* and what it gives (§9.4). Below, what each person carries; tap someone for their sheet. Opened from the Depot's Gear panel, from the stash line on a survivor's sheet, and from a run report that found gear.
 11. **Vehicles** (1.4.0). Each vehicle with what it does, a condition bar, where it is, and *Repair* with its cost; below, what the Workshop can build. Opened from the Depot's Vehicles panel (which says what the guild has, or how to get one), the Workshop and a report that found one. The planner lists the vehicles above the crew, with seats, condition, and the gas the trip needs; the crew limit follows the seats. Reports say what became of each vehicle taken. The resource bar shows gas, in two rows of three on a phone.
@@ -1686,8 +1752,8 @@ From the design review of 3.8.0 (the project doc `claude/design-review-3.8.md`; 
 | 4a | 3.14.0 | Systems opened through the story, the opening scene (moving), the first trip with the first led fight, first-time moments, the tour cut to the first day (§9.10) | **done** (#87) |
 | 4b | 3.15.0 | Sound in scenes; the opening's sound and its last shot by the fire; Haven's gate scene redone, moving and with sound; real recordings; a man's face and a woman's told apart at a glance | **done** (#88) |
 | 4c | 3.16.0 | A short intro scene for each elite the first time it's seen: its place, the elite coming on, its name stamped, its call | done |
-| 5 | 3.17.0 | The broadcast as the hook (§9.11): hints from day one, the night of the broadcast as a scene in Aviel's voice, a name on the air (someone the Depot lost, with an heir to the promise), "Find Haven." on the Haven tab, a pull to go ("until the first snow"), the page for the road east in the notebook's style; with its sound (static, the dial, the squelch, the voice on the air, a page torn, a pen). And the people are *the Depot* now, not the guild, in all the game's text | **this PR** |
-| 6 | 3.18.0 | The storyteller: one director paces trouble with warnings and quiet stretches; *Gentle / Standard / Hard* at a new game | planned |
+| 5 | 3.17.0 | The broadcast as the hook (§9.11): hints from day one, the night of the broadcast as a scene in Aviel's voice, a name on the air (someone the Depot lost, with an heir to the promise), "Find Haven." on the Haven tab, a pull to go ("until the first snow"), the page for the road east in the notebook's style; with its sound (static, the dial, the squelch, the voice on the air, a page torn, a pen). And the people are *the Depot* now, not the guild, in all the game's text | done |
+| 6 | 3.18.0 | The storyteller (§9.13): one director paces raids and fevers going round, every 3–5 real days on Standard, with signs before (smoke, feathers, a cough) and quiet stretches after; *Gentle / Standard / Hard* at a new game and in Settings | **this PR** |
 | 7 | 3.19.0 | People who speak (short lines in the yard, reports, fights, the planner) and want things, with refusals | planned |
 | 8 | 3.20.0 | Runs you watch: the report opens on a short reel | planned |
 | 9 | 3.21.0 | What kind of guild you become: open or closed, merciful or hard | planned |

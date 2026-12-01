@@ -74,7 +74,7 @@ export function raidEnemies(state: GameState, raid: DepotRaid, defenders: number
   const fence = Math.max(defenders, raid.outpost ? OUTPOST_RAID_FENCE : RAID_FULL_FENCE);
   const mult = ENCOUNTER_CREW_MULT[Math.min(fence, ENCOUNTER_CREW_MULT.length) - 1] ?? 1;
   let budget =
-    (ENCOUNTER_BASE + site.danger * ENCOUNTER_PER_DANGER) * mult * band.budget * (raid.outpost ? OUTPOST_RAID_BUDGET : RAID_BUDGET_MULT) * (wave === 2 ? RAID_WAVE_BUDGET : 1);
+    (ENCOUNTER_BASE + site.danger * ENCOUNTER_PER_DANGER) * mult * band.budget * (raid.outpost ? OUTPOST_RAID_BUDGET : RAID_BUDGET_MULT) * (wave === 2 ? RAID_WAVE_BUDGET : 1) * (raid.size ?? 1);
   const out: string[] = [];
   if (raid.by === 'vultures') {
     budget *= 0.8 + state.vultures.strength / 200;

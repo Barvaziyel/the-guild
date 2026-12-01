@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
-import { seenIntro, type GameState } from '../../engine/index.ts';
+import { seenIntro, setDifficulty, type GameState } from '../../engine/index.ts';
 import { useAction, useServices } from '../hooks.ts';
 import { openingShots } from '../opening-view.ts';
+import { difficultyChoices } from '../difficulty-view.ts';
+import { Segmented } from './Choices.tsx';
 import { ScenePlayer } from './ScenePlayer.tsx';
 import { GAME_NAME, chapterLine, logoMarkSvg } from '../../scene/index.ts';
 
@@ -30,6 +32,15 @@ export function Opening({ state }: { state: GameState }) {
         <div className="opening-logo" aria-hidden="true" dangerouslySetInnerHTML={{ __html: MARK }} />
         <h1 className="opening-game">{GAME_NAME}</h1>
         <p className="opening-chapter">{chapterLine()}</p>
+        <div className="opening-difficulty">
+          <Segmented
+            legend="How hard"
+            name="new-difficulty"
+            choices={difficultyChoices()}
+            value={state.settings.difficulty}
+            onChange={(d) => void act((s) => setDifficulty(s, d))}
+          />
+        </div>
         <span className="opening-ember" aria-hidden="true" />
         <button
           type="button"

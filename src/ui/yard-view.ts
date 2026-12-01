@@ -41,6 +41,7 @@ import { ageText } from './family-view.ts';
 import { joinNames } from './runs-view.ts';
 import { clockTime } from './time.ts';
 import { survivorStatus } from './view.ts';
+import { omenOf } from './omen-view.ts';
 
 const LONG_HAIR = new Set(['long', 'ponytail', 'braids', 'locks', 'wild']);
 const HATS = new Set(['beanie', 'bandana', 'goggles']);
@@ -212,7 +213,19 @@ export function yardModel(state: GameState, hour: number, day?: number, now?: nu
     return { id: a.id, kind: a.kind, ...(keeper ? { keeperId: keeper.id } : {}), label: `${a.name}, the ${getAnimal(a.kind).name}.${keeper ? ` Looked after by ${keeper.firstName}.` : ''}` };
   });
   const trips = now !== undefined ? yardTrips(state, now, vehicles) : [];
-  return { buildings, projects, people, trader: state.depot.offers.length > 0, vehicles, animals, phase: dayPhase(hour), ...(trips.length > 0 ? { trips } : {}) };
+  // The storyteller's signs (§9.13): smoke before raiders, the Vultures' feathers before them.
+  const omen = omenOf(state);
+  return {
+    buildings,
+    projects,
+    people,
+    trader: state.depot.offers.length > 0,
+    vehicles,
+    animals,
+    phase: dayPhase(hour),
+    ...(trips.length > 0 ? { trips } : {}),
+    ...(omen ? { omen } : {}),
+  };
 }
 
 /** What a tap on a building says: "Garden, level 2. 2 of 3 working." or what it would cost. */

@@ -1289,6 +1289,8 @@ export interface DepotRaid {
   until: number;
   /** A second band behind the first: they come on if the gate holds. */
   waves?: 2;
+  /** How big a band the storyteller sent, by how hard the game is and how rich the Depot (§9.13); 1 if not said. */
+  size?: number;
   /** Getting ready while they're on the road: the fence shored up, and stores hidden (half out of reach, of the raiders and the defenders both). */
   shored?: boolean;
   hidden?: boolean;
@@ -1426,6 +1428,31 @@ export interface GameState {
   market?: MarketState;
   log: GuildLogEntry[];
   settings: {
-    mercyMode: boolean;
+    /**
+     * How hard the game is (§9.13, 3.18.0): Gentle (nobody dies, trouble rarer and smaller), Standard or Hard.
+     * Picked at a new game and changed in Settings; it replaced the mercy switch (mercy on became Gentle).
+     */
+    difficulty: GameDifficulty;
   };
+  /** The storyteller (§9.13, 3.18.0): when the next crisis comes, what it is once its signs show, a fever going round. */
+  storyteller?: StorytellerState;
+}
+
+export type GameDifficulty = 'gentle' | 'standard' | 'hard';
+
+/** A crisis the storyteller sends: raiders at the gate, the Vultures at it, or a fever that goes round the Depot. */
+export type CrisisKind = 'raiders' | 'vultures' | 'fever';
+
+export interface StorytellerState {
+  /** The game day the next crisis comes. */
+  next: number;
+  /** What it is, picked when its signs begin to show (CRISIS_WARN_DAYS before). */
+  kind?: CrisisKind;
+  /** The day its signs began. */
+  warned?: number;
+  /** The day the last one came, and how many have. */
+  last?: number;
+  count: number;
+  /** A fever going round: until this day, catching. */
+  fever?: { until: number };
 }
