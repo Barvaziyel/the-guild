@@ -89,6 +89,8 @@ export interface Member {
   rerollSuccesses: number;
   /** Chronicle length at departure, to collect run highlights. */
   chronicleStart: number;
+  /** Chronicle length when the beat under way began (3.21.0): what's written after it is that beat's. */
+  chronicleNoted?: number;
 }
 
 export interface Sim {
@@ -338,7 +340,23 @@ export function bestBy(members: readonly Member[], score: (m: Member) => number)
 
 // ---------------------------------------------------------------- log
 
+/**
+ * What the beat under way wrote in the crew's Chronicles (3.21.0), kept on it as marks, for the run's biggest moment:
+ * called as the next beat starts, and once at the end. Only bookkeeping: no dice.
+ */
+export function noteMarks(sim: Sim): void {
+  const beat = sim.beats.at(-1);
+  for (const m of sim.members) {
+    const from = m.chronicleNoted ?? m.chronicleStart;
+    if (beat) {
+      for (const e of m.s.chronicle.slice(from)) (beat.marks ??= []).push({ who: m.s.id, text: e.text, tags: [...(e.tags ?? [])] });
+    }
+    m.chronicleNoted = m.s.chronicle.length;
+  }
+}
+
 export function startBeat(sim: Sim, kind: BeatKind, title: string): void {
+  noteMarks(sim);
   sim.beats.push({ at: sim.offset, kind, title, lines: [] });
   sim.beatCounts[kind] = (sim.beatCounts[kind] ?? 0) + 1;
 }

@@ -18,6 +18,7 @@ import { addTrait, getTraitInstance, hasTrait } from '../traits.ts';
 import type { Beat, DepartureMark, GameState, LedFight, RadioBranch, RadioCall, RoundOrders, Run, RunDeath, RunHome, RunLead, RunJob, RunPlan, RunReport, RunSummary, Survivor } from '../types.ts';
 import { RESOURCE_IDS, SLOTS } from '../types.ts';
 import { rationsPacked, validatePlan } from './plan.ts';
+import { bestMoment } from './moments.ts';
 import { runStart, simulateRun, type SimulatedRun } from './sim.ts';
 import { FightPause, type FightView } from './command.ts';
 import type { FightPlan, SimFork, SimStop } from './context.ts';
@@ -661,6 +662,8 @@ export function completeRun(state: GameState, runId: string, now: number): RunRe
   addGuildLog(state, day, `${solo ?? 'The crew'} ${outcomeText} ${loc.name}.`, ['run', run.id]);
 
   const call = run.radio;
+  // The run's biggest moment, for the report to open on (3.21.0).
+  const best = bestMoment(run.beats);
   const report: RunReport = {
     id: run.id,
     plan,
@@ -668,8 +671,10 @@ export function completeRun(state: GameState, runId: string, now: number): RunRe
     ...(run.lead ? { lead: { fights: run.lead.fights.length, commanded: run.lead.fights.filter((f) => f.rounds.length > 0).length } } : {}),
     departAt: run.departAt,
     returnAt: run.returnAt,
-    // The fights' films were for watching the run as it happened (3.20.0); a report doesn't keep them.
+    // The fights' films were for watching the run as it happened (3.20.0); a report doesn't keep them, but for the
+    // fight of its biggest moment, up to the blow that made it (3.21.0).
     beats: run.beats.map(({ fight: _fight, ...beat }) => beat),
+    ...(best ? { best } : {}),
     summary: summaryOf(run),
     crewNames,
     read: false,

@@ -131,7 +131,7 @@ export function eliteKilled(sim: Sim, m: Member, e: Enemy): void {
   const day = simDay(sim);
   if (elite) elite.news.killed = m.s.id;
   say(sim, def.killed, { tone: 'good' });
-  addChronicle(m.s, day, `Brought down ${e.def.name.replace(/^The /, 'the ')} at ${sim.loc.name}.`, ['elite', e.def.id]);
+  addChronicle(m.s, day, `Brought down ${e.def.name.replace(/^The /, 'the ')} at ${sim.loc.name}.`, ['elite', e.def.id, 'killed']);
   const prize = createItem(sim.state, def.prize.item, 'relic');
   prize.name = def.prize.name;
   prize.history = [{ day, text: def.prize.story }, { day, text: `Taken by ${fullName(m.s)}.` }];

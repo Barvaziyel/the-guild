@@ -530,6 +530,31 @@ export interface Beat {
   fight?: FightFilm;
   /** Who of the crew died in this beat (3.20.0): they don't walk on after it. */
   dead?: string[];
+  /** What this beat wrote in the crew's Chronicles (3.21.0), for the run's biggest moment: whose, the line, its tags. */
+  marks?: BeatMark[];
+}
+
+/** A Chronicle line written during a beat of a run (3.21.0). */
+export interface BeatMark {
+  who: string;
+  text: string;
+  tags: string[];
+}
+
+/** What a run's biggest moment was (§7.17, 3.21.0), by what it wrote in a Chronicle. */
+export type MomentKind = 'death' | 'elite' | 'nemesis' | 'clue' | 'rescue' | 'fled' | 'named' | 'trait' | 'wound' | 'nickname' | 'event' | 'held' | 'sighted' | 'bond' | 'fight';
+
+/**
+ * A run's biggest moment (§7.17, 3.21.0; Aviel: the report opens on it, skippable): which beat, what kind, whose and
+ * the line it wrote; in a fight, the fight kept up to the blow that made it (`act`).
+ */
+export interface BestMoment {
+  beat: number;
+  kind: MomentKind;
+  who?: string;
+  text: string;
+  fight?: FightFilm;
+  act?: number;
 }
 
 /**
@@ -838,6 +863,8 @@ export interface RunReport {
   read: boolean;
   /** What the crew set out with besides meds and ammo, all of it used up out there (3.7.0). Missing on older reports. */
   packed?: { rations: number; gas: number };
+  /** The run's biggest moment (3.21.0): the report opens on it the first time. Missing when nothing stood out, and on older reports. */
+  best?: BestMoment;
 }
 
 export interface LocationState {

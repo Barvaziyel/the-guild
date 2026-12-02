@@ -256,6 +256,8 @@ const MIGRATIONS: Record<number, (save: Record<string, unknown>) => void> = {
   36: () => {},
   // 3.20.0: a beat's fight film and who died in it are new and optional; a run out from before has none to watch.
   37: () => {},
+  // 3.21.0: a beat's marks and a report's best moment are new and optional; older reports open on the haul as before.
+  38: () => {},
 };
 
 export function serialize(state: GameState): string {

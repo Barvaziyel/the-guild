@@ -8870,3 +8870,121 @@ p.is-bad {
     animation: none !important;
   }
 }
+
+/* ---------------------------------------------------------------- a run's biggest moment (3.21.0, §7.17) */
+
+.moment {
+  padding-bottom: 1rem;
+}
+
+.moment-place {
+  margin: 0.25rem 1rem 0.5rem;
+  color: var(--bone-3);
+  font-family: var(--stencil);
+  font-size: 1.1rem;
+}
+
+.moment-stage {
+  position: relative;
+}
+
+.moment-stage .battle-stage {
+  margin: 0;
+}
+
+.moment-stage .battle-caption {
+  display: none;
+}
+
+/* The word comes down hard over the moment, crooked, in rust. */
+.moment-stamp {
+  position: absolute;
+  inset: 0 0 22%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.25rem;
+  pointer-events: none;
+  animation: moment-stamp 520ms cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+
+.moment-stamp-icon {
+  width: 3.5rem;
+  height: 3.5rem;
+  line-height: 0;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.35));
+}
+
+.moment-stamp-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.moment-stamp-word {
+  padding: 0.15rem 0.9rem;
+  border: 3px solid var(--rust);
+  border-radius: 6px;
+  background: rgba(234, 223, 200, 0.92);
+  color: var(--rust);
+  font-family: var(--stencil);
+  font-size: 2.1rem;
+  line-height: 1.1;
+  transform: rotate(-6deg);
+}
+
+.moment-stamp.is-death .moment-stamp-word {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+@keyframes moment-stamp {
+  0% { opacity: 0; transform: scale(2.2) rotate(8deg); }
+  60% { opacity: 1; transform: scale(0.94) rotate(0deg); }
+  80% { transform: scale(1.03); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* Whose it was and what it wrote in their Chronicle, rising under it. */
+.moment-line {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 5.5rem;
+  padding: 0.75rem 1rem 0;
+}
+
+.moment-line.is-shown > * {
+  animation: watch-line-in 420ms ease-out both;
+}
+
+.moment-line.is-shown > div {
+  animation-delay: 120ms;
+}
+
+.moment-who {
+  margin: 0;
+  font-family: var(--stencil);
+  font-size: 1.3rem;
+}
+
+.moment-text {
+  margin: 0.1rem 0 0;
+  line-height: 1.4;
+}
+
+.moment-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.75rem 1rem 0;
+}
+
+.moment-again {
+  margin-top: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moment-stamp,
+  .moment-line.is-shown > * {
+    animation: none;
+  }
+}

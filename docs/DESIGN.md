@@ -883,6 +883,14 @@ A crew out on a run can be watched as it happens. Aviel (2026-12-02), asked abou
 - **The engine** keeps each fight of a run's own play (and every replay of it) on its beat: how it stood before the first blow and how it ended, with every act between (`Beat.fight`, `FightFilm`), without what was needed to give orders or the lines, which the beat has. Noting acts rolls no dice: a run filmed and the same run not filmed come out exactly the same (`expedition/film.test.ts`, 160 runs). Risk estimates and fights played ahead aren't filmed. Reports don't keep films. `Beat.dead` has who died in it. Measured over 60 runs: the films add 5.5 KB to a run out on average (25 KB at most), on a run of about 20 KB.
 - **Sound.** Their steps on gravel while they walk; the place's air without the Depot's fire.
 
+**The report opens on the run's biggest moment (3.21.0)**, the first time it's opened, skippable ("2 but skippable"), then the report as before, the haul flying home. A button with the moment's word (▶ Lost) plays it again.
+
+- **What counts.** Each beat keeps the lines the run wrote in the crew's Chronicles while it was under way (`Beat.marks`). From the biggest down: someone dying; an elite brought down; a nemesis killed; a clue to Haven found; a life saved or someone brought out; running from a fight while others lay bleeding; a nemesis born (put down, it got away and got a name); a new trait; a bad wound; a nickname or a named weapon; a scripted event's line; holding together at breaking point; the first sight of an elite; a bond or a mentor. The same size, the later one. A stat going up, grief and seeing a nemesis die aren't moments of their own. With none of these, the run's biggest fight is; with no fight either, there isn't one and the report opens as before.
+- **In a fight** the moment keeps the fight up to the blow that made it (the one who died put down, the kill, the pull-up, the run for it), and plays the last four blows up to it on the battle stage, nothing after. Then its word comes down over it in rust (in ink for a death): *Lost, Brought down, Settled, A clue, Saved, Ran, Got away, Changed, Wounded, A name, Remembered, Held on, Sighted, Bonded*; a fight on its own is *Won* or *Fought*. With a thump, and a toll for a death, a fanfare for a kill, the clue's chime, the reward's.
+- **Out of a fight**, the crew stands at the place (whoever died by then isn't there) and the word comes down with the beat's picture.
+- **Under it**: whose it was, their face, and the line in their Chronicle. *Skip* at any time; once it's had time to be read, *See the report*.
+- **Kept** on the report (`RunReport.best`): which beat, the kind, whose, the line, and the fight up to the blow. The report keeps no other film.
+
 ## 8. Gear
 
 Every survivor has four slots: **Weapon · Armor · Tool · Trinket**
@@ -1798,8 +1806,8 @@ From the design review of 3.8.0 (the project doc `claude/design-review-3.8.md`; 
 | 5 | 3.17.0 | The broadcast as the hook (§9.11): hints from day one, the night of the broadcast as a scene in Aviel's voice, a name on the air (someone the Depot lost, with an heir to the promise), "Find Haven." on the Haven tab, a pull to go ("until the first snow"), the page for the road east in the notebook's style; with its sound (static, the dial, the squelch, the voice on the air, a page torn, a pen). And the people are *the Depot* now, not the guild, in all the game's text | done |
 | 6 | 3.18.0 | The storyteller (§9.13): one director paces raids and fevers going round, every 3–5 real days on Standard, with signs before (smoke, feathers, a cough) and quiet stretches after; *Gentle / Standard / Hard* at a new game and in Settings | done (#93) |
 | 7 | 3.19.0 | People who speak, in bubbles in the yard and on the fight stage (§4.7), and want things: a place, a keepsake, a foe dead, a day off, a post, to be kept apart; done or let lapse, no saying no; sent where they don't want to go, they grumble but go (§4.8) | done (#94, #95) |
-| 8a | 3.20.0 | Watching a run live (§7.17): the crew on their way across the place with little things on the way, and what happens while you watch plays out, a fight blow by blow | **this PR** |
-| 8b | 3.21.0 | The report opens on the run's biggest moment (a death, a save, a nemesis, a clue, a relic), skippable, then the haul | planned |
+| 8a | 3.20.0 | Watching a run live (§7.17): the crew on their way across the place with little things on the way, and what happens while you watch plays out, a fight blow by blow | done (#96) |
+| 8b | 3.21.0 | The report opens on the run's biggest moment (§7.17): a death, a kill, a clue, a save..., the blows up to it on the stage and its word stamped down, skippable, then the haul | **this PR** |
 | 9 | 3.22.0 | What kind of guild you become: open or closed, merciful or hard | planned |
 | 10 | 3.23.0 | A Reach that changes: seasons, things that show up and go away, threats that move | planned |
 | 11 | **4.0.0** | Store-ready: the $1 unlock (Play Billing), cloud saves, the store page, phones | planned |

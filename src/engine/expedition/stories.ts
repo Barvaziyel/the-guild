@@ -162,10 +162,10 @@ export function nemesisKilled(sim: Sim, m: Member, e: Enemy, how: string): void 
   m.tally.nemesisKills += 1;
   m.killedNemesis = n.name;
   say(sim, `${m.s.firstName} kills ${n.name} ${how}. That one will not be back.`, { tone: 'good' });
-  addChronicle(m.s, day, `Killed ${n.name} at ${sim.loc.name}.`, ['nemesis', n.id]);
+  addChronicle(m.s, day, `Killed ${n.name} at ${sim.loc.name}.`, ['nemesis', n.id, 'killed']);
   for (const other of sim.members) {
     if (other === m || other.dead || !n.downed.includes(other.s.id)) continue;
-    addChronicle(other.s, day, `Saw ${n.name} die at ${sim.loc.name}.`, ['nemesis', n.id]);
+    addChronicle(other.s, day, `Saw ${n.name} die at ${sim.loc.name}.`, ['nemesis', n.id, 'saw']);
     stress(sim, other, -NEMESIS_DEATH_RELIEF);
   }
   const weapon = m.s.equipment.weapon;
@@ -237,7 +237,7 @@ export function afterFight(sim: Sim, enemies: readonly Enemy[]): void {
   const kind = withArticle(e.def.name);
   say(sim, `${kind[0]!.toUpperCase()}${kind.slice(1)} ${who(n)} put ${listNames(e.downed.map((m) => m.s.firstName))} down gets away. The Depot will remember. From now on, that one is ${n.name}.`, { tone: 'bad' });
   for (const m of e.downed) {
-    addChronicle(m.s, day, `Put down at ${place} by ${kind} ${who(n)} got away. The Depot calls it ${n.name} now.`, ['nemesis', n.id]);
+    addChronicle(m.s, day, `Put down at ${place} by ${kind} ${who(n)} got away. The Depot calls it ${n.name} now.`, ['nemesis', n.id, 'named']);
     // If this proves fatal, the guild will say who did it.
     if (m.woundPending) m.woundPending = { ...m.woundPending, cause: n.name, nemesisId: n.id };
   }
