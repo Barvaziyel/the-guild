@@ -51,6 +51,15 @@ export function Yard({ state, now }: { state: GameState; now: number }) {
   const box = useRef<HTMLDivElement>(null);
   const [picked, setPicked] = useState<Picked | null>(null);
 
+  // Scrolled out of sight, the yard stands still (3.28.0): it's most of what the phone draws while the game is open.
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const watch = new IntersectionObserver(([entry]) => el.classList.toggle('is-away', !entry?.isIntersecting), { threshold: 0 });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+
   // A trader or someone at the gate who turns up while the yard is open comes up the road (3.2.0).
   const shown = useRef<Set<string> | null>(null);
   useEffect(() => {

@@ -1781,6 +1781,29 @@ Aviel, 2026-11-23 and 24: tweening in all five places, things that happened whil
 - **The ride's time**: once a vehicle is picked, the planner's header says how long the ride takes ("about 5 min by motorcycle", `tripLine`) instead of the place's walk. Aviel saw "4.5 minutes" for the Rail Yard after the header had said "about 10 min on foot".
 - Marks from before 3.7.0 have no record of the map, the yard or the stores, so nothing moves the first time.
 
+### 14.5 On the phone (3.28.0)
+
+Built for friends playing the APK on whatever phones they have (Aviel, 2026-12-02).
+
+- **Text size.** Settings → *Screen* → *Text*: Normal, Larger (112.5%) or Largest (125%). It's the root's font size (`look.ts`, `useLook`), so everything set in rem grows with it. Every main screen was checked at 390 px wide at each size for anything pushing past the screen. Two places did at the largest: the planner's rows of options (a grid item's minimum width) and Meds and Ammo side by side, which now stack.
+- **Lighter graphics.** Settings → *Screen*: what loops forever stands still, and the weather is hidden (`.is-lighter`). That covers the yard's people at work and on errands, its smoke, fire and weather, and the falling snow or leaves on the map and the season card. One-off moves (a card dropping in, a stamp, a fight on the stage) still play. A phone with 2 GB of memory or less that hasn't chosen starts with it on (`startLighter`, from Android's `navigator.deviceMemory`). For everyone, the yard also stands still while it's scrolled out of sight (`.is-away`, an IntersectionObserver).
+- **Measured** on Chrome slowed six times, the main thread's share over four seconds:
+
+  | Screen | Normal | Lighter |
+  |---|---|---|
+  | The yard | 57% | 3% |
+  | The yard, scrolled away | 15% | — |
+  | The map | 32% | 2% |
+  | Other screens | 2–3% | 2–3% |
+
+  Frames held at 60 throughout. The cost is the big SVG repainted each frame while anything in it moves, so stilling only part of it saves little.
+- **Colours.** All text colours were checked against the surfaces they sit on (WCAG contrast, `look.test.ts`):
+  - at least 4.5 on the screen and panels;
+  - at least 3 on the lightest surface (tags);
+  - 4.5 for bone on the action and danger buttons, and for ink, pencil and rust on the journal's paper.
+
+  Five colours moved a shade to pass: `--bone-3`, `--rust`, `--rust-hi`, `--blood` and `--teal`. Meaning never rides on colour alone: tags have a glyph and a word, and the red dot sits on a labelled row.
+
 ## 15. Roadmap
 
 | # | PR | Model |
@@ -1900,8 +1923,9 @@ From the design review of 3.8.0 (the project doc `claude/design-review-3.8.md`; 
 | 10b | 3.24.0 | What comes and goes in the Reach (§9.16): a burned convoy, a herd to hunt, a traders' camp with prime goods, a nest of hollows that spreads till a hunt burns it out | done (#100) |
 | 10c | 3.25.0 | The warband (§9.17): walking the roads toward an outpost or the Depot for a day or two, one of the storyteller's troubles: meet it on the road, hold the gate, or pull out | done (#101) |
 | 11a | 3.26.0 | The $1 unlock (§16, *The unlock*): after the broadcast Haven waits for it, bought through Google Play in a build for the store, free in any other | done (#103) |
-| 11b | 3.27.0 | Cloud saves (§16): a recovery code, a server of its own on Aviel's Cloudflare account (workers.dev), the last 3 days kept | **this PR** |
-| 11c | **4.0.0** | Store-ready: phones (a low-end phone, text size, colors) and the store page (icon, feature graphic, screenshots, description, rating, privacy policy, Data safety) | planned |
+| 11b | 3.27.0 | Cloud saves (§16): a recovery code, a server of its own on Aviel's Cloudflare account (workers.dev), the last 3 days kept | done (#104) |
+| 11c | 3.28.0 | On the phone (§14.5): text size, lighter graphics, a slowed-phone check and colours that read | **this PR** |
+| 11d | **4.0.0** | Store-ready: the store page (icon, feature graphic, screenshots, description, rating, privacy policy, Data safety) and a build for Play. Waits until Aviel decides to register (2026-12-02: friends play the APK first); picked so far: the description story first, the category Strategy | later |
 | 12 | 4.1.0+ | Chapters with a time skip: Chapter 2 and the second depot (Chapter one is *Haven*) | planned |
 
 - **Not picked:** laying out the Depot by hand; one market for all trading; one kind of prisoner; a real use for gas.

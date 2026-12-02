@@ -7,6 +7,7 @@ import { startTour } from '../components/TourCard.tsx';
 import { usePrefs, useServices } from '../hooks.ts';
 import { fastForward, type FastForwardResult } from '../dev.ts';
 import { difficultyChoices } from '../difficulty-view.ts';
+import { textSizeChoices } from '../look.ts';
 import { saveFileLabel, saveTextFile } from '../files.ts';
 import { isNative } from '../native.ts';
 import { exportFileName, parseImport } from '../persist.ts';
@@ -28,6 +29,7 @@ export function Settings({ state, now, day }: Props) {
         </h2>
       </div>
       <GameSettings state={state} />
+      <ScreenSettings />
       <SoundSettings />
       <TourSettings state={state} />
       <SaveSettings state={state} now={now} day={day} />
@@ -118,6 +120,19 @@ function GameSettings({ state }: { state: GameState }) {
         checked={wobble}
         onChange={(on) => prefs.set({ wobble: on })}
       />
+    </div>
+  );
+}
+
+/** How the game looks on this phone (3.28.0): the text size, and lighter graphics. */
+function ScreenSettings() {
+  const { prefs } = useServices();
+  const { textSize, lighter } = usePrefs();
+  return (
+    <div className="panel">
+      <h3 className="panel-title">Screen</h3>
+      <Segmented legend="Text" name="text-size" choices={textSizeChoices()} value={textSize} onChange={(t) => prefs.set({ textSize: t })} />
+      <Toggle label="Lighter graphics" help="The yard and the map stand still. Easier on an old phone and its battery." checked={lighter} onChange={(on) => prefs.set({ lighter: on })} />
     </div>
   );
 }
