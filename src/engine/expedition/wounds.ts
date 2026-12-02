@@ -84,6 +84,9 @@ function kill(sim: Sim, m: Member, cause: string, enemyType: string | undefined,
   addChronicle(m.s, day, `Died at ${sim.loc.name}, killed by ${cause}.`, ['death']);
   sim.deaths.push(enemyType ? { survivorId: m.s.id, name: fullName(m.s), cause, enemyType } : { survivorId: m.s.id, name: fullName(m.s), cause });
   say(sim, `${fullName(m.s)} is dead.`, { tone: 'bad' });
+  // Watching the run (3.20.0): they don't walk on after this beat.
+  const beat = sim.beats.at(-1);
+  if (beat) beat.dead = [...(beat.dead ?? []), m.s.id];
   if (nemesisId) nemesisKilledSomeone(sim, nemesisId, m);
   for (const other of sim.members) {
     if (other === m || other.dead) continue;

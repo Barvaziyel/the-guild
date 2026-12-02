@@ -97,6 +97,15 @@ describe('the yard’s ambience (3.1.0)', () => {
     for (const m of [day, night]) assert.ok(m.wind > 0 && m.fire > 0);
   });
 
+  test('watching a crew out there (3.20.0): the air of the place, no fire', () => {
+    const out = structuredClone(state);
+    out.runs = [{ id: 'r9' } as (typeof out.runs)[number]];
+    const there = ambienceFor({ screen: 'run', id: 'r9' }, out, NOON);
+    assert.equal(there.fire, 0);
+    assert.ok(there.wind > 0 && there.birds > 0);
+    assert.ok(ambienceFor({ screen: 'run', id: 'gone' }, out, NOON).fire > 0, 'a report is read at home');
+  });
+
   test('the fire is nearer on the yard itself', () => {
     assert.ok(ambienceFor({ screen: 'depot' }, state, NOON).fire > ambienceFor({ screen: 'depot', tab: 'today' }, state, NOON).fire);
   });

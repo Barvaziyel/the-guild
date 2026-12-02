@@ -9,3 +9,4 @@ export { RAIL_SECONDS, railLineSvg } from './opening.ts';
 export { CHAPTER, GAME_NAME, chapterLine, logoMarkSvg } from './logo.ts';
 export { errandFor, gateTimes } from './life.ts';
 export { BEAT_KINDS, beatIconSvg, buildingPictureSvg, hasPlacePicture, placePictureSvg } from './pictures.ts';
+export { TRAIL_PACE, trailSvg, type TrailDoing, type TrailModel } from './trail.ts';

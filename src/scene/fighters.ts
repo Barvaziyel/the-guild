@@ -293,26 +293,53 @@ function glow(): string {
   return `<ellipse cx="2" cy="-32" rx="20" ry="36" fill="#b8f06a" opacity="0.22" stroke="none" class="bt-glow"/>`;
 }
 
+/**
+ * How someone stands out on a run, watched (§7.17, 3.20.0): walking (legs swinging, the body rising with each step),
+ * standing easy, crouched for a rest, or pointing the way with the far arm. A fight is always `fight`.
+ */
+export type PersonPose = 'fight' | 'walk' | 'stand' | 'kneel' | 'point';
+
 /** A person-shaped fighter, facing right, feet at (0, 0). */
-export function personSvg(b: Body): string {
-  const { back, front } = hands(b.held);
+export function personSvg(b: Body, pose: PersonPose = 'fight'): string {
+  const ready = hands(b.held);
+  // Not fighting, what they carry hangs lower: a long gun across the body, anything else down at the hip.
+  const long0 = b.held === 'rifle' || b.held === 'shotgun' || b.held === 'crossbow';
+  const { back, front } =
+    pose === 'fight' || b.held === 'none'
+      ? ready
+      : long0
+        ? { back: [ready.back[0] - 2, ready.back[1] + 5] as [number, number], front: [ready.front[0] - 3, ready.front[1] + 9] as [number, number] }
+        : { back: [ready.back[0], ready.back[1] + 3] as [number, number], front: [ready.front[0] - 4, ready.front[1] + 10] as [number, number] };
   const long = b.held === 'rifle' || b.held === 'shotgun' || b.held === 'crossbow';
   let out = b.glow ? glow() : '';
   out += ellipse(0, 0, 15 * b.build, 3.2, '#1d1915', 'stroke="none" opacity="0.28"');
-  // Legs in a fighting stance, back leg first.
-  out += limb(-3, -27, -8, -4, b.trousers, 6) + rect(-13, -5, 9, 5, b.boots, THIN);
-  out += limb(3, -27, 7, -4, b.trousers, 6) + rect(4, -5, 10, 5, b.boots, THIN);
+  if (pose === 'walk') {
+    // Both legs from the hip, swinging against each other.
+    const leg = (cls: string): string => `<g class="tr-leg ${cls}">${limb(0, -27, 0, -4, b.trousers, 6) + rect(-4, -5, 10, 5, b.boots, THIN)}</g>`;
+    out += leg('tr-leg-b') + leg('tr-leg-a');
+  } else if (pose === 'kneel') {
+    // Down on one knee: the back knee on the ground, the front foot planted ahead.
+    out += limb(-2, -17, -6, -4, b.trousers, 6) + limb(-6, -4, -17, -4, b.trousers, 6) + rect(-22, -7, 7, 6, b.boots, THIN);
+    out += limb(2, -17, 12, -19, b.trousers, 6) + limb(12, -19, 12, -5, b.trousers, 6) + rect(9, -5, 10, 5, b.boots, THIN);
+  } else {
+    // Legs in a fighting stance, back leg first.
+    out += limb(-3, -27, -8, -4, b.trousers, 6) + rect(-13, -5, 9, 5, b.boots, THIN);
+    out += limb(3, -27, 7, -4, b.trousers, 6) + rect(4, -5, 10, 5, b.boots, THIN);
+  }
   // The upper body leans with the stoop, around the hips.
   let upper = '';
-  // The back arm first, then the body, then the weapon and the front arm.
-  upper += limb(-5 * b.build, -45, back[0], back[1], b.cloth) + circle(back[0], back[1], 2.6, b.skin, THIN);
+  // The back arm first, then the body, then the weapon and the front arm. Pointing, the back arm reaches ahead and up.
+  const reach: [number, number] = pose === 'point' ? [30, -62] : back;
+  upper += limb(-5 * b.build, -45, reach[0], reach[1], b.cloth) + circle(reach[0], reach[1], 2.6, b.skin, THIN);
   upper += torso(b);
   if (long) upper += weapon(b.held, front, back);
   upper += head(b);
   if (b.extra) upper += b.extra;
   if (!long) upper += weapon(b.held, front, back);
   upper += limb(5 * b.build, -45, front[0], front[1], b.cloth) + circle(front[0], front[1], 2.6, b.hand ?? b.skin, THIN);
-  out += b.stoop ? `<g transform="rotate(${b.stoop} 0 -27)">${upper}</g>` : upper;
+  if (b.stoop) upper = `<g transform="rotate(${b.stoop} 0 -27)">${upper}</g>`;
+  // Crouched, everything above the hips comes down with them; walking, it rises and falls with each step.
+  out += pose === 'kneel' ? `<g transform="translate(0 10)">${upper}</g>` : pose === 'walk' ? `<g class="tr-bob">${upper}</g>` : upper;
   return out;
 }
 

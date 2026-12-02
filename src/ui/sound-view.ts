@@ -74,7 +74,9 @@ export function ambienceFor(route: Route, state: GameState, hour: number): Ambie
   if (state.haven?.road) return { ...SILENT, wind: 0.8 };
   const phase = dayPhase(hour);
   const yard = route.screen === 'depot' && route.tab === undefined;
-  const fire = (yard ? 0.75 : 0.4) * (phase === 'night' ? 1.2 : 1);
+  // Watching a crew out there (3.20.0): the place's air, no fire.
+  const out = route.screen === 'run' && state.runs.some((r) => r.id === route.id);
+  const fire = out ? 0 : (yard ? 0.75 : 0.4) * (phase === 'night' ? 1.2 : 1);
   switch (phase) {
     case 'dawn':
       return { wind: 0.45, fire, birds: 0.9, crickets: 0.2 };

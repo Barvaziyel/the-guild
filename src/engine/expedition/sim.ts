@@ -631,6 +631,8 @@ export interface SimOptions {
   recallAt?: number;
   /** On a led run, a stand-in for the player that gives every round's orders as it's played (3.8.0; tests and measuring only). */
   commander?: (view: FightView) => RoundOrders;
+  /** Keep each fight blow by blow on its beat, to be watched (§7.17, 3.20.0): the game's own runs, not estimates. */
+  film?: boolean;
 }
 
 /**
@@ -715,6 +717,7 @@ export function simulateRun(state: GameState, plan: RunPlan, seed: string, depar
     // a crew home when raiders are seen.
     radio: true,
     ...(opts.answer !== undefined ? { answer: opts.answer, answerWait: opts.answerWait ?? 0 } : {}),
+    ...(opts.film ? { film: true } : {}),
   };
   // A led run stops at every fight and calls home (§7.13). Any crew can be led (2.2.0).
   if (plan.lead) sim.lead = { plans: opts.fights ?? [], stops: [], ends: [], ...(opts.commander ? { commander: opts.commander } : {}) };

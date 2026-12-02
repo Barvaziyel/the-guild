@@ -94,7 +94,7 @@ import {
   type FightPlan,
   type SimLead,
 } from './context.ts';
-import { FightPause, attackKind, defaultRank, enemyNames, fightView, movesFor, validOrder, type FightAct } from './command.ts';
+import { FightPause, attackKind, defaultRank, enemyNames, fightView, movesFor, validOrder, type FightAct, type FightView } from './command.ts';
 import { enemyReaches, reaches } from './reach.ts';
 import { goalRoundEnds, goalView, goalWorker, rollGoal, settleGoal, workGoal } from './goals.ts';
 import { afterFight, announceNemesis, enemyRef, grudgeBonus, maybeNemesisEscape, nemesisEnemy, nemesisJoins, nemesisKilled } from './stories.ts';
@@ -339,7 +339,7 @@ interface AttackMods {
   words?: { miss: string; hit: string; shot?: boolean };
 }
 
-/** Note one act of a commanded fight for the battle stage (§7.13); nothing in any other fight. `said`: its line is already written. */
+/** Note one act of a fight for the battle stage (§7.13): a commanded one, or any one while filming (3.20.0). `said`: its line is already written. */
 function act(sim: Sim, a: Omit<FightAct, 'round' | 'line'>, said = false): void {
   const rec = sim.fightActs;
   if (!rec) return;
@@ -1003,7 +1003,7 @@ function whetherToCall(sim: Sim, enemies: readonly Enemy[], start: FightStart): 
 
 /** The fight played ahead on a copy, the crew on their own: does anyone go down, and does anyone die of it? */
 function foughtAlone(sim: Sim, enemies: readonly Enemy[], start: FightStart): { down: boolean; dies: boolean } {
-  const { rng, lead: _lead, fightActs: _acts, ...rest } = sim;
+  const { rng, lead: _lead, fightActs: _acts, film: _film, ...rest } = sim;
   // One copy of both, so the enemies' hold on the crew (a grip, a target) points at the copy's people.
   const [data, foes] = structuredClone([rest, enemies] as const);
   const copy: Sim = { ...data, rng: new Rng(rng.getState()) };
@@ -1369,6 +1369,11 @@ function outOfReach(sim: Sim, enemies: readonly Enemy[]): void {
   say(sim, `Nobody can reach ${left}. ${who} pulls out under fire${carried ? `, dropping a third of what ${found} to get away` : ''}.`, { tone: 'bad' });
 }
 
+/** A view kept in a fight's film: nothing to order with and no lines, which the beat has. */
+function forFilm(view: FightView): FightView {
+  return { ...view, lines: [], crew: view.crew.map((c) => ({ ...c, moves: [], byRank: { front: [], back: [] } })) };
+}
+
 export function fight(sim: Sim, enemies: Enemy[], start: FightStart): FightResult {
   // Does a led crew call home for this one (3.10.0)? Played ahead on a copy before anything here rolls.
   const call = whetherToCall(sim, enemies, start);
@@ -1383,9 +1388,11 @@ export function fight(sim: Sim, enemies: Enemy[], start: FightStart): FightResul
   // On a led run the crew stops here and calls home first (§7.13).
   const plan = callHome(sim, enemies, call);
   const fightFrom = sim.beats.at(-1)?.lines.length ?? 0;
-  // A fight under command notes what happens, act by act, for the battle stage.
-  sim.fightActs = plan ? { round: 0, acts: [] } : undefined;
+  // A fight under command notes what happens, act by act, for the battle stage; so does any fight being filmed (3.20.0).
+  sim.fightActs = plan || sim.film ? { round: 0, acts: [] } : undefined;
   const attackCtx: AttackContext = { drop: false, ambushed: start.ambushed, round: 0, outOfAmmoSaid: new Set(), commanded: false, names: enemyNames(enemies), enemies, ...(morale ? { morale } : {}) };
+  // How it stood before the first blow, to play it from (3.20.0).
+  const filmStart = sim.film ? forFilm(fightView(sim, enemies, 1, fightFrom, undefined, morale?.nerve, goal && goalView(goal))) : undefined;
   const enemyType = enemies[0]!.def.type;
   sim.hadCombat = true;
   // For a clean fight (3.10.0): who had gone down before this one.
@@ -1583,6 +1590,9 @@ export function fight(sim: Sim, enemies: Enemy[], start: FightStart): FightResul
   }
   // A commanded fight as it ended, for the screen that shows how it went.
   if (plan && sim.lead) sim.lead.ends[sim.lead.stops.length - 1] = { ...fightView(sim, enemies, attackCtx.round, fightFrom, end, morale?.nerve, goal && goalView(goal)), ...(clean ? { clean: true } : {}) };
+  // Kept to be watched as it happens (§7.17, 3.20.0).
+  const beat = sim.beats.at(-1);
+  if (filmStart && beat) beat.fight = { start: filmStart, end: forFilm(fightView(sim, enemies, attackCtx.round, fightFrom, end, morale?.nerve, goal && goalView(goal))), from: fightFrom };
   sim.fightActs = undefined;
 
   const loot: Partial<Record<ResourceId, number>> = {};

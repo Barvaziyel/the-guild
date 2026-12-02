@@ -47,6 +47,9 @@ import { followedHome } from '../animals-view.ts';
 import { findAnySurvivor } from '../view.ts';
 import { TRADE_JOB } from '../market-view.ts';
 import { PlacePicture } from '../components/Art.tsx';
+import { RunWatch } from '../components/RunWatch.tsx';
+import { momentNow, trailMarks } from '../watch-view.ts';
+import { beatIconSvg } from '../../scene/index.ts';
 import { Homecoming } from '../components/Homecoming.tsx';
 
 export function RunView({ state, id }: { state: GameState; id: string }) {
@@ -102,7 +105,11 @@ function ActiveRun({ state, run }: { state: GameState; run: Run }) {
   const { store } = useServices();
   const { devTools } = usePrefs();
   const loc = getLocation(run.plan.locationId);
-  const beats = visibleBeats(run, now);
+  // Watching them (3.20.0): what happens while the screen is open plays out, and is in the log once it has.
+  const [opened] = useState(() => Date.now());
+  const playing = momentNow(run, now, opened);
+  const beats = visibleBeats(run, now).filter((b) => b !== playing?.beat);
+  const marks = trailMarks(run, now, playing?.beat);
   // Told as if any call or fight still ahead is answered at once; once the crew is at one, its wait counts.
   const back = dueBack(run, now);
   const left = back - now;
@@ -118,7 +125,7 @@ function ActiveRun({ state, run }: { state: GameState; run: Run }) {
 
   return (
     <>
-      <PlacePicture id={run.plan.locationId} name={loc.name} />
+      <RunWatch state={state} run={run} now={now} opened={opened} />
       <header className="sheet-head">
         <p className="place-biome">{run.plan.job === 'haven' ? 'On the road east to' : 'Out at'}</p>
         <h2 className="plan-title">{loc.name}</h2>
@@ -143,8 +150,17 @@ function ActiveRun({ state, run }: { state: GameState; run: Run }) {
               </span>
             </>
           )}
-          <span className="run-track" aria-hidden="true">
-            <span className="run-fill" style={{ width: `${Math.round(runProgress(run, now) * 100)}%` }} />
+          <span className="run-trail" aria-hidden="true">
+            <span className="run-track">
+              <span className="run-fill" style={{ width: `${Math.round(runProgress(run, now) * 100)}%` }} />
+            </span>
+            {marks.map((m, k) =>
+              m.kind ? (
+                <span key={k} className="trail-mark is-past" style={{ left: `${m.at * 100}%` }} dangerouslySetInnerHTML={{ __html: beatIconSvg(m.kind) }} />
+              ) : (
+                <span key={k} className="trail-mark" style={{ left: `${m.at * 100}%` }} />
+              ),
+            )}
           </span>
         </div>
         {devTools && left > 0 && (
