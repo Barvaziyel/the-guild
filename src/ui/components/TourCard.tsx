@@ -5,9 +5,10 @@ import type { PrefsStore } from '../prefs.ts';
 import { TOUR_STEPS, nextPartStepId, nextStepId, tourCard, tourStep } from '../tour.ts';
 
 /** Start the tour from the top, on its first screen. */
-export function startTour(prefs: PrefsStore, state: GameState): void {
+export function startTour(prefs: PrefsStore, state: GameState, newGuild = false): void {
   const first = TOUR_STEPS[0]!;
-  prefs.set({ tour: first.id });
+  // A new guild meets everything for the first time again (3.25.1).
+  prefs.set(newGuild ? { tour: first.id, tipsSeen: [], tips: true } : { tour: first.id });
   navigate(first.route(state), { replace: true });
 }
 

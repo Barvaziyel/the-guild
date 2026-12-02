@@ -7,6 +7,8 @@
  */
 import {
   CORNERS,
+  happeningsOn,
+  leanings,
   DAY_MS,
   cornersLeft,
   DILEMMA_DAYS,
@@ -28,7 +30,7 @@ import {
   type GameState,
   isOpen,
 } from '../engine/index.ts';
-import { buildingRow, homeCounts, oneDecimal } from './depot-view.ts';
+import { buildingRow, foodWarning, homeCounts, oneDecimal } from './depot-view.ts';
 import type { Route } from './route.ts';
 import { joinNames } from './runs-view.ts';
 
@@ -39,6 +41,7 @@ export interface TourPart {
 
 export interface TourStep {
   id: string;
+  /** A part of the opening tour, or `tip`: shown on its own the first time its thing is seen (3.25.1). */
   part: string;
   title: string;
   /** The screen this step shows. */
@@ -51,19 +54,25 @@ export interface TourStep {
    * A new guild's tour is its first day; Settings shows it again with everything open by then.
    */
   when?: (state: GameState) => boolean;
+  /** In the opening tour (3.25.1; Aviel: "There should be some at the beginning of the basic things"). */
+  basic?: true;
+  /**
+   * A first-time tip (3.25.1; Aviel: "each thing should get a tour when it's first seen, not all at the
+   * beginning"): the screen it's shown on, once its thing (`target`) is there and `when` holds.
+   */
+  on?: (route: Route, state: GameState) => boolean;
 }
 
+/**
+ * The opening tour's parts: the basics (3.25.1). Everything else is a tip, shown the first time it's seen
+ * (`part: 'tip'`, with `on`).
+ */
 export const TOUR_PARTS: readonly TourPart[] = [
-  // Reordered in 2.8.2 (Aviel: the corners were under "people"): what's on the
-  // Depot first, then supplies, people, runs and building, then what comes up
-  // at home, and last what a new guild won't meet for a while.
   { id: 'depot', title: 'The Depot' },
   { id: 'supplies', title: 'Supplies and food' },
   { id: 'people', title: 'Your people' },
   { id: 'runs', title: 'Runs' },
   { id: 'building', title: 'Building' },
-  { id: 'trouble', title: 'Raids and decisions' },
-  { id: 'later', title: 'Later on' },
 ];
 const depot = (): Route => ({ screen: 'depot', tab: 'today' });
 const depotBuildings = (): Route => ({ screen: 'depot', tab: 'buildings' });
@@ -127,14 +136,16 @@ export const TOUR_STEPS: readonly TourStep[] = [
   // ---------------------------------------------------------------- the Depot
   {
     id: 'welcome',
+    basic: true,
     part: 'depot',
     title: 'Welcome to the Depot',
     route: () => ({ screen: 'depot' }),
     text: () =>
-      'Your people live in an old rail depot, forty years after the Burn. This tour shows what everything is for; skip any part you know.',
+      'Your people live in an old rail depot, forty years after the Burn. This short tour shows the basics; anything else gets a card like this the first time you meet it.',
   },
   {
     id: 'yard',
+    basic: true,
     part: 'depot',
     title: 'The yard',
     route: () => ({ screen: 'depot' }),
@@ -144,7 +155,8 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'corners',
-    part: 'depot',
+    part: 'tip',
+    on: (r) => r.screen === 'depot' && r.tab === undefined,
     title: 'The Depot’s corners',
     route: () => ({ screen: 'depot' }),
     target: 'corners',
@@ -159,6 +171,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'dots',
+    basic: true,
     part: 'depot',
     title: 'Red dots',
     route: depot,
@@ -167,6 +180,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'notices',
+    basic: true,
     part: 'depot',
     title: 'Notices',
     route: () => ({ screen: 'settings' }),
@@ -175,6 +189,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'days',
+    basic: true,
     part: 'depot',
     title: 'Days pass',
     route: depot,
@@ -188,6 +203,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   // ---------------------------------------------------------------- supplies and food
   {
     id: 'supplies',
+    basic: true,
     part: 'supplies',
     title: 'Six supplies',
     route: depot,
@@ -197,6 +213,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'more-supplies',
+    basic: true,
     part: 'supplies',
     title: 'Getting more',
     route: depot,
@@ -206,6 +223,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'garden',
+    basic: true,
     part: 'supplies',
     title: 'The Garden',
     route: () => ({ screen: 'building', id: 'garden' }),
@@ -215,7 +233,8 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'hungry',
-    part: 'supplies',
+    part: 'tip',
+    on: (r, state) => (r.screen === 'depot' || (r.screen === 'building' && r.id === 'garden')) && foodWarning(state) !== undefined,
     title: 'Running out',
     route: () => ({ screen: 'building', id: 'garden' }),
     text: () =>
@@ -223,7 +242,8 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'seasons',
-    part: 'supplies',
+    part: 'tip',
+    on: (r, state) => r.screen === 'depot' && r.tab === undefined && state.depot.lastDay >= 4,
     title: 'The seasons',
     route: () => ({ screen: 'depot' }),
     target: 'season',
@@ -234,6 +254,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   // ---------------------------------------------------------------- your people
   {
     id: 'roster',
+    basic: true,
     part: 'people',
     title: 'Your survivors',
     route: () => ({ screen: 'roster' }),
@@ -242,7 +263,8 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'stats',
-    part: 'people',
+    part: 'tip',
+    on: (r) => r.screen === 'survivor' && r.tab === 'stats',
     title: 'Getting better',
     route: (state) => firstSurvivorRoute(state, 'stats'),
     target: 'stats',
@@ -251,7 +273,8 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'bonds',
-    part: 'people',
+    part: 'tip',
+    on: (r) => r.screen === 'survivor' && r.tab === 'bonds',
     title: 'Who gets along',
     route: (state) => firstSurvivorRoute(state, 'bonds'),
     target: 'bonds',
@@ -260,7 +283,8 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'story',
-    part: 'people',
+    part: 'tip',
+    on: (r) => r.screen === 'survivor' && r.tab === 'story',
     title: 'Their story',
     route: (state) => firstSurvivorRoute(state, 'story'),
     text: () =>
@@ -268,6 +292,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'gear',
+    basic: true,
     part: 'people',
     title: 'Gear',
     route: () => ({ screen: 'gear' }),
@@ -276,7 +301,8 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'gate',
-    part: 'people',
+    part: 'tip',
+    on: (r) => r.screen === 'recruits',
     title: 'New people',
     route: () => ({ screen: 'recruits' }),
     text: (state) => {
@@ -289,26 +315,19 @@ export const TOUR_STEPS: readonly TourStep[] = [
   // ---------------------------------------------------------------- runs
   {
     id: 'reach',
+    basic: true,
     part: 'runs',
     title: 'The Reach',
     route: () => ({ screen: 'reach' }),
     target: 'map',
     text: (state) =>
-      `You know ${countOf(knownLocations(state).length, 'place', 'places').toLowerCase()}. Each has a danger from 1 to 5 and a ring that fills as you explore it. Question marks are roads nobody has followed yet.`,
-  },
-  {
-    id: 'why-runs',
-    part: 'runs',
-    title: 'Why go out',
-    route: () => ({ screen: 'reach' }),
-    target: 'map',
-    text: () =>
-      'Runs bring home nearly everything. The pictures by each place are what it mostly gives up; dangerous places pay better and hurt more.',
+      `Runs bring home nearly everything. You know ${countOf(knownLocations(state).length, 'place', 'places').toLowerCase()}: each has a danger from 1 to 5 (dangerous places pay better and hurt more), the pictures of what it mostly gives up, and a ring that fills as you explore it. Question marks are roads nobody has followed yet.`,
   },
   {
     id: 'market',
     when: (state) => isOpen(state, 'market'),
-    part: 'runs',
+    part: 'tip',
+    on: (r) => r.screen === 'reach' && r.id === 'drive_in',
     title: 'The market',
     route: () => ({ screen: 'reach', id: 'drive_in' }),
     target: 'market',
@@ -317,6 +336,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'plan',
+    basic: true,
     part: 'runs',
     title: 'Planning a run',
     route: (state) => {
@@ -333,6 +353,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'out',
+    basic: true,
     part: 'runs',
     title: 'Out in real time',
     route: () => ({ screen: 'runs' }),
@@ -345,7 +366,8 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     id: 'lead',
     when: (state) => isOpen(state, 'lead'),
-    part: 'runs',
+    part: 'tip',
+    on: (r) => r.screen === 'plan' && r.step === 'orders',
     title: 'Leading the fights',
     route: (state) => {
       const place = easiestPlace(state);
@@ -358,9 +380,11 @@ export const TOUR_STEPS: readonly TourStep[] = [
 
   {
     id: 'radio',
-    part: 'runs',
+    part: 'tip',
+    on: (r) => r.screen === 'depot' || r.screen === 'run',
     title: 'On the radio',
     route: () => ({ screen: 'runs' }),
+    target: 'radio',
     text: () =>
       `Now and then a crew comes to a fork: a sealed door, raiders on the road. They call in with their options and wait ${Math.round(RADIO_WAIT / 60_000)} minutes for your answer. Where going further in would be a risk, they call from the deepest point too: press on for more, or come home with what they have.`,
   },
@@ -368,6 +392,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   // ---------------------------------------------------------------- building
   {
     id: 'buildings',
+    basic: true,
     part: 'building',
     title: 'Buildings',
     route: depotBuildings,
@@ -377,16 +402,18 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'posts',
-    part: 'building',
+    part: 'tip',
+    on: (r) => r.screen === 'building',
     title: 'Posts',
     route: depotBuildings,
-    target: 'buildings',
+    target: 'workers',
     text: () =>
       "People at home work a post and practice its stat every day. Change posts from a building or from someone's sheet.",
   },
   {
     id: 'build-first',
-    part: 'building',
+    part: 'tip',
+    on: (r) => r.screen === 'depot' && r.tab === 'buildings',
     title: 'What to build first',
     route: depotBuildings,
     target: 'to-build',
@@ -402,35 +429,41 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     id: 'raids',
     when: (state) => isOpen(state, 'raids'),
-    part: 'trouble',
+    part: 'tip',
+    on: (r) => r.screen === 'depot' || r.screen === 'raid',
     title: 'Raids',
     route: depot,
+    target: 'raid',
     text: () =>
       `Every few real days trouble comes, and shows first: smoke on the horizon before raiders, a cough before a fever goes round. A Watchtower may see raiders coming, in time to shore up the fence, hide stores or, with a Radio Tower, call a crew home. At the gate they wait ${Math.round(RAID_WAIT / 3_600_000)} hours for you: pay, talk, or fight.`,
   },
   {
     id: 'warband',
     when: (state) => isOpen(state, 'raids'),
-    part: 'trouble',
+    part: 'tip',
+    on: (r) => r.screen === 'depot' && r.tab === 'today',
     title: 'A warband',
-    route: () => ({ screen: 'reach' }),
-    target: 'map',
+    route: depot,
+    target: 'warband',
     text: () =>
       'Sometimes the trouble is a warband, walking in from far out for a day or two, on the map for all to see. Send a hunt to where it’s camped to strike first and break it, hold the gate when it comes, or pull everyone out of the outpost it’s after.',
   },
   {
     id: 'decisions',
     when: (state) => isOpen(state, 'decisions'),
-    part: 'trouble',
+    part: 'tip',
+    on: (r) => r.screen === 'depot' && r.tab === 'today',
     title: 'Decisions',
     route: depot,
+    target: 'dilemma',
     text: () =>
       `About once a real day something needs deciding, on the Today tab. What follows isn't written on the buttons. Leave it ${Math.round((DILEMMA_DAYS * DAY_MS) / 3_600_000)} hours and they settle it themselves, usually badly.`,
   },
   {
     id: 'character',
     when: (state) => isOpen(state, 'decisions'),
-    part: 'trouble',
+    part: 'tip',
+    on: (r, state) => r.screen === 'depot' && r.tab === undefined && leanings(state).length > 0,
     title: 'What kind of Depot',
     route: () => ({ screen: 'depot' }),
     target: 'character',
@@ -442,7 +475,8 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     id: 'vehicles',
     when: (state) => isOpen(state, 'vehicles'),
-    part: 'later',
+    part: 'tip',
+    on: (r) => r.screen === 'vehicles',
     title: 'Vehicles',
     route: () => ({ screen: 'vehicles' }),
     target: 'vehicles',
@@ -452,7 +486,8 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     id: 'further',
     when: (state) => isOpen(state, 'outposts'),
-    part: 'later',
+    part: 'tip',
+    on: (r) => r.screen === 'reach' && r.id !== undefined,
     title: 'Further out',
     route: (state) => {
       const place = easiestPlace(state);
@@ -465,20 +500,22 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     id: 'elites',
     when: (state) => Object.keys(state.elites ?? {}).length > 0,
-    part: 'later',
+    part: 'tip',
+    on: (r) => r.screen === 'reach' && r.id !== undefined,
     title: 'One of a kind',
     route: (state) => {
       const place = easiestPlace(state);
       return place ? { screen: 'reach', id: place.id } : { screen: 'reach' };
     },
-    target: 'map',
+    target: 'elite',
     text: () =>
       'Every place where there is fighting has something that owns it. Once a place is half explored, a crew may see it. Then it shows on the place with its prize, and the planner can send a crew after it.',
   },
   {
     id: 'comes-and-goes',
     when: (state) => isOpen(state, 'market'),
-    part: 'later',
+    part: 'tip',
+    on: (r, state) => r.screen === 'reach' && r.id === undefined && happeningsOn(state, state.depot.lastDay).length > 0,
     title: 'Here for a while',
     route: () => ({ screen: 'reach' }),
     target: 'map',
@@ -488,7 +525,8 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     id: 'projects',
     when: (state) => isOpen(state, 'projects'),
-    part: 'later',
+    part: 'tip',
+    on: (r) => r.screen === 'depot' && r.tab === 'projects',
     title: 'Projects',
     route: () => ({ screen: 'depot', tab: 'projects' }),
     target: 'projects',
@@ -498,16 +536,20 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     id: 'vultures',
     when: (state) => state.vultures.arrived === true,
-    part: 'later',
+    part: 'tip',
+    on: (r) => r.screen === 'reach' && r.id === undefined,
     title: 'The Vultures',
     route: () => ({ screen: 'reach' }),
     target: 'vultures',
-    text: () =>
-      `Another band of scavengers, the Vultures. Around game day ${VULTURES_ARRIVE_DAY}, about ${proseDays((VULTURES_ARRIVE_DAY * DAY_MS) / 86_400_000)} in, they set up camp nearby. Deal with them, trade with them or fight them.`,
+    text: (state) =>
+      state.vultures.arrived
+        ? 'Another band of scavengers, the Vultures, has set up camp nearby. Deal with them, trade with them or fight them.'
+        : `Another band of scavengers, the Vultures. Around game day ${VULTURES_ARRIVE_DAY}, about ${proseDays((VULTURES_ARRIVE_DAY * DAY_MS) / 86_400_000)} in, they set up camp nearby. Deal with them, trade with them or fight them.`,
   },
   {
     id: 'haven',
-    part: 'later',
+    part: 'tip',
+    on: (r) => r.screen === 'haven',
     title: 'Haven',
     // Before the broadcast there's no tab to show yet (§9.11).
     route: (state) => (state.haven ? { screen: 'haven' } : { screen: 'depot' }),
@@ -518,14 +560,15 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'done',
-    part: 'later',
+    basic: true,
+    part: 'building',
     title: "That's the tour",
     route: () => ({ screen: 'depot' }),
     // The first week's note waits until the tour is over (2.8.1), so this step hands over to it.
     text: (state) =>
       storyStep(state)
-        ? 'When you close this, a note above the yard says what to do first, one thing at a time. Settings can show this tour again.'
-        : "Send your first crew out when you're ready. Settings can show this tour again.",
+        ? 'When you close this, a note above the yard says what to do first, one thing at a time. The first time you meet anything else, a card like this says what it is.'
+        : "Send your first crew out when you're ready. The first time you meet anything else, a card like this says what it is.",
   },
 ];
 
@@ -535,9 +578,36 @@ export function tourStep(id: string | null | undefined): TourStep | undefined {
   return id ? TOUR_STEPS.find((s) => s.id === id) : undefined;
 }
 
-/** The steps for this guild: what's open in it so far (3.14.0). */
+/** The opening tour's steps for this guild: the basics, what's open in it so far (3.14.0, 3.25.1). */
 export function tourSteps(state: GameState): TourStep[] {
-  return TOUR_STEPS.filter((s) => !s.when || s.when(state));
+  return TOUR_STEPS.filter((s) => s.basic && (!s.when || s.when(state)));
+}
+
+/** The first-time tips (3.25.1): everything not in the opening tour. */
+export const TIPS: readonly TourStep[] = TOUR_STEPS.filter((s) => !s.basic);
+
+/**
+ * The tips that could show on this screen now, in order: not seen yet, for this screen, and holding. The screen
+ * shows the first whose `target` is there (or that has none).
+ */
+export function tipsFor(state: GameState, route: Route, seen: readonly string[]): TourStep[] {
+  return TIPS.filter((t) => !seen.includes(t.id) && t.on?.(route, state) && (!t.when || t.when(state)));
+}
+
+/**
+ * The tip to show now (3.25.1): the first that could show here whose thing is on the screen (`present` says
+ * whether something marked `data-tour` is), or none.
+ */
+export function tipNow(state: GameState, route: Route, seen: readonly string[], present: (target: string) => boolean): TourStep | undefined {
+  return tipsFor(state, route, seen).find((t) => !t.target || present(t.target));
+}
+
+/**
+ * Tips already seen for a device that played before tips (3.25.1): a Depot that's been going more than a real
+ * day has had the whole tour, so it isn't told it all again; a new one starts with none seen.
+ */
+export function tipsSeenAtStart(state: GameState): string[] {
+  return state.depot.lastDay > 8 ? TIPS.map((t) => t.id) : [];
 }
 
 /** The parts that have any steps for this guild. */

@@ -56,7 +56,7 @@ async function boot(): Promise<void> {
   const prefs = createPrefsStore(kv);
   const services: AppServices = {
     // A new guild starts with the tour.
-    store: createGameStore(kv, { now: () => Date.now(), newSeed: randomSeed, onNewGuild: (state) => startTour(prefs, state) }),
+    store: createGameStore(kv, { now: () => Date.now(), newSeed: randomSeed, onNewGuild: (state) => startTour(prefs, state, true) }),
     prefs,
     notifier: isNative() ? nativeNotifier() : webNotifier(),
     sound: new SoundSystem(),
