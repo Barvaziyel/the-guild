@@ -1,12 +1,13 @@
-import type { HappeningKind } from '../../engine/index.ts';
+import { getLocation, type HappeningKind } from '../../engine/index.ts';
 import type { CSSProperties, KeyboardEvent } from 'react';
 import type { GameState } from '../../engine/index.ts';
 import { navigate, useNow, usePrefs } from '../hooks.ts';
-import { crewMarker, DEPOT_SPOT, reachMap, type CrewMarker, type LabelSide, type MapNode, type MapSpot } from '../reach-map.ts';
+import { crewMarker, DEPOT_SPOT, MAP_SPOTS, reachMap, type CrewMarker, type LabelSide, type MapNode, type MapSpot } from '../reach-map.ts';
 import { joinNames } from '../runs-view.ts';
 import { mapSmokeAt, omenOf } from '../omen-view.ts';
 import { GLYPHS } from '../glyphs.ts';
 import { SEASON_GLYPHS, SEASON_NAMES, seasonNow } from '../season-view.ts';
+import { warbandOnMap } from '../warband-view.ts';
 import { HAPPENING_LOOK } from '../happenings-view.ts';
 
 /** Marker fill by danger, 1 to 5, on paper. */
@@ -62,6 +63,7 @@ export function ReachMapSvg({ state, selected, onPick, marks = {}, news }: Props
       <SeasonMark state={state} />
       <Depot />
       <Omen state={state} />
+      <WarbandMark state={state} />
       {map.nodes.map((n) => (
         <Node key={n.id} node={n} selected={n.id === selected} onPick={onPick} dot={marks[n.id] === true && n.id !== selected} fresh={newNode(n.id)} from={news?.from[n.id]} />
       ))}
@@ -214,10 +216,48 @@ function SeasonMark({ state }: { state: GameState }) {
   );
 }
 
+/**
+ * The warband (§9.17): its camp where it is, a cluster of figures under a red banner and their fires' smoke,
+ * and the road still ahead of it to what it's after, dashed in red, marching.
+ */
+function WarbandMark({ state }: { state: GameState }) {
+  const w = warbandOnMap(state);
+  if (!w) return null;
+  const spot = (id: string): { x: number; y: number } => MAP_SPOTS[id] ?? DEPOT_SPOT;
+  const at = spot(w.at);
+  const road = [at, ...w.ahead.map(spot), spot(w.target === 'depot' ? 'depot' : w.target)];
+  const d = road.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x} ${p.y}`).join(' ');
+  // Its camp just off the place, on the side away from the place's name; drawn half as big again as a mark.
+  const label = (MAP_SPOTS[w.at] ?? DEPOT_SPOT).label;
+  const x = at.x - 1;
+  const y = label === 'above' ? at.y + 9.5 : at.y - 5;
+  return (
+    <g className="map-warband" aria-label={`The warband, at ${getLocation(w.at).name}`} pointerEvents="none">
+      <path className="map-warband-road" d={d} fill="none" stroke="#a62a1e" strokeWidth={0.7} strokeDasharray="1.6 1.2" strokeLinecap="round" opacity={0.85} />
+      <g className="map-warband-camp" style={{ transformOrigin: `${x}px ${y}px` }}>
+        <g transform={`translate(${x} ${y}) scale(1.45) translate(${-x} ${-y})`}>
+        {[0, 1, 2].map((i) => (
+          <ellipse key={i} className="map-omen-puff" cx={x + 1.2} cy={y - 6} rx={1.4} ry={1} style={{ animationDelay: `-${i * 1.1}s` }} />
+        ))}
+        {[-1.6, 0, 1.6].map((dx, i) => (
+          <g key={dx} className="map-warband-man" style={{ animationDelay: `-${i * 0.25}s` }}>
+            <circle cx={x + dx} cy={y - 1.9} r={0.55} fill={INK} />
+            <path d={`M${x + dx} ${y - 1.3}v1.6M${x + dx - 0.6} ${y + 0.9}l0.6-0.6l0.6 0.6`} stroke={INK} strokeWidth={0.45} fill="none" strokeLinecap="round" />
+          </g>
+        ))}
+        <path d={`M${x + 2.6} ${y + 0.9}V${y - 4.6}`} stroke={INK} strokeWidth={0.4} />
+        <path className="map-warband-flag" d={`M${x + 2.6} ${y - 4.6}h2.6l-0.8 0.9l0.8 0.9h-2.6Z`} fill="#a62a1e" stroke={INK} strokeWidth={0.25} style={{ transformOrigin: `${x + 2.6}px ${y - 3.7}px` }} />
+        </g>
+      </g>
+    </g>
+  );
+}
+
 /** Smoke from a camp out past the Depot (§9.13): trouble on its way. */
 function Omen({ state }: { state: GameState }) {
   const omen = omenOf(state);
-  if (!omen) return null;
+  // A warband shows where it is, not as smoke by the Depot (§9.17).
+  if (!omen || state.storyteller?.kind === 'warband') return null;
   const at = mapSmokeAt(DEPOT_SPOT, omen);
   return (
     <g className={`map-omen is-${omen}`} aria-label={omen === 'vultures' ? 'Black smoke near the Depot' : 'Smoke near the Depot'}>

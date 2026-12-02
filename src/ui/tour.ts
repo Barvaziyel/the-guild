@@ -409,6 +409,16 @@ export const TOUR_STEPS: readonly TourStep[] = [
       `Every few real days trouble comes, and shows first: smoke on the horizon before raiders, a cough before a fever goes round. A Watchtower may see raiders coming, in time to shore up the fence, hide stores or, with a Radio Tower, call a crew home. At the gate they wait ${Math.round(RAID_WAIT / 3_600_000)} hours for you: pay, talk, or fight.`,
   },
   {
+    id: 'warband',
+    when: (state) => isOpen(state, 'raids'),
+    part: 'trouble',
+    title: 'A warband',
+    route: () => ({ screen: 'reach' }),
+    target: 'map',
+    text: () =>
+      'Sometimes the trouble is a warband, walking in from far out for a day or two, on the map for all to see. Send a hunt to where it’s camped to strike first and break it, hold the gate when it comes, or pull everyone out of the outpost it’s after.',
+  },
+  {
     id: 'decisions',
     when: (state) => isOpen(state, 'decisions'),
     part: 'trouble',

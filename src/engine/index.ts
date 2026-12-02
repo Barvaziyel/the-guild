@@ -43,3 +43,4 @@ export * from './market.ts';
 export * from './character.ts';
 export * from './seasons.ts';
 export * from './happenings.ts';
+export * from './warband.ts';

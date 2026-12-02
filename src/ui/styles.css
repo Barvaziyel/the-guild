@@ -9487,3 +9487,126 @@ button.camp-offer {
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------- the warband (§9.17, 3.25.0) */
+
+.warband-card {
+  animation: watch-line-in 420ms ease-out both;
+}
+
+.warband-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.warband-glyph {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: #d4604f;
+  animation: character-stamp 520ms cubic-bezier(0.2, 1.6, 0.4, 1) 200ms both;
+}
+
+.warband-road {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0;
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.warband-road li {
+  display: flex;
+  align-items: center;
+  color: var(--bone-2);
+  font-size: 0.9rem;
+}
+
+.warband-road li + li::before {
+  content: '';
+  width: 1.2rem;
+  height: 0;
+  margin: 0 0.3rem;
+  border-top: 2px dashed rgba(212, 96, 79, 0.7);
+  animation: warband-march 1.2s linear infinite;
+}
+
+.warband-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.3rem;
+  border: 2px solid rgba(212, 96, 79, 0.7);
+  border-radius: 50%;
+}
+
+.warband-road li.is-passed {
+  opacity: 0.5;
+}
+
+.warband-road li.is-here {
+  color: var(--bone);
+  font-weight: 700;
+}
+
+.warband-road li.is-here .warband-dot {
+  background: #d4604f;
+  animation: warband-here 1s ease-in-out infinite alternate;
+}
+
+.warband-road li.is-target {
+  color: var(--bone);
+}
+
+@keyframes warband-march {
+  from { border-top-color: rgba(212, 96, 79, 0.3); }
+  to { border-top-color: rgba(212, 96, 79, 0.9); }
+}
+
+@keyframes warband-here {
+  from { transform: scale(0.85); }
+  to { transform: scale(1.25); }
+}
+
+.map-warband-road {
+  animation: map-warband-road 1.4s linear infinite;
+}
+
+@keyframes map-warband-road {
+  to { stroke-dashoffset: -5.6; }
+}
+
+.map-warband-camp {
+  animation: map-happening-in 520ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.map-warband-man {
+  animation: map-warband-man 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes map-warband-man {
+  from { transform: translateY(0); }
+  to { transform: translateY(-0.35px); }
+}
+
+.map-warband-flag {
+  animation: map-warband-flag 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes map-warband-flag {
+  from { transform: skewY(-4deg); }
+  to { transform: skewY(4deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .warband-card,
+  .warband-glyph,
+  .warband-road li + li::before,
+  .warband-road li.is-here .warband-dot,
+  .map-warband-road,
+  .map-warband-camp,
+  .map-warband-man,
+  .map-warband-flag {
+    animation: none;
+  }
+}

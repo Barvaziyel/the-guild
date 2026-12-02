@@ -2,6 +2,7 @@
  * Simulates a whole run at the moment of departure. The result is fixed from
  * then on; the UI only reveals it as time passes. See docs/DESIGN.md section 7.
  */
+import { warbandBeat } from './warband.ts';
 import { roadColdOn } from '../seasons.ts';
 import { addChronicle } from '../chronicle.ts';
 import {
@@ -796,6 +797,11 @@ export function simulateRun(state: GameState, plan: RunPlan, seed: string, depar
       firstFight(sim);
       endBeat(sim, 'combat');
       previous = 'combat';
+    } else if (plan.warband && i === 0) {
+      // The warband, where it's camped (§9.17): they find it first, and strike first.
+      warbandBeat(sim);
+      endBeat(sim, 'combat');
+      previous = 'combat';
     } else if (sim.happening && !sim.happening.reached && i === Math.min(1, middle - 1)) {
       // What they came for (§9.16): the convoy, the herd, the camp, on the second stretch.
       happeningBeat(sim);
@@ -967,6 +973,7 @@ export function simulateRun(state: GameState, plan: RunPlan, seed: string, depar
       events: sim.events,
       nemeses: nemesisNewsList(sim),
       ...(elite && eliteNewsMatters(elite.news, outcome) ? { elites: [eliteNewsHome(elite.news, outcome)] } : {}),
+      ...(sim.warbandNews ? { warband: sim.warbandNews } : {}),
       ...(sim.happening || sim.happeningNews ? { happenings: [...(sim.happening ? [{ id: sim.happening.h.id, reached: sim.happening.reached === true }] : []), ...(sim.happeningNews ?? [])] } : {}),
       ...(outcome !== 'lost' && partsSeen.length > 0 ? { parts: partsSeen } : {}),
       ...(vehicleNews.length > 0 ? { vehicles: vehicleNews } : {}),

@@ -1,4 +1,5 @@
 import { EliteCard } from '../components/EliteCard.tsx';
+import { warbandPlaceCard } from '../warband-view.ts';
 import { HappeningCard } from '../components/HappeningCard.tsx';
 import { happeningCards, happeningTags } from '../happenings-view.ts';
 import { eliteCard, eliteTag } from '../elites-view.ts';
@@ -356,7 +357,7 @@ function About({ state, id }: { state: GameState; id: string }) {
           {vulturePlaceLine(state, id)}
         </button>
       )}
-      {happeningCards(state, id, Date.now()).map((card) => (
+      {[...(warbandPlaceCard(state, id, Date.now()) ? [warbandPlaceCard(state, id, Date.now())!] : []), ...happeningCards(state, id, Date.now())].map((card) => (
         <HappeningCard key={card.id} card={card} />
       ))}
       {elite && <EliteCard card={elite} />}

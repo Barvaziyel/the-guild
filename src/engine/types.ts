@@ -419,6 +419,8 @@ export interface RunPlan {
   happening?: string;
   /** Which of a traders' camp's offers to buy (§9.16): its price goes in the packs. */
   buy?: number;
+  /** A hunt that goes after the warband where it's camped (§9.17, 3.25.0), set by `startRun`. */
+  warband?: string;
 }
 
 /** What a trade run takes to the market and what it brings back (§7.14). */
@@ -724,6 +726,8 @@ export interface RunSummary {
   vultures?: VultureNews;
   /** What came of the Reach's comings and goings (§9.16, 3.24.0): a convoy, a herd or a camp gone for, a nest burnt out. */
   happenings?: HappeningNews[];
+  /** The warband met on the road (§9.17, 3.25.0). */
+  warband?: WarbandNews;
   /** What the crew turned up about Haven (§9.11). */
   haven?: HavenNews;
   /** The road east (§9.12): how it ended at the gate. */
@@ -1328,7 +1332,7 @@ export interface DepotState {
  * that shows how it went, until the next one.
  */
 /** Who comes (§9.8): raiders, the Vultures, or the Reach's other bands. */
-export type RaidBand = 'raiders' | 'vultures' | 'ferals' | 'hollows' | 'scrapbots';
+export type RaidBand = 'raiders' | 'vultures' | 'ferals' | 'hollows' | 'scrapbots' | 'warband';
 
 /** What raiders came for in particular (§9.8). `missing`: it wasn't there when they came. */
 export type RaidWant = (
@@ -1612,7 +1616,7 @@ export interface Want {
 export type GameDifficulty = 'gentle' | 'standard' | 'hard';
 
 /** A crisis the storyteller sends: raiders at the gate, the Vultures at it, or a fever that goes round the Depot. */
-export type CrisisKind = 'raiders' | 'vultures' | 'fever';
+export type CrisisKind = 'raiders' | 'vultures' | 'fever' | 'warband';
 
 export interface StorytellerState {
   /** The game day the next crisis comes. */
@@ -1626,4 +1630,33 @@ export interface StorytellerState {
   count: number;
   /** A fever going round: until this day, catching. */
   fever?: { until: number };
+  /** A warband on the road (§9.17, 3.25.0). */
+  warband?: Warband;
+}
+
+/**
+ * A warband walking the Reach's roads toward the Depot or one of its outposts (§9.17, 3.25.0), one of the
+ * storyteller's troubles: met on the road and broken, it never comes; otherwise it's a raid when it gets there.
+ */
+export interface Warband {
+  id: string;
+  /** What it's after: the Depot, or an outpost (its place). */
+  target: 'depot' | string;
+  /** The places it walks through, from far out to the last before its target. */
+  path: string[];
+  /** The game day it set out, and the one it gets there. */
+  start: number;
+  arrive: number;
+  /** The place the news last said it had reached. */
+  at?: string;
+  /** Broken on the road by a crew (the run's id). */
+  broken?: string;
+  /** Everyone pulled out of the outpost it's after. */
+  pulledOut?: true;
+}
+
+/** What a crew that met the warband brings home (§9.17). */
+export interface WarbandNews {
+  id: string;
+  broken: boolean;
 }
