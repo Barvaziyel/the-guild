@@ -48,6 +48,8 @@ import { findAnySurvivor } from '../view.ts';
 import { TRADE_JOB } from '../market-view.ts';
 import { PlacePicture } from '../components/Art.tsx';
 import { RunWatch } from '../components/RunWatch.tsx';
+import { BestMoment } from '../components/BestMoment.tsx';
+import { MOMENT_WORDS } from '../moment-view.ts';
 import { momentNow, trailMarks } from '../watch-view.ts';
 import { beatIconSvg } from '../../scene/index.ts';
 import { Homecoming } from '../components/Homecoming.tsx';
@@ -198,6 +200,12 @@ function Report({ state, report }: { state: GameState; report: RunReport }) {
   useEffect(() => {
     if (!report.read) store.update((s) => markReportRead(s, report.id));
   }, [report.id, report.read, store]);
+  // ...after the run's biggest moment, the first thing it shows (3.21.0), which can be watched again.
+  const [moment, setMoment] = useState(() => fresh && report.best !== undefined);
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [moment]);
+  if (moment) return <BestMoment state={state} report={report} onDone={() => setMoment(false)} />;
 
   const loc = getLocation(report.plan.locationId);
   const s = report.summary;
@@ -222,6 +230,11 @@ function Report({ state, report }: { state: GameState; report: RunReport }) {
         <h2 className={`plan-title outcome-${haven ? (s.havenEnd!.won ? 'good' : 'bad') : tone}`}>{haven ? haven.headline : outcomeHeadline(s.outcome, loc.name)}</h2>
         <p className="place-facts">{ordersLine(report.plan)}</p>
         <CrewStrip crew={crew} faded={dead} />
+        {report.best && (
+          <button type="button" className="btn btn-small moment-again" onClick={() => setMoment(true)}>
+            <span aria-hidden="true">▶</span> {MOMENT_WORDS[report.best.kind]}
+          </button>
+        )}
       </header>
 
       <section className="panel report-summary" aria-label="Summary">

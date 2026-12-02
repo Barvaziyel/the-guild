@@ -32,3 +32,4 @@ export { attackKind, enemyNames, movesFor, type FightAct, type FightActKind, typ
 export type { GoalView } from './goals.ts';
 export { eliteProblem, eliteSightShown, eliteStatus, nextEliteSight, seenEliteSight, type EliteStatus } from './elites.ts';
 export type { EnemyIntentKind } from './combat.ts';
+export { bestMoment, keyAct, momentOf } from './moments.ts';

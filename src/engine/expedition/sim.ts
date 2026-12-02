@@ -91,6 +91,7 @@ import {
   simBonus,
   simDay,
   standing,
+  noteMarks,
   startBeat,
   startingRerolls,
   stress,
@@ -831,7 +832,10 @@ export function simulateRun(state: GameState, plan: RunPlan, seed: string, depar
   if (haven?.lead?.found) {
     startBeat(sim, 'discovery', 'For Haven');
     const clue = getClue(haven.lead.clue);
-    say(sim, findLine(clue, alive(sim).find((m) => m.s.id === haven.lead!.by)!.s), { tone: 'good' });
+    const found = findLine(clue, alive(sim).find((m) => m.s.id === haven.lead!.by)!.s);
+    say(sim, found, { tone: 'good' });
+    // A run's biggest moment, most likely (3.21.0); Haven's finds are filed at home, not in the Chronicle out here.
+    sim.beats.at(-1)!.marks = [{ who: haven.lead.by!, text: found, tags: ['haven', 'clue'] }];
     // What it says, and where it points (Aviel, 2.9.1: "it should be very clear... what the clue says... what's the next clue that it leads to").
     say(sim, clue.text);
     const next = pointsLine(state, clue.id);
@@ -904,6 +908,8 @@ export function simulateRun(state: GameState, plan: RunPlan, seed: string, depar
   const scoutedAhead = plan.job === 'scout' && outcome === 'completed' && planDepth(plan) < DEPTHS && partAt(plan.locationId, planDepth(plan) + 1) ? [planDepth(plan) + 1] : [];
   const partsSeen = [...new Set([...(sim.parts ?? []), ...scoutedAhead])].sort((a, b) => a - b);
 
+  // The last beat's marks (3.21.0).
+  noteMarks(sim);
   const highlights: RunHighlight[] = [];
   for (const m of sim.members) {
     for (const entry of m.s.chronicle.slice(m.chronicleStart)) highlights.push({ survivorId: m.s.id, text: entry.text });
