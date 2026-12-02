@@ -1463,7 +1463,7 @@ Step 10 of §15, in two: the seasons (10a, this), then things on the map that co
   - a card under the yard: the season, when the next comes ("Winter comes in 3 days, at 9:40 AM."), and what it does as tags; a little of it falling across the card. A season that has turned since the last look is a dot on the yard and is stamped down when the card comes into sight;
   - the season's picture by the day in the header, and on the Reach's map in the corner, snow or leaves falling over the page;
   - a flooded place: waves under it on the map, *Flooded* in the Reach's list;
-  - the air: winter's wind and nothing singing, spring's birds (rain while a road's flooded: a new loop, `amb-rain`), summer's insects by day, autumn windier.
+  - the air: winter's wind and nothing singing, spring's birds (rain while a road's flooded: `amb-rain`, real rain on a tin roof, from Pixabay), summer's insects by day, autumn windier.
 - **Its dice are its own** (`season:`).
 
 ## 10. Recruitment
