@@ -9,7 +9,7 @@
  * where the model puts them.
  */
 import { hash } from './draw.ts';
-import { figureScale, walker } from './figures.ts';
+import { figureScale, headTop, walker } from './figures.ts';
 import { GATE, PARKING_X, W, Y, type Spot } from './layout.ts';
 import type { DayPhase, FigureLook, YardPerson, YardTrip } from './model.ts';
 import { vehicle } from './vehicles.ts';
@@ -169,7 +169,7 @@ export function errandMotion(person: YardPerson, spot: Spot, e: Errand, clock: n
     { t: leave + 0.001, css: 'opacity:0' },
     { t: total, css: 'opacity:0' },
   ];
-  const delay = -(((clock / 1000) + (hash(k) % 97)) % total);
+  const delay = errandDelay(person, e, clock);
   const run = (cls: string): string => `.yard .${k}-${cls}{animation:${k}-${cls} ${total}s linear ${delay.toFixed(2)}s infinite}`;
   const css = keyframes(`${k}-w`, walkerFrames, total) + keyframes(`${k}-h`, home, total) + keyframes(`${k}-s`, stand, total) + run('w') + run('h') + run('s');
   // At the far end they stand and look back the way they came.
@@ -184,6 +184,64 @@ export function errandMotion(person: YardPerson, spot: Spot, e: Errand, clock: n
     ],
     homeClass: `${k}-h`,
   };
+}
+
+/** Where in its cycle an errand is at `clock`, as a (negative) animation delay: a drawing made later picks up where it was. */
+function errandDelay(person: YardPerson, e: Errand, clock: number): number {
+  const k = `ye${hash(person.id).toString(36)}`;
+  return -(((clock / 1000) + (hash(k) % 97)) % e.cycle);
+}
+
+/** A point on a track, and how to get from it to the next. */
+export interface TrackPoint {
+  t: number;
+  x: number;
+  y: number;
+  ease?: string;
+}
+
+/** Where something goes over a repeating cycle, in step with a motion of the yard's. */
+export interface Track {
+  total: number;
+  delay: number;
+  points: TrackPoint[];
+}
+
+/**
+ * Where the top of someone's head is over an errand's cycle (3.19.0), in step with their walk: at home over their
+ * figure there (`home`), along the way and at the far end over the walker. A bubble over them follows it.
+ */
+export function errandTrack(person: YardPerson, spot: Spot, e: Errand, clock: number, home: Point): Track {
+  const top = headTop('walk', person.look, 1).dy;
+  const points: TrackPoint[] = [
+    { t: 0, ...home },
+    { t: e.start, ...home },
+  ];
+  let t = e.start;
+  const legs = (path: readonly Point[]): void => {
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1]!;
+      const b = path[i]!;
+      const ease = path.length === 2 ? EASE_BOTH : i === 1 ? EASE_IN : i === path.length - 1 ? EASE_OUT : 'linear';
+      points.push({ t: t + 0.001, x: a.x, y: a.y + top, ease });
+      t += Math.hypot(b.x - a.x, b.y - a.y) / e.speed;
+      points.push({ t, x: b.x, y: b.y + top });
+    }
+  };
+  legs(e.path);
+  t += e.pause;
+  legs([...e.path].reverse());
+  points.push({ t: t + 0.001, ...home }, { t: e.cycle, ...home });
+  return { total: e.cycle, delay: errandDelay(person, e, clock), points };
+}
+
+/** Keyframes for a track, each point placed by `css`, with its easing to the next. */
+export function trackKeyframes(name: string, track: Track, css: (p: TrackPoint) => string): string {
+  return keyframes(
+    name,
+    track.points.map((p) => ({ t: p.t, css: `${css(p)}${p.ease ? `;animation-timing-function:${p.ease}` : ''}` })),
+    track.total,
+  );
 }
 
 /** Standing still at the far end: a walker whose legs don't move. */
