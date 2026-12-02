@@ -121,11 +121,13 @@ function leadKnown(state: GameState, clue: HavenClue): boolean {
 
 /** The leads: clues the guild can go after now, at places it knows of, in the file's order. */
 export function havenLeads(state: GameState): HavenClue[] {
+  if (havenWaits(state)) return [];
   return HAVEN_CLUES.filter((c) => clueOpen(state, c) && leadKnown(state, c));
 }
 
 /** Leads open but at places nobody has found yet: never named, but there's more out there. */
 export function hiddenLeads(state: GameState): number {
+  if (havenWaits(state)) return 0;
   return HAVEN_CLUES.filter((c) => clueOpen(state, c) && !leadKnown(state, c)).length;
 }
 
@@ -159,9 +161,22 @@ export function leadAt(state: GameState, locationId: string, depth: number): Hav
   return havenLeads(state).find((c) => c.where.kind === 'run' && c.where.locationId === locationId && c.where.depth <= depth);
 }
 
+/**
+ * Haven waits for the unlock (§16, 3.26.0): the broadcast has been heard, and the game isn't bought. Nothing more of
+ * Haven comes until it is.
+ */
+export function havenWaits(state: GameState): boolean {
+  return state.locked === true && state.haven !== undefined;
+}
+
+/** The game is bought (or was started before the lock): Haven goes on from where it waited. */
+export function unlockHaven(state: GameState): void {
+  delete state.locked;
+}
+
 /** A building clue whose building is up: the player can work it out. */
 export function clueReady(state: GameState, clue: HavenClue): boolean {
-  if (clue.where.kind !== 'build' || !clueOpen(state, clue)) return false;
+  if (havenWaits(state) || clue.where.kind !== 'build' || !clueOpen(state, clue)) return false;
   return (state.buildings[clue.where.building] ?? 0) >= clue.where.level;
 }
 
@@ -231,7 +246,7 @@ export interface RunHaven {
 }
 
 export function runHaven(state: GameState, plan: RunPlan, departAt: number): RunHaven | undefined {
-  if (!state.haven) return undefined;
+  if (!state.haven || havenWaits(state)) return undefined;
   const clue = leadAt(state, plan.locationId, planDepth(plan));
   const day = dayAt(state, departAt);
   return {
@@ -335,7 +350,7 @@ export function traderHint(state: GameState, day: number): HavenHeard | undefine
 }
 
 function maybeHint(state: GameState, from: HavenHintSource, day: number, chance: number, seed: string, person?: Survivor): HavenHeard | undefined {
-  if (!state.haven || !hintDue(state, day)) return undefined;
+  if (!state.haven || havenWaits(state) || !hintDue(state, day)) return undefined;
   const pool = hintsFrom(state, from);
   if (pool.length === 0) return undefined;
   const rng = new Rng(`haven:${state.seed}:${seed}`);
@@ -361,6 +376,7 @@ export function playHavenDay(state: GameState, day: number): void {
     addGuildLog(state, day, `On the radio, a woman’s voice, calm and clear: “${HAVEN_BROADCAST}” It comes again every hour. Nobody here has heard of Haven.`, ['haven']);
     return;
   }
+  if (havenWaits(state)) return;
   if (playDreamer(state, day)) return;
   const rng = new Rng(`haven:${state.seed}:day:${day}`);
   if (!clueFound(state, HAVEN_VULTURES.id) && HAVEN_VULTURES.after.every((id) => clueFound(state, id)) && state.vultures.arrived && rng.chance(HAVEN_VULTURES_CHANCE)) {

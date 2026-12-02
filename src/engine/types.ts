@@ -1510,6 +1510,12 @@ export interface GameState {
   openedSeen?: SystemId[];
   /** Haven (§9.11), from the broadcast on. Missing before it. */
   haven?: HavenState;
+  /**
+   * Haven waits for the unlock (§16, 3.26.0): set on a player's new guild, gone once the game is bought (`unlockHaven`).
+   * Until then, from the broadcast on, nothing more of Haven comes: no leads, hints, clues worked out or the one who
+   * goes. The first week and the broadcast are free. Missing (open) in a guild from before 3.26.0, and in tests.
+   */
+  locked?: boolean;
   /** Someone one of the Depot lost, who went east (3.17.0, step 5). Missing until the Depot learns of it, and in guilds from before it. */
   lost?: LostOne;
   /** The market at the Drive-In (§7.14, 3.4.0). Missing until the guild first trades there. */

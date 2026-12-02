@@ -4,6 +4,7 @@
  *   npm run apk              builds out/the-depot-<version>.apk
  *   npm run apk -- --install also installs it on a phone plugged in over USB
  *   npm run apk -- --debug   a debug build instead (no signing key needed)
+ *   npm run apk -- --play    sells the unlock through Google Play (3.26.0); without it, it's free in the build
  *
  * Steps: check Java 21 and the Android SDK, build the web app, copy it into
  * the Android project (cap sync), run Gradle, and copy the APK to out/.
@@ -21,6 +22,7 @@ const isWindows = process.platform === 'win32';
 const args = new Set(process.argv.slice(2));
 const debug = args.has('--debug');
 const install = args.has('--install');
+const play = args.has('--play');
 
 function fail(message: string): never {
   console.error(`\n${message}`);
@@ -70,7 +72,8 @@ if (!debug) {
 
 // ---------------------------------------------------------------- build
 
-run('npm', ['run', 'build'], { cwd: root });
+// For the store, the unlock is sold through Google Play; any other build has the stand-in, where it's free (§16).
+run('npm', ['run', 'build'], { cwd: root, env: { ...process.env, ...(play ? { VITE_STORE: 'play' } : {}) } });
 run('npx', ['cap', 'sync', 'android'], { cwd: root });
 
 const gradlew = isWindows ? 'gradlew.bat' : './gradlew';
@@ -85,7 +88,7 @@ if (!existsSync(built)) fail(`Gradle finished but ${built} isn't there.`);
 
 const version = (JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string }).version;
 mkdirSync(join(root, 'out'), { recursive: true });
-const apk = join(root, 'out', `the-depot-${version}${debug ? '-debug' : ''}.apk`);
+const apk = join(root, 'out', `the-depot-${version}${play ? '-play' : ''}${debug ? '-debug' : ''}.apk`);
 copyFileSync(built, apk);
 console.log(`\nBuilt ${apk} (${(statSync(apk).size / 1024 / 1024).toFixed(1)} MB).`);
 

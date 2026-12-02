@@ -8,6 +8,7 @@
 import {
   CORNERS,
   happeningsOn,
+  havenWaits,
   leanings,
   DAY_MS,
   cornersLeft,
@@ -550,6 +551,8 @@ export const TOUR_STEPS: readonly TourStep[] = [
     id: 'haven',
     part: 'tip',
     on: (r) => r.screen === 'haven',
+    // While Haven waits for the unlock (3.26.0), the tab says so itself.
+    when: (state) => !havenWaits(state),
     title: 'Haven',
     // Before the broadcast there's no tab to show yet (§9.11).
     route: (state) => (state.haven ? { screen: 'haven' } : { screen: 'depot' }),
