@@ -18,6 +18,9 @@ import { createGameStore, randomSeed } from './store.ts';
 import { startTour } from './components/TourCard.tsx';
 import { SoundSystem } from './audio.ts';
 import { playShop, standinShop, type Shop } from './purchase.ts';
+import { cloudApi, createCloudSync } from './cloud.ts';
+import { CLOUD_URL } from './cloud-url.ts';
+import { serialize } from '../engine/index.ts';
 
 /** A build for the store sells the unlock through Google Play (`npm run apk -- --play`); any other has the stand-in. */
 const FOR_THE_STORE = (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_STORE === 'play';
@@ -64,15 +67,28 @@ async function boot(): Promise<void> {
     flush = mirror.flush;
   }
   const prefs = createPrefsStore(kv);
+  // A new guild starts with the tour.
+  const store = createGameStore(kv, { now: () => Date.now(), newSeed: randomSeed, onNewGuild: (state) => startTour(prefs, state, true) });
   const services: AppServices = {
-    // A new guild starts with the tour.
-    store: createGameStore(kv, { now: () => Date.now(), newSeed: randomSeed, onNewGuild: (state) => startTour(prefs, state, true) }),
+    store,
     prefs,
     notifier: isNative() ? nativeNotifier() : webNotifier(),
     sound: new SoundSystem(),
     disk,
     // On the phone, not in the save: the unlock is the player's, whichever Depot they're playing.
     shop: await makeShop(device),
+    // Off until the player turns it on (§16, 3.27.0); the code lives on the phone, not in the save.
+    cloud: CLOUD_URL
+      ? createCloudSync({
+          kv: device,
+          api: cloudApi(CLOUD_URL),
+          save: () => {
+            const snap = store.getSnapshot();
+            return snap.status === 'ready' ? serialize(snap.state) : null;
+          },
+          now: () => Date.now(),
+        })
+      : null,
   };
 
   setupNative(services.sound, flush);

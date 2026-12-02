@@ -1,7 +1,7 @@
 {
   "name": "the-depot",
   "private": true,
-  "version": "3.26.0",
+  "version": "3.27.0",
   "description": "A post-apocalyptic scavenger-guild management game for Android.",
   "type": "module",
   "engines": {
@@ -11,7 +11,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test \"src/**/*.test.ts\"",
+    "test": "node --test \"src/**/*.test.ts\" \"cloud/**/*.test.ts\"",
     "typecheck": "tsc --noEmit && tsc --noEmit -p src/ui",
     "check": "npm run typecheck && npm test && npm run build",
     "sample": "node scripts/sample.ts",
@@ -23,7 +23,8 @@
     "apk": "node scripts/apk.ts",
     "apk:install": "node scripts/apk.ts --install",
     "android:sync": "vite build && cap sync android",
-    "android:open": "cap open android"
+    "android:open": "cap open android",
+    "cloud:deploy": "node scripts/cloud.ts"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.0",

@@ -8,6 +8,7 @@ import { seeGear, seenFor, type Seen } from './attention-view.ts';
 import { DEFAULT_ROUTE, parseRoute, routeHash, type Route } from './route.ts';
 import type { GameStore, Snapshot } from './store.ts';
 import type { Shop } from './purchase.ts';
+import { SYNC_EVERY_MS, type CloudStatus, type CloudSync } from './cloud.ts';
 import type { Disk } from './save-disk.ts';
 
 export interface AppServices {
@@ -19,6 +20,8 @@ export interface AppServices {
   disk: Disk | null;
   /** Where the unlock is bought (§16, 3.26.0): Google Play in a build for the store, else the stand-in. */
   shop: Shop;
+  /** Cloud saves (§16, 3.27.0), once the server is deployed (`cloud-url.ts`); none before. */
+  cloud: CloudSync | null;
 }
 
 export const ServicesContext = createContext<AppServices | null>(null);
@@ -272,4 +275,33 @@ export function useOwnedUnlock(state: GameState | null): void {
       live = false;
     };
   }, [locked, shop, store]);
+}
+
+/** Cloud saves keep up while the game is open (3.27.0): every couple of minutes, and whenever it's put away. */
+export function useCloudSync(): void {
+  const { cloud } = useServices();
+  useEffect(() => {
+    if (!cloud) return;
+    const go = (): void => void cloud.sync();
+    const away = (): void => {
+      if (document.visibilityState === 'hidden') go();
+    };
+    go();
+    const every = window.setInterval(go, SYNC_EVERY_MS);
+    document.addEventListener('visibilitychange', away);
+    return () => {
+      window.clearInterval(every);
+      document.removeEventListener('visibilitychange', away);
+    };
+  }, [cloud]);
+}
+
+const OFF: CloudStatus = { kind: 'off' };
+/** How cloud saves stand, kept current. */
+export function useCloudStatus(): CloudStatus {
+  const { cloud } = useServices();
+  return useSyncExternalStore(
+    (l) => cloud?.subscribe(l) ?? (() => undefined),
+    () => cloud?.status() ?? OFF,
+  );
 }

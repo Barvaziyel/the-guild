@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { SAVE_VERSION, dayAt, serialize, setDifficulty, type GameState } from '../../engine/index.ts';
 import { Segmented } from '../components/Choices.tsx';
+import { CloudSettings } from '../components/Cloud.tsx';
 import { ConfirmButton } from '../components/Confirm.tsx';
 import { startTour } from '../components/TourCard.tsx';
 import { usePrefs, useServices } from '../hooks.ts';
@@ -30,6 +31,7 @@ export function Settings({ state, now, day }: Props) {
       <SoundSettings />
       <TourSettings state={state} />
       <SaveSettings state={state} now={now} day={day} />
+      <CloudSettings state={state} />
       <DeveloperSettings />
       <About />
     </section>
