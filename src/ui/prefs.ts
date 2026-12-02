@@ -3,6 +3,7 @@
  * not part of the save).
  */
 import type { Seen } from './attention-view.ts';
+import type { TextSize } from './look.ts';
 import type { KeyValueStore } from './persist.ts';
 
 export interface Prefs {
@@ -28,6 +29,10 @@ export interface Prefs {
   ambienceVolume: number;
   /** A short buzz of the phone when someone in a fight is hit hard or goes down. */
   buzz: boolean;
+  /** How big the text is (3.28.0, `look.ts`). */
+  textSize: TextSize;
+  /** Lighter graphics (3.28.0): what loops forever stands still, for an old phone and its battery. */
+  lighter: boolean;
   /** What the player has looked at, so the red dots mark only what's new (3.5.0; `attention-view.ts`). */
   seen?: Seen;
 }
@@ -44,6 +49,8 @@ const DEFAULT_PREFS: Prefs = {
   effectsVolume: 0.8,
   ambienceVolume: 0.5,
   buzz: true,
+  textSize: 'normal',
+  lighter: false,
 };
 
 export interface PrefsStore {

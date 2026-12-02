@@ -11,19 +11,19 @@
   --line: #475c55;
   --bone: #efe6d2;
   --bone-2: #c3bfae;
-  --bone-3: #9aa79f;
+  --bone-3: #9daaa2;
   --paper: #eadfc8;
   --ink: #2b2420;
   --ink-2: #5e5046;
-  --rust: #a64d27;
-  --rust-hi: #df9065;
+  --rust: #9e4925;
+  --rust-hi: #e0956c;
   --sage: #a3c299;
   --ochre: #d8b66c;
-  --blood: #b2453a;
+  --blood: #ae4339;
   --blood-hi: #ec8f80;
   /* The red dot: something new or waiting (3.5.0). */
   --dot: #e8473a;
-  --teal: #86aea4;
+  --teal: #87afa5;
 
   --stencil: 'Big Shoulders Stencil Variable', 'Arial Narrow', sans-serif;
   --text: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
@@ -4879,6 +4879,7 @@ p.is-bad {
 
 .orders-panel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
   padding-top: 0.75rem;
   padding-bottom: 0.75rem;
@@ -4890,7 +4891,9 @@ p.is-bad {
 
 .seg {
   display: grid;
-  grid-template-columns: 5rem 1fr;
+  /* minmax: at the largest text a row of options wraps instead of pushing out past the screen (3.28.0). */
+  grid-template-columns: 5rem minmax(0, 1fr);
+  min-width: 0;
   column-gap: 0.5rem;
   align-items: center;
 }
@@ -4953,7 +4956,8 @@ p.is-bad {
 
 .orders-supplies {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* Side by side, or one over the other when the text is large (3.28.0). */
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
   gap: 0.5rem;
 }
 
@@ -9815,4 +9819,24 @@ button.camp-offer {
   .opening-bring {
     animation: none;
   }
+}
+
+/* ---------------------------------------------------------------- lighter graphics (3.28.0) */
+
+/*
+ * What loops forever stands still: the yard's people at work and on errands, its smoke, fire and weather, the map's
+ * falling season and the season card's. A one-off move (a card dropping in, a stamp) still plays. The yard also
+ * stands still while it's scrolled out of sight (`.is-away`), for everyone.
+ */
+.is-lighter .yard *,
+.is-lighter .reach-map *,
+.is-lighter .season-falling i,
+.yard-scene.is-away * {
+  animation-play-state: paused !important;
+}
+
+.is-lighter .yard-weather,
+.is-lighter .season-falling,
+.is-lighter .map-season-fall {
+  display: none;
 }

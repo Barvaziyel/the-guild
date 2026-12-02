@@ -1,7 +1,7 @@
 {
   "name": "the-depot",
   "private": true,
-  "version": "3.27.0",
+  "version": "3.28.0",
   "description": "A post-apocalyptic scavenger-guild management game for Android.",
   "type": "module",
   "engines": {

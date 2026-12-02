@@ -1,6 +1,7 @@
 /** React glue: the game store, preferences, the clock and hash navigation. */
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import { unlockHaven, type GameState } from '../engine/index.ts';
+import { lookClasses, rootFontSize } from './look.ts';
 import type { SoundSystem } from './audio.ts';
 import type { Notifier } from './notify.ts';
 import type { Prefs, PrefsStore } from './prefs.ts';
@@ -304,4 +305,15 @@ export function useCloudStatus(): CloudStatus {
     (l) => cloud?.subscribe(l) ?? (() => undefined),
     () => cloud?.status() ?? OFF,
   );
+}
+
+/** How the game looks on this phone (3.28.0): the text size on the root, and lighter graphics as a class there. */
+export function useLook(): void {
+  const { textSize, lighter } = usePrefs();
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.fontSize = rootFontSize(textSize);
+    const classes = lookClasses({ lighter });
+    root.classList.toggle('is-lighter', classes.includes('is-lighter'));
+  }, [textSize, lighter]);
 }
