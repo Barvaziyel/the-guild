@@ -14,6 +14,7 @@ import { actCues, endCue } from "../sound-view.ts";
 import {
   FRAME_MS,
   roundFrames,
+  voiceFrames,
   stageModel,
   type StageFrame,
   type StageOrders,
@@ -65,7 +66,7 @@ export function BattleStage({
     if (played.current === view) return;
     const from = before ?? played.current;
     played.current = view;
-    const next = from && !reducedMotion() ? roundFrames(from, view) : [];
+    const next = from && !reducedMotion() ? voiceFrames(state, roundFrames(from, view), seed) : [];
     setFrames(next);
     setStep(0);
   }, [view, before]);

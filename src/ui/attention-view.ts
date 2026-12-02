@@ -47,6 +47,8 @@ export interface Seen {
   built?: Record<string, number>;
   /** The supplies when the header last showed them (3.7.0): opening the game, they count to what's there now. */
   stores?: Record<string, number>;
+  /** Wants seen on the Today tab (3.19.0): a new one is a dot there and on whoever wants it. Missing on marks from before. */
+  wants?: string[];
 }
 
 /** A stress at which someone is close to breaking: a dot on them. */
@@ -68,6 +70,7 @@ export function baselineSeen(state: GameState): Seen {
     mapped: mappedNow(state),
     built: { ...state.buildings },
     stores: { ...state.resources },
+    wants: (state.wants ?? []).map((w) => w.id),
   };
 }
 
@@ -144,7 +147,19 @@ export function seenFor(state: GameState, seen: Seen | undefined): Seen {
   return seen.newsKey === undefined ? { ...seen, newsKey: latestNews(state) } : seen;
 }
 
+/** Wants not yet seen on the Today tab (3.19.0); none on marks from before, until the tab is opened. */
+export function newWants(state: GameState, seen: Seen): string[] {
+  const was = seen.wants;
+  if (!was) return [];
+  return (state.wants ?? []).filter((w) => !was.includes(w.id)).map((w) => w.who);
+}
+
 // ---------------------------------------------------------------- marking things seen
+
+export function seeWants(state: GameState, seen: Seen): Seen {
+  const now = (state.wants ?? []).map((w) => w.id);
+  return seen.wants && now.length === seen.wants.length && now.every((id) => seen.wants!.includes(id)) ? seen : { ...seen, wants: now };
+}
 
 export function seeNews(state: GameState, seen: Seen): Seen {
   const key = latestNews(state);
@@ -240,12 +255,14 @@ export function dots(state: GameState, now: number, seen: Seen, opts: { touring?
   const out: Dots = { tabs: {}, depot: {}, survivors: {}, places: {} };
   if (yardWaiting(state, opts.touring === true)) out.depot.yard = true;
   if (todayReasons(state, now).length > 0) out.depot.today = true;
+  const wanting = newWants(state, seen);
+  if (wanting.length > 0) out.depot.today = true;
   if (seen.newsKey !== undefined && latestNews(state) !== seen.newsKey) out.depot.news = true;
   if (out.depot.yard || out.depot.today || out.depot.news) out.tabs.depot = true;
 
   for (const s of state.survivors) {
     const d = sheetDots(state, seen, s.id);
-    if (d.stats || d.story) out.survivors[s.id] = true;
+    if (d.stats || d.story || wanting.includes(s.id)) out.survivors[s.id] = true;
   }
   if (Object.keys(out.survivors).length > 0) out.tabs.roster = true;
 

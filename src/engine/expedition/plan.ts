@@ -1,6 +1,7 @@
 /**
  * Planning a run: how long it takes, what it costs, and whether it's allowed.
  */
+import { hauntedThere } from '../wants.ts';
 import { eliteProblem } from './elites.ts';
 import { openRaid, raidAtGate } from '../depot/raids.ts';
 import { havenRoadOpen } from '../haven.ts';
@@ -262,6 +263,10 @@ export function planWarnings(state: GameState, plan: RunPlan): string[] {
     warnings.push(c.label === 'feud' ? `${name(c.a)} and ${name(c.b)} are feuding.` : `${name(c.a)} and ${name(c.b)} are rivals.`);
   }
   for (const s of crew) {
+    // They go, but not gladly (§4.8, 3.19.0).
+    if (hauntedThere(state, s, plan.locationId)) warnings.push(`${s.firstName} doesn’t want to go back there.`);
+    const apart = state.wants?.find((w) => w.who === s.id && w.kind === 'apart' && plan.crew.includes(w.target));
+    if (apart) warnings.push(`${s.firstName} asked not to go out with ${name(apart.target)}.`);
     if (s.hp < maxHp(s) / 2) warnings.push(`${s.firstName} is hurt (${s.hp}/${maxHp(s)} HP).`);
     if (s.stress >= STRESS_HIGH) warnings.push(`${s.firstName} is close to breaking (stress ${s.stress}).`);
     if (!s.equipment.weapon) warnings.push(`${s.firstName} has no weapon.`);
