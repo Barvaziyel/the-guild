@@ -1436,6 +1436,30 @@ export interface GameState {
   };
   /** The storyteller (§9.13, 3.18.0): when the next crisis comes, what it is once its signs show, a fever going round. */
   storyteller?: StorytellerState;
+  /** What people want (§4.8, 3.19.0): at most one each, a few at once. */
+  wants?: Want[];
+}
+
+/**
+ * Something someone wants (§4.8, 3.19.0): to go to a place, a trinket, a nemesis dead, a day off, a post, or not to be
+ * sent out with someone. Done before `until`: relief and closeness. Let lapse: resentment, and now and then they go.
+ */
+export type WantKind = 'place' | 'trinket' | 'nemesis' | 'rest' | 'post' | 'apart';
+
+export interface Want {
+  id: string;
+  /** Whose it is. */
+  who: string;
+  kind: WantKind;
+  /** The place (`place`), the trinket's gear id (`trinket`), the nemesis's id, the building (`post`), the person (`apart`). */
+  target: string;
+  /** For a place: why (`lost` where someone they loved died, `see` somewhere they've never been). */
+  why?: 'lost' | 'see';
+  /** Whose death took them there, for a `lost` place. */
+  dead?: string;
+  day: number;
+  /** The last day it can be done. */
+  until: number;
 }
 
 export type GameDifficulty = 'gentle' | 'standard' | 'hard';

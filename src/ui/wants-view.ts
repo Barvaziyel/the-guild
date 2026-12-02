@@ -1,0 +1,78 @@
+/**
+ * What people want (§4.8, 3.19.0), on screen: a card on the Depot's Today tab with each open want, whose it is, until
+ * when, and where to see to it (the planner for a place, their sheet for a post or a day off, the Gear tab for a
+ * trinket, the Reach for a nemesis). There's no saying no (Aviel: "do it or let it lapse"). Each also has a red dot
+ * on its row and the Today tab, and is said in the yard.
+ */
+import { GEAR, dayStart, getLocation, wantValues, type GameState, type Want } from '../engine/index.ts';
+import { whenText } from './dilemma-view.ts';
+import type { Route } from './route.ts';
+
+export interface WantRow {
+  id: string;
+  who: string;
+  name: string;
+  /** What they want, said plainly, to follow their name: "wants to see the Drowned Mall." */
+  text: string;
+  /** Until when: "until tomorrow, 21:00". */
+  until: string;
+  /** Where to see to it, if there's somewhere. */
+  go?: { label: string; to: Route };
+}
+
+/** What they want, as "wants ..." (or "doesn't want ..."), to follow their name. */
+function what(state: GameState, w: Want): string {
+  const v = wantValues(state, w);
+  switch (w.kind) {
+    case 'place': {
+      const dead = w.why === 'lost' ? state.memorial.find((d) => d.id === w.dead) : undefined;
+      return dead ? `wants to go back to ${v.place}, where ${dead.firstName} died.` : `wants to see ${v.place}.`;
+    }
+    case 'trinket':
+      return `wants ${v.athing} to keep.`;
+    case 'nemesis':
+      return `wants ${v.nemesis} dead.`;
+    case 'rest':
+      return 'wants a day off at home, with no post.';
+    case 'post':
+      return `wants to work the ${v.building}.`;
+    case 'apart':
+      return `doesn’t want to go out with ${v.b} again.`;
+  }
+}
+
+function where(state: GameState, w: Want): WantRow['go'] {
+  switch (w.kind) {
+    case 'place':
+      return { label: `Plan a run to ${getLocation(w.target).name.replace(/^The /, 'the ')}`, to: { screen: 'plan', locationId: w.target } };
+    case 'trinket':
+      return GEAR.some((g) => g.id === w.target) ? { label: 'Gear', to: { screen: 'gear' } } : undefined;
+    case 'nemesis': {
+      const n = state.nemeses.find((x) => x.id === w.target);
+      return n ? { label: `Where it was met`, to: { screen: 'reach', id: n.locationId } } : undefined;
+    }
+    case 'rest':
+    case 'post':
+      return { label: 'Open their sheet', to: { screen: 'survivor', id: w.who, tab: 'stats' } };
+    default:
+      return undefined;
+  }
+}
+
+/** The wants open now, soonest to lapse first. */
+export function wantRows(state: GameState, now: number): WantRow[] {
+  return [...(state.wants ?? [])]
+    .sort((a, b) => a.until - b.until)
+    .flatMap((w) => {
+      const s = state.survivors.find((x) => x.id === w.who);
+      if (!s) return [];
+      const go = where(state, w);
+      return [{ id: w.id, who: s.id, name: s.firstName, text: what(state, w), until: `until ${whenText(dayStart(state, w.until + 1), now)}`, ...(go ? { go } : {}) }];
+    });
+}
+
+/** Someone's want, for their sheet: "Wants to see the Drowned Mall." and until when. */
+export function wantFor(state: GameState, id: string, now: number): { text: string; until: string } | undefined {
+  const row = wantRows(state, now).find((r) => r.who === id);
+  return row ? { text: row.text.replace(/^\w/, (c) => c.toUpperCase()), until: row.until } : undefined;
+}

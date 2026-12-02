@@ -255,7 +255,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
     title: 'Their story',
     route: (state) => firstSurvivorRoute(state, 'story'),
     text: () =>
-      'Scars, new traits, friends and feuds, birthdays: what happens to people is written in their Chronicle.',
+      'Scars, new traits, friends and feuds, birthdays: what happens to people is written in their Chronicle. Now and then someone wants something, a place or a post or a day off: see to it in time, or they’ll be sore about it.',
   },
   {
     id: 'gear',

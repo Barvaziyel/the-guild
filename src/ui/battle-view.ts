@@ -3,7 +3,7 @@
  * for `src/scene/battle.ts`, a round played back act by act, and what a tap
  * on someone in the fight does to the orders being given.
  */
-import type { FightAct, FightView, GameState, MoveId } from '../engine/index.ts';
+import { Rng, arePartners, fightLine, relationshipLabel, type FightAct, type FightView, type GameState, type MoveId, type Survivor } from '../engine/index.ts';
 import type { StageEffect, StageFighter, StageModel } from '../scene/index.ts';
 import { canStillReach, incoming, needsTarget, type Picks } from './fight-view.ts';
 import { figureLook } from './yard-view.ts';
@@ -26,6 +26,59 @@ export interface StageFrame {
   job?: { progress: number; state: 'open' | 'done' | 'lost' };
   /** The act itself, for its sound (3.1.0). */
   act: FightAct;
+  /** Someone of the crew shouting something (3.19.0): over them for this frame and the next two (`age`). */
+  say?: StageSay;
+}
+
+/** A line shouted on the stage, by whose key; `age` frames since it was. */
+export interface StageSay {
+  key: string;
+  text: string;
+  age: number;
+}
+
+/**
+ * What the crew shout as a round plays (§4.7, 3.19.0; Aviel: lines on the fight stage): someone calls out when one
+ * of them goes down (a partner or a close friend first), on a kill (their first in the round, now and then after, and
+ * always for a friend down or dead), when they pull someone up or patch them, and now and then on a hard hit. Each
+ * line stays over them for three frames, so it can be read. Seeded by the fight and the act, so a round replays the same.
+ */
+export function voiceFrames(state: GameState, frames: StageFrame[], seed = ''): StageFrame[] {
+  const who = (id: string | number | undefined): Survivor | undefined => (typeof id === 'string' ? state.survivors.find((s) => s.id === id) : undefined);
+  const close = (a: string, b: string): boolean => arePartners(state, a, b) || relationshipLabel(state, a, b) === 'bonded';
+  const kills = new Map<string, number>();
+  let last: StageSay | undefined;
+  return frames.map((f, i) => {
+    const a = f.act;
+    const rng = new Rng(`say:${seed}:${a.round}:${a.line}:${i}:${String(a.by)}`);
+    const up = (s: Survivor): boolean => (f.state[crewKey(s.id)] ?? 'up') === 'up';
+    const crew = Object.keys(f.hp)
+      .filter((k) => k.startsWith('c:'))
+      .map((k) => who(k.slice(2)))
+      .filter((s): s is Survivor => !!s);
+    let say: StageSay | undefined;
+    const target = who(a.at);
+    const actor = who(a.by);
+    if ((a.kind === 'hit' || a.kind === 'burn') && a.down && target) {
+      const others = crew.filter((s) => s !== target && up(s));
+      const speaker = others.find((s) => close(s.id, target.id)) ?? (others.length > 0 ? rng.pick(others) : undefined);
+      if (speaker) say = { key: crewKey(speaker.id), text: fightLine(speaker, 'down', rng, target.firstName), age: 0 };
+    } else if (a.kind === 'kill' && actor) {
+      const fallen = crew.find((s) => s !== actor && !up(s) && close(actor.id, s.id));
+      const n = kills.get(actor.id) ?? 0;
+      kills.set(actor.id, n + 1);
+      if (fallen) say = { key: crewKey(actor.id), text: fightLine(actor, 'avenge', rng, fallen.firstName), age: 0 };
+      else if (n === 0 || rng.chance(0.3)) say = { key: crewKey(actor.id), text: fightLine(actor, 'kill', rng), age: 0 };
+    } else if ((a.kind === 'revive' || (a.kind === 'heal' && rng.chance(0.5))) && actor && target && actor !== target) {
+      say = { key: crewKey(actor.id), text: fightLine(actor, 'save', rng, target.firstName), age: 0 };
+    } else if (a.kind === 'hit' && target && (a.amount ?? 0) >= 6 && rng.chance(0.3)) {
+      say = { key: crewKey(target.id), text: fightLine(target, 'hurt', rng), age: 0 };
+    }
+    if (say) last = say;
+    else if (last && last.age < 2) last = { ...last, age: last.age + 1 };
+    else last = undefined;
+    return last ? { ...f, say: last } : f;
+  });
 }
 
 /** What the stage needs to know about the orders being given. */
@@ -181,6 +234,7 @@ export function stageModel(state: GameState, at: StageAt, view: FightView, order
     targets,
     ...(picked ? { picked } : {}),
     ...(frame ? { effect: frame.effect } : {}),
+    ...(frame?.say ? { say: frame.say } : {}),
     ...(view.nerve !== undefined ? { nerve: view.nerve } : {}),
     ...(view.goal ? { job: { title: view.goal.title, needed: view.goal.needed, ...(frame?.job ?? { progress: view.goal.progress, state: view.goal.state }) } } : {}),
   };

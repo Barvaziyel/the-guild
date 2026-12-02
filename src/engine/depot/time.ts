@@ -14,6 +14,7 @@ import { playDilemmaDay } from '../dilemmas.ts';
 import { playHavenDay } from '../haven.ts';
 import { playStoryDay } from '../story.ts';
 import { playStorytellerDay } from '../storyteller.ts';
+import { playWantsDay } from '../wants.ts';
 import { playRescueDay } from '../rescue.ts';
 import { playFamilyDay } from '../family.ts';
 import { playVulturesDay } from '../vultures.ts';
@@ -76,6 +77,7 @@ export function advanceTime(state: GameState, now: number): AdvanceResult {
     });
     // The storyteller (§9.13) and Haven (§9.11) roll their own dice, so the day's others come out the same.
     playStorytellerDay(state, day);
+    playWantsDay(state, day);
     playStoryDay(state, day);
     playHavenDay(state, day);
     state.depot.lastDay = day;

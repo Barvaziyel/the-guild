@@ -142,6 +142,35 @@ Each survivor has a life log made of a day number, text and tags. It records onl
 
 The survivor sheet shows the Chronicle as their story. When a survivor dies, their Chronicle moves to the **Memorial Wall**.
 
+### 4.7 What they say (3.19.0)
+
+People say things: a short line in their own voice, eight words at most, in a paper bubble over them. Aviel (2026-12-01) picked **the yard and the fight stage only** (not reports or the planner), and **a bubble or two a visit**. Text, never a voice (§14, no spoken words in scenes). The lines are data in `content/lines.ts`, picked by `lines.ts`.
+
+- **In the yard.** Opening the yard, one person standing still says something a second in, and half the time, with three or more in sight, a second person a few seconds later; each bubble stays five seconds. Nobody off on an errand (the bubble would hang where they'd left), not the children, not strangers at the gate. The same visit says the same thing however often the drawing changes.
+- **What they say** is picked from how they are now, weighted: a want of theirs (§4.8) most, then grief for someone close in the Memorial, a fever or a bad wound, high stress (70 or more; at 15 or less, a good day), a baby on the way, hunger when the rations are short, someone they're close to or at odds with at home (a feud more than the rest), their post, and their traits (every personality, earned and stress trait has lines). Hidden traits say nothing.
+- **On the fight stage**, as a round plays: when one of the crew goes down, a partner or bonded friend shouts first, otherwise anyone still standing; on a kill (their first in the round, then 30% of the time, and always "for" a close friend down); pulling someone up, and half the time patching them; and 30% of the time on a hit of 6 or more. Now and then (45%) a line in their own voice by trait instead. A shout stays over them for three acts so it can be read, and pops in. Seeded by the act, so a round replayed says the same.
+- **Every line has to be true where it's said**: no dog unless there is one, no weather the game doesn't have, "again" only for somewhere they've been. `lines.test.ts` checks the length, the ending and the placeholders.
+
+### 4.8 What they want (3.19.0)
+
+Now and then someone at home wants something, with a deadline. Aviel (2026-12-01): **there's no saying no** out loud; it's done or it lapses. The kinds (`wants.ts`):
+
+| Want | Done when | How likely |
+|---|---|---|
+| Go back where someone close died | a run of theirs to that place comes home | 3 |
+| See somewhere little explored (under 30%) | the same | 2 if Curious, else 0.4 |
+| A trinket of a kind | they wear one | 1, with no trinket on |
+| A nemesis dead | it is, by anyone | 4, one that downed or killed them or someone close |
+| A day off | a Depot day at home with no post | 2.5 at stress 50 or more, else 0.5 |
+| A post at a building that suits their best stat | they're on it | 1 |
+| Not to go out with someone they feud with (or a rival) | the deadline passes without it | 3 (0.8) |
+
+- **How often:** each Depot day an 8% chance someone at home without one starts wanting something, at most two open at once across the Depot, each with 10–16 days (a real day and a quarter to two). Measured in 12 idle Depots of four over 5 real weeks: one every two real days or so; a day off, a trinket and somewhere to see the most common.
+- **Done:** 15 stress off, a little closer to everyone at home (3), a line in their Chronicle; back where a friend died, Haunted goes.
+- **Let lapse:** 10 stress, *Resentful* for 4–8 days (stress gained 20% faster), a line in the Chronicle; someone already Resentful or at 80 stress or more has a 25% chance to walk out. In the idle Depots above, where nothing was ever seen to, nobody walked out: lapses didn't land on the same person close enough together.
+- **On screen:** said in the yard (§4.7), in the news when it starts and ends, on their sheet with until when, and a card on the Depot's Today tab with each want, until when and where to see to it (the planner for a place, their sheet for a post or a day off, the Gear tab for a trinket, the Reach for a nemesis). A new want is a red dot there and on them.
+- **They grumble but go** (Aviel, 2026-12-01): sent out with someone they're feuding with (10 stress each) or, Haunted, back where a friend died (15), they go, unhappily, with a line in their Chronicle. Someone who asked not to go out with a crewmate and is sent anyway has the want lapse at the gate. The planner warns of all three.
+
 ## 5. Relationships
 
 - Every pair of survivors has a **score from −100 to +100**. It starts from trait affinity ±10 (random).
@@ -1753,8 +1782,8 @@ From the design review of 3.8.0 (the project doc `claude/design-review-3.8.md`; 
 | 4b | 3.15.0 | Sound in scenes; the opening's sound and its last shot by the fire; Haven's gate scene redone, moving and with sound; real recordings; a man's face and a woman's told apart at a glance | **done** (#88) |
 | 4c | 3.16.0 | A short intro scene for each elite the first time it's seen: its place, the elite coming on, its name stamped, its call | done |
 | 5 | 3.17.0 | The broadcast as the hook (§9.11): hints from day one, the night of the broadcast as a scene in Aviel's voice, a name on the air (someone the Depot lost, with an heir to the promise), "Find Haven." on the Haven tab, a pull to go ("until the first snow"), the page for the road east in the notebook's style; with its sound (static, the dial, the squelch, the voice on the air, a page torn, a pen). And the people are *the Depot* now, not the guild, in all the game's text | done |
-| 6 | 3.18.0 | The storyteller (§9.13): one director paces raids and fevers going round, every 3–5 real days on Standard, with signs before (smoke, feathers, a cough) and quiet stretches after; *Gentle / Standard / Hard* at a new game and in Settings | **this PR** |
-| 7 | 3.19.0 | People who speak (short lines in the yard, reports, fights, the planner) and want things, with refusals | planned |
+| 6 | 3.18.0 | The storyteller (§9.13): one director paces raids and fevers going round, every 3–5 real days on Standard, with signs before (smoke, feathers, a cough) and quiet stretches after; *Gentle / Standard / Hard* at a new game and in Settings | done (#93) |
+| 7 | 3.19.0 | People who speak, in bubbles in the yard and on the fight stage (§4.7), and want things: a place, a keepsake, a foe dead, a day off, a post, to be kept apart; done or let lapse, no saying no; sent where they don't want to go, they grumble but go (§4.8) | **this PR** |
 | 8 | 3.20.0 | Runs you watch: the report opens on a short reel | planned |
 | 9 | 3.21.0 | What kind of guild you become: open or closed, merciful or hard | planned |
 | 10 | 3.22.0 | A Reach that changes: seasons, things that show up and go away, threats that move | planned |
@@ -1765,6 +1794,7 @@ From the design review of 3.8.0 (the project doc `claude/design-review-3.8.md`; 
 - **Step 2's two questions, which Aviel left to me** (2026-11-27: "analyze those decisions as you think would be most entertaining"): a crew calls when someone would go **down**, not only when someone would be badly hurt or die (measured, §7.13); and the *press on* call comes by stakes, not by the run's length: only when the next level is at least Moderate risk for that crew, worked out from the plan, never from how the run will go, so the call doesn't give the answer away. Step 2 is three PRs (2a–2c), so the later versions moved up two.
 - **Step 3's two questions, also left to me** (2026-11-27, "Continue"): **gear helps, but mostly it takes the right person.** A tool lowers the bar for whoever holds it (Lockpicks, a Crowbar), so someone fair at it with the tool will do; only gear that's about surviving rather than skill covers a need on its own (a Hazmat Suit for radiation), and a vehicle with room carries a load. **One best part a level, with one need on the outskirts, one or two deeper in, and two at the heart**, so the further in, the more particular the crew. Measured in §7.16.
 - **Step 4's two questions** (Aviel, 2026-11-28): the opening is **arriving at the depot**, burned out of the last camp, then the first trip with the first fight the player leads; and the systems open in the order in §9.10's table. He added: "need to make it exciting, fun animation, juice", the gate scene should move rather than be still pictures, and each elite gets a short scene the first time it's seen. Step 4 is three PRs (4a, 4b, 4c), so the later versions moved up two: the elites' scenes went to a PR of their own (4c) so the rename to *The Depot* could follow 4b without waiting for them.
+- **Step 7's four questions** (Aviel, 2026-12-01): **a bubble or two a visit** to the yard; lines **in the yard and on the fight stage** (not reports or the planner); wants are **done or let lapse**, with no saying no; and sent somewhere they don't want to go, **they grumble but go**.
 - **Sound in scenes** (Aviel, 2026-11-26: "the crackling static of the radio as well, and during other 'cutscenes'"): a radio kit (static, squelch, crackle, the dial's whistle, a voice's hum, a dropout) in step 2; beds and cues for each still of a scene from step 4; from then on, every new scene gets a sound pass.
 - **Store rules** (Google's pages, 2026-11-26): a one-time US$25 fee with ID verification; new personal accounts run a closed test with 12 testers for 14 days in a row before going public; new apps target API 36 (the game does).
 

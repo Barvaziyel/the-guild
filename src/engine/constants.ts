@@ -6,7 +6,7 @@
 import type { BuildingId, GameDifficulty, Quality, RelationshipLabel, ResourceId, Resources } from './types.ts';
 
 /** Save format version. Bump together with a migration in save.ts. */
-export const SAVE_VERSION = 36;
+export const SAVE_VERSION = 37;
 /** A guild this many game days old or younger, coming in from an older version, gets the first week too (§9.10). */
 export const STORY_OLD_SAVE_DAYS = 14;
 
@@ -703,6 +703,24 @@ export const FEVER_SPREAD: Readonly<Record<GameDifficulty, number>> = { gentle: 
 /** Each working level of the Infirmary keeps it from spreading this much. */
 export const FEVER_INFIRMARY = 0.04;
 export const FEVER_SPREAD_MIN = 0.05;
+
+// ---------------------------------------------------------------- what people want (§4.8, 3.19.0)
+
+/** Each Depot day, the chance someone at home starts wanting something (about one every two real days, measured: §4.8). */
+export const WANT_CHANCE = 0.08;
+/** At most this many wants open at once, across the Depot. */
+export const WANT_MAX = 2;
+/** Game days to see it done: 10–16 is a real day and a quarter to two. */
+export const WANT_DAYS: readonly [number, number] = [10, 16];
+/** Done: stress shed, and closer to everyone at home. */
+export const WANT_DONE_RELIEF = 15;
+export const WANT_DONE_CLOSER = 3;
+/** Let lapse: stress, a few sour days, and, already sour or at the end of their rope, this chance they walk out. */
+export const WANT_LAPSE_STRESS = 10;
+export const WANT_LEAVE_CHANCE = 0.25;
+/** Sent out anyway (Aviel: "they grumble but go"): with someone they're feuding with, or back where a friend died. */
+export const GRUMBLE_FEUD_STRESS = 10;
+export const GRUMBLE_HAUNT_STRESS = 15;
 
 // ---------------------------------------------------------------- calls for help (§10.1, 1.9.0)
 
