@@ -119,7 +119,7 @@ export class SoundSystem {
 
   private applyAmbience(mix: AmbienceMix): void {
     if (!this.ctx) return;
-    for (const id of Object.keys(AMBIENCE) as AmbienceId[]) void this.layer(id, mix[id]);
+    for (const id of Object.keys(AMBIENCE) as AmbienceId[]) void this.layer(id, mix[id] ?? 0);
   }
 
   play(cue: Cue): void {

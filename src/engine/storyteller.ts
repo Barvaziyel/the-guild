@@ -16,6 +16,7 @@
  *
  * Its dice are its own (`story:` and the seed, a stream per crisis), so nothing else that day rolls differently.
  */
+import { seasonMods } from './seasons.ts';
 import {
   CRISIS_FIRST,
   CRISIS_GAP,
@@ -65,23 +66,25 @@ export function storyteller(state: GameState, day: number): StorytellerState {
 }
 
 /** Game days to the next crisis after one on `day`. */
-function gapAfter(state: GameState, rng: Rng): number {
+function gapAfter(state: GameState, rng: Rng, day: number): number {
   const [lo, hi] = CRISIS_GAP[difficulty(state)];
-  // A wary Depot is left alone longer, a welcoming one sooner (§9.14).
-  const gap = Math.round(rng.int(lo, hi) * characterMods(state).raidGap);
+  // A wary Depot is left alone longer, a welcoming one sooner (§9.14); summer's long days bring trouble sooner (§9.15).
+  const gap = Math.round(rng.int(lo, hi) * characterMods(state).raidGap * seasonMods(state, day).troubleGap);
   return vulturesActive(state) && vultureBand(state) === 'war' ? Math.round(gap * CRISIS_WAR_GAP) : gap;
 }
 
 /** What could come now, and how likely each is. */
-function kinds(state: GameState): { kind: CrisisKind; weight: number }[] {
+function kinds(state: GameState, day: number): { kind: CrisisKind; weight: number }[] {
   const out: { kind: CrisisKind; weight: number }[] = [];
-  if (isOpen(state, 'raids')) out.push({ kind: 'raiders', weight: CRISIS_WEIGHTS.raiders });
+  // Raiders like summer, fevers winter (§9.15).
+  const season = seasonMods(state, day);
+  if (isOpen(state, 'raids')) out.push({ kind: 'raiders', weight: CRISIS_WEIGHTS.raiders * season.raiders });
   if (vulturesActive(state)) {
     const band = vultureBand(state);
     const w = band === 'war' ? 1 : band === 'wary' ? VULTURES_WARY_RAIDS : 0;
     if (w > 0) out.push({ kind: 'vultures', weight: CRISIS_WEIGHTS.vultures * w });
   }
-  if (state.survivors.filter(atDepot).length >= 2) out.push({ kind: 'fever', weight: CRISIS_WEIGHTS.fever });
+  if (state.survivors.filter(atDepot).length >= 2) out.push({ kind: 'fever', weight: CRISIS_WEIGHTS.fever * season.fever });
   return out;
 }
 
@@ -132,7 +135,7 @@ export function playStorytellerDay(state: GameState, day: number): void {
   if (state.haven?.road) return;
   const rng = new Rng(`story:${state.seed}:${st.count}`);
   if (st.kind === undefined && day >= st.next - CRISIS_WARN_DAYS) {
-    const options = kinds(state);
+    const options = kinds(state, day);
     if (options.length === 0) {
       // Nothing can come yet (a new game before raids open, nobody home): try again in a day.
       st.next = day + 1 + CRISIS_WARN_DAYS;
@@ -156,14 +159,14 @@ export function playStorytellerDay(state: GameState, day: number): void {
     }
     delete st.kind;
     delete st.warned;
-    st.next = day + gapAfter(state, new Rng(`story:${state.seed}:gap:${st.count}:passed`));
+    st.next = day + gapAfter(state, new Rng(`story:${state.seed}:gap:${st.count}:passed`), day);
     return;
   }
   st.last = day;
   st.count += 1;
   delete st.kind;
   delete st.warned;
-  st.next = day + gapAfter(state, new Rng(`story:${state.seed}:gap:${st.count}`));
+  st.next = day + gapAfter(state, new Rng(`story:${state.seed}:gap:${st.count}`), day);
 }
 
 /** The crisis itself. */

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
-import { FORKS, PRESS_ON, createItem, startRun, type FightAct, type FightActKind, type FightView, type GameState, type Run, type RunReport } from '../engine/index.ts';
-import { T0, openGame, testPlan } from '../engine/test-utils.ts';
+import { FORKS, PRESS_ON, SEASON_DAYS, createItem, startRun, type FightAct, type FightActKind, type FightView, type GameState, type Run, type RunReport } from '../engine/index.ts';
+import { T0, openGame, testGame, testPlan } from '../engine/test-utils.ts';
 import { actCues, alertCues, alertsAt, ambienceFor, callCue, callMood, endCue, enemyVoice, gainOf, musicFor, stateCues, tapCue, type Alerts } from './sound-view.ts';
 import { AMBIENCE, MUSIC, SPRITE } from './sounds.ts';
 
@@ -361,5 +361,29 @@ describe('the sound files (3.1.0)', () => {
     assert.equal(gainOf(0.5), 0.25);
     assert.equal(gainOf(2), 1);
     assert.equal(gainOf(-1), 0);
+  });
+});
+
+describe('the seasons in the air (3.23.0)', () => {
+  const NOON_ = new Date(2026, 0, 1, 12).getHours();
+  const into = (days: number): GameState => {
+    const s = testGame('season-air');
+    s.seasons = { offset: days };
+    return s;
+  };
+  test('winter is wind and nothing singing; spring rains while a road is flooded; summer hums', () => {
+    const spring = ambienceFor({ screen: 'roster' }, into(10), NOON_);
+    const winter = ambienceFor({ screen: 'roster' }, into(3 * SEASON_DAYS + 10), NOON_);
+    const summer = ambienceFor({ screen: 'roster' }, into(SEASON_DAYS + 10), NOON_);
+    assert.ok(winter.wind > spring.wind);
+    assert.equal(winter.birds, 0);
+    assert.equal(spring.rain, undefined);
+    assert.ok(summer.crickets > 0, 'insects by day');
+    const flooded = into(10);
+    flooded.seasons!.floods = { drowned_mall: 5 };
+    const wet = ambienceFor({ screen: 'roster' }, flooded, NOON_);
+    assert.ok((wet.rain ?? 0) > 0);
+    assert.ok(wet.birds < spring.birds);
+    for (const m of [spring, winter, summer, wet]) for (const v of Object.values(m)) assert.ok(v >= 0 && v <= 1);
   });
 });

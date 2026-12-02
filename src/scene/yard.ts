@@ -58,8 +58,21 @@ export function spotFor(person: YardPerson): Spot | undefined {
   }
 }
 
-function sky(phase: DayPhase): string {
-  let out = rect(0, 0, W, Y.skyline + 4, SKY[phase], 'stroke="none"');
+type SeasonLook = NonNullable<YardModel['season']>;
+
+/** The sky's colour in a season: greyer in winter, bluer in summer, warmer in autumn. */
+function skyColor(phase: DayPhase, season: SeasonLook | undefined): string {
+  const base = SKY[phase];
+  if (!season || phase === 'night') return base;
+  if (season.season === 'winter') return mix(base, '#dfe3e6', 0.45);
+  if (season.season === 'summer') return mix(base, '#b4d2e2', 0.35);
+  if (season.season === 'autumn') return mix(base, '#e6c79c', 0.25);
+  return season.rain ? mix(base, '#a9b4b8', 0.4) : base;
+}
+
+function sky(phase: DayPhase, season?: SeasonLook): string {
+  const color = skyColor(phase, season);
+  let out = rect(0, 0, W, Y.skyline + 4, color, 'stroke="none"');
   if (phase === 'night') {
     for (let i = 0; i < 26; i++) {
       const h = hash(`star${i}`);
@@ -68,8 +81,14 @@ function sky(phase: DayPhase): string {
     out += circle(70, 40, 11, '#e9e4cf', 'stroke="none"') + circle(75, 37, 10, SKY.night, 'stroke="none"');
   } else {
     const sun = phase === 'day' ? [300, 42, '#f4e3b0'] : phase === 'dawn' ? [52, 118, '#f6c27a'] : [352, 116, '#f19a5a'];
-    out += circle(sun[0] as number, sun[1] as number, 14, sun[2] as string, 'stroke="none"');
-    const cloud = mix(SKY[phase], '#ffffff', 0.35);
+    // Summer's sun is big and white-hot; winter's low and pale; behind spring's rain, hardly there.
+    const big = season?.season === 'summer' ? 18 : season?.season === 'winter' ? 11 : 14;
+    const sunColor = season?.season === 'winter' ? mix(sun[2] as string, '#f4f1e6', 0.6) : (sun[2] as string);
+    if (!season?.rain) {
+      if (season?.season === 'summer' && phase === 'day') out += `<circle class="yard-sun-glare" cx="${sun[0]}" cy="${sun[1]}" r="30" fill="#fbf1cf" opacity="0.35"/>`;
+      out += circle(sun[0] as number, sun[1] as number, big, sunColor, 'stroke="none"');
+    }
+    const cloud = season?.rain ? mix(color, '#7f8a8e', 0.35) : mix(color, '#ffffff', 0.35);
     for (const [cx, cy, w] of [
       [110, 34, 30],
       [250, 24, 26],
@@ -80,7 +99,7 @@ function sky(phase: DayPhase): string {
     }
   }
   // What's left of the city on the horizon.
-  const far = mix(SKY[phase], '#45504c', 0.45);
+  const far = mix(color, '#45504c', 0.45);
   let d = `M 0 ${Y.skyline}`;
   let x = 0;
   let i = 0;
@@ -94,6 +113,8 @@ function sky(phase: DayPhase): string {
   }
   d += ` L ${W} ${Y.skyline} Z`;
   out += `<path d="${d}" fill="${far}" stroke="none"/>`;
+  // Summer's heat shimmering off the ruins, behind everything in the yard.
+  if (season?.season === 'summer' && phase !== 'night') out += `<rect class="yard-haze" x="0" y="${Y.skyline - 24}" width="${W}" height="26" fill="#fbf1cf" pointer-events="none"/>`;
   return out;
 }
 
@@ -291,6 +312,100 @@ function smokeOnTheHorizon(omen: 'smoke' | 'vultures', phase: DayPhase): string 
  * sharpened stakes along the fence on both sides for one that's wary; a banner on a pole by the gate, waving, pale with
  * a green sprig for merciful, dark red with crossed blades for ruthless.
  */
+/**
+ * The season on the ground (§9.15): snow lying in winter, the slush of the path; leaves in autumn; spring's green
+ * and its puddles; summer's baked, cracked dirt.
+ */
+function seasonGround(look: SeasonLook): string {
+  const dirt = Y.road - Y.skyline;
+  let out = '';
+  if (look.season === 'winter') {
+    out += `<rect x="0" y="${Y.skyline}" width="${W}" height="${dirt}" fill="#eef1f0" opacity="0.86"/>`;
+    for (let i = 0; i < 10; i++) {
+      const h = hash(`thaw${i}`);
+      out += `<ellipse cx="${h % W}" cy="${Y.skyline + 30 + ((h >>> 8) % 340)}" rx="${10 + (h % 22)}" ry="${2.5 + (h % 4)}" fill="${C.dirt}" opacity="0.45"/>`;
+    }
+    for (let i = 0; i < 14; i++) {
+      const h = hash(`drift${i}`);
+      out += `<ellipse cx="${h % W}" cy="${Y.skyline + 20 + ((h >>> 7) % 360)}" rx="${14 + (h % 26)}" ry="${2 + (h % 3)}" fill="#ffffff" opacity="0.7"/>`;
+    }
+    out += `<path d="M ${GATE.x + 6} ${Y.fence} L ${GATE.x + GATE.w - 6} ${Y.fence} L 222 440 L 202 440 Z" fill="#c9c3b6" opacity="0.7"/>`;
+    out += `<rect x="0" y="${Y.road}" width="${W}" height="${H - Y.road}" fill="#e9ecea" opacity="0.55"/>`;
+    out += line(0, Y.road + 34, W, Y.road + 30, 3, '#b8b2a4') + line(0, Y.road + 48, W, Y.road + 52, 3, '#b8b2a4');
+  }
+  if (look.season === 'autumn') {
+    out += `<rect x="0" y="${Y.skyline}" width="${W}" height="${dirt}" fill="#c98a3c" opacity="0.1"/>`;
+    const colors = ['#c4662e', '#a8402a', '#d9a03a', '#8c5a2b'];
+    for (let i = 0; i < 90; i++) {
+      const h = hash(`litter${i}`);
+      const x = h % W;
+      const y = Y.skyline + 12 + ((h >>> 8) % (H - Y.skyline - 20));
+      out += `<ellipse cx="${x}" cy="${y}" rx="2" ry="1" fill="${colors[h % colors.length]}" transform="rotate(${(h >>> 4) % 180} ${x} ${y})"/>`;
+    }
+  }
+  if (look.season === 'spring') {
+    out += `<rect x="0" y="${Y.skyline}" width="${W}" height="${dirt}" fill="#7f9a52" opacity="0.12"/>`;
+    for (let i = 0; i < 46; i++) {
+      const h = hash(`tuft${i}`);
+      const x = h % W;
+      const y = Y.skyline + 16 + ((h >>> 8) % (Y.fence - Y.skyline - 24));
+      out += `<path d="M ${x - 3} ${y} l 1.5 -4 l 1.5 4 l 1.5 -5 l 1.5 5" fill="none" stroke="#6f8c4c" stroke-width="1" stroke-linejoin="round"/>`;
+    }
+    for (const [x, y, w] of [[214, 458, 16], [120, 404, 12], [300, 470, 18], [60, 300, 10], [330, 350, 12]] as const) {
+      out += `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w / 4}" fill="#8fa3ad" opacity="${look.rain ? 0.75 : 0.5}"/>` + `<ellipse cx="${x - w / 4}" cy="${y - 0.6}" rx="${w / 3}" ry="${w / 12}" fill="#d6e0e3" opacity="0.6"/>`;
+    }
+  }
+  if (look.season === 'summer') {
+    out += `<rect x="0" y="${Y.skyline}" width="${W}" height="${dirt}" fill="#e6c682" opacity="0.14"/>`;
+    for (let i = 0; i < 26; i++) {
+      const h = hash(`crack${i}`);
+      const x = h % W;
+      const y = Y.skyline + 24 + ((h >>> 8) % (Y.fence - Y.skyline - 30));
+      out += `<path d="M ${x} ${y} l 4 1.5 l 3 -2 l 4 1 M ${x + 7} ${y - 0.5} l 1 -3" fill="none" stroke="${C.dirtDark}" stroke-width="0.8" stroke-linecap="round" opacity="0.8"/>`;
+    }
+  }
+  return `<g pointer-events="none">${out}</g>`;
+}
+
+/** Snow lying on the station house's roof and along the top of the fence. */
+function snowOnTop(): string {
+  return (
+    `<g pointer-events="none">` +
+    `<path d="M 16 121 Q 30 115 60 117 T 130 116 T 200 117 T 244 121 L 244 123 L 16 123 Z" fill="#f7f8f6" stroke="${INK}" stroke-width="0.6"/>` +
+    `<rect x="103" y="101.5" width="54" height="3" rx="1.5" fill="#f7f8f6" stroke="${INK}" stroke-width="0.5"/>` +
+    line(0, Y.fence - 25, GATE.x, Y.fence - 25, 1.6, '#f7f8f6') +
+    line(GATE.x + GATE.w, Y.fence - 25, W, Y.fence - 25, 1.6, '#f7f8f6') +
+    `</g>`
+  );
+}
+
+/** What falls: snow in winter, leaves in autumn, rain in spring while the creeks are up, a haze over summer's horizon. */
+function weather(look: SeasonLook): string {
+  let out = '';
+  if (look.season === 'winter') {
+    for (let i = 0; i < 40; i++) {
+      const h = hash(`flake${i}`);
+      const r = 0.9 + (h % 4) * 0.3;
+      out += `<circle class="yard-flake" cx="${h % W}" cy="-8" r="${r}" fill="#ffffff" style="animation-duration:${9 + ((h >>> 5) % 70) / 10}s;animation-delay:-${(h >>> 9) % 16}s;--drift:${((h >>> 3) % 40) - 20}px"/>`;
+    }
+  }
+  if (look.season === 'autumn') {
+    const colors = ['#c4662e', '#a8402a', '#d9a03a'];
+    for (let i = 0; i < 9; i++) {
+      const h = hash(`leaf${i}`);
+      out += `<g class="yard-leaf" style="animation-duration:${11 + ((h >>> 5) % 60) / 10}s;animation-delay:-${(h >>> 9) % 17}s;--drift:${((h >>> 3) % 120) - 30}px"><path d="M ${h % W} -8 q 3 -3 6 0 q -3 3 -6 0 Z" fill="${colors[h % colors.length]}" stroke="${INK}" stroke-width="0.4"/></g>`;
+    }
+  }
+  if (look.season === 'spring' && look.rain) {
+    for (let i = 0; i < 60; i++) {
+      const h = hash(`rain${i}`);
+      const x = h % (W + 40);
+      out += `<line class="yard-rain" x1="${x}" y1="-12" x2="${x - 1}" y2="-2" stroke="#9fb3bf" stroke-width="1" stroke-linecap="round" style="animation-duration:${0.7 + ((h >>> 5) % 40) / 100}s;animation-delay:-${((h >>> 9) % 100) / 100}s"/>`;
+    }
+  }
+  return `<g class="yard-weather" pointer-events="none" aria-hidden="true">${out}</g>`;
+}
+
 /** A lantern hung out from each gate post on a bracket, for a welcoming Depot: lit day and night. */
 function gateLanterns(glow: number): string {
   let out = '';
@@ -517,11 +632,14 @@ export function yardSvg(model: YardModel, clock = 0): string {
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="yard yard-${model.phase}" role="group" aria-label="The Depot yard">` +
     `<defs>${defs}</defs>` +
-    sky(model.phase) +
+    sky(model.phase, model.season) +
     (model.omen ? smokeOnTheHorizon(model.omen, model.phase) : '') +
     skyLife(model.phase) +
     ground() +
+    (model.season ? seasonGround(model.season) : '') +
     items.map((i) => i.svg).join('') +
+    (model.season?.season === 'winter' && !model.bare ? snowOnTop() : '') +
+    (model.season ? weather(model.season) : '') +
     (model.omen === 'vultures' ? feathersOnTheFence() : '') +
     (model.character ? characterAtTheGate(model.character, dark) : '') +
     (shade.opacity > 0 ? `<rect class="yard-shade" width="${W}" height="${H}" fill="${shade.color}" opacity="${shade.opacity}" pointer-events="none"/>` : '') +

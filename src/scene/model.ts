@@ -125,6 +125,8 @@ export interface YardModel {
    * with crossed blades for a ruthless one.
    */
   character?: { gate?: 'welcoming' | 'wary'; banner?: 'merciful' | 'ruthless' };
+  /** The season (§9.15, 3.23.0): snow, leaves, spring's green (and rain while a road's flooded), summer's haze. Missing: no weather. */
+  season?: { season: 'spring' | 'summer' | 'autumn' | 'winter'; rain?: true };
   /** People saying something (§4.7, 3.19.0): a bubble over each, that goes where they go. */
   says?: YardSay[];
 }

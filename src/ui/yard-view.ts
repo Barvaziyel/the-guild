@@ -2,6 +2,7 @@
  * The yard: who is where at the Depot, for the drawing in `src/scene`, and
  * the line shown when something in it is tapped. Plain TypeScript, tested in Node.
  */
+import { yardSeason } from './season-view.ts';
 import {
   ADULT_AGE,
   dueBack,
@@ -231,6 +232,8 @@ export function yardModel(state: GameState, hour: number, day?: number, now?: nu
     ...(trips.length > 0 ? { trips } : {}),
     ...(omen ? { omen } : {}),
     ...(atGate ? { character: atGate } : {}),
+    // The season (§9.15): snow, leaves, spring's green and rain, summer's haze.
+    season: yardSeason(state),
   };
 }
 

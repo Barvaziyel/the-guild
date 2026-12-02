@@ -1,6 +1,7 @@
 /**
  * Planning a run: how long it takes, what it costs, and whether it's allowed.
  */
+import { floodProblem } from '../seasons.ts';
 import { hauntedThere } from '../wants.ts';
 import { eliteProblem } from './elites.ts';
 import { openRaid, raidAtGate } from '../depot/raids.ts';
@@ -152,6 +153,9 @@ export function validatePlan(state: GameState, plan: RunPlan): string[] {
   const loc = findLocation(plan.locationId);
   if (!loc) return [`Unknown location: ${plan.locationId}`];
   if (!locationState(state, loc.id).discovered) problems.push(`${loc.name} has not been discovered yet.`);
+  // Spring floods (§9.15): nobody gets there till the water goes down.
+  const flood = floodProblem(state, loc.id, state.depot.lastDay);
+  if (flood) problems.push(flood);
   const depth = planDepth(plan);
   if (plan.depth !== undefined && (plan.depth < 1 || plan.depth > 3 || !Number.isInteger(plan.depth))) problems.push('That level does not exist.');
   else if (!depthOpen(state, loc.id, depth)) problems.push(`${DEPTH_NAMES[depth - 1]} opens once ${DEPTH_NAMES[depth - 2]!.toLowerCase()} ${depth === 2 ? 'are' : 'is'} fully explored.`);

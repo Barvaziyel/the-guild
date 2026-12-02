@@ -9,6 +9,7 @@
  * dates what came in since it last looked to the day, and takes what went out
  * off the oldest. The Garden's harvest and the day's meals are booked exactly.
  */
+import { frostOn } from '../seasons.ts';
 import { RATION_KEEP_DAYS, RATION_SPOIL_SHARE } from '../constants.ts';
 import { Rng } from '../rng.ts';
 import type { GameState, RationBatch } from '../types.ts';
@@ -75,6 +76,11 @@ export function rationsGoingOff(state: GameState, day: number): { now: number; s
  */
 export function spoilRations(state: GameState, day: number): number {
   settlePantry(state, day);
+  // From the first frost till spring (§9.15), nothing ages: what's put by keeps.
+  if (frostOn(state, day)) {
+    for (const b of pantry(state)) b.day += 1;
+    return 0;
+  }
   const rng = new Rng(`spoil:${state.seed}:${day}`);
   let lost = 0;
   for (const b of pantry(state)) {

@@ -6,7 +6,7 @@
 import type { BuildingId, GameDifficulty, Quality, RelationshipLabel, ResourceId, Resources } from './types.ts';
 
 /** Save format version. Bump together with a migration in save.ts. */
-export const SAVE_VERSION = 40;
+export const SAVE_VERSION = 41;
 /** A guild this many game days old or younger, coming in from an older version, gets the first week too (§9.10). */
 export const STORY_OLD_SAVE_DAYS = 14;
 
@@ -1102,3 +1102,29 @@ export const LEAN_RESCUE = 6;
 export const LEAN_RESCUE_LAPSED = 3;
 export const LEAN_HIT_CAMP = 6;
 export const LEAN_TRADE = 2;
+
+// ---------------------------------------------------------------- the seasons (§9.15, 3.23.0)
+
+/** A season lasts this many game days (about 11 real days); the seasons' year is four of them (a day short of a birthday's year, YEAR_DAYS). */
+export const SEASON_DAYS = 91;
+export const SEASON_YEAR = 4 * SEASON_DAYS;
+/** A new Depot's first day is this far into spring, so its first winter comes about a month in. */
+export const SEASON_START = 20;
+/** The first frost: this many days into autumn, food stops spoiling till spring. */
+export const FROST_DAY = 61;
+/** What the Garden grows in each season, against the rest of the year (Aviel, 2026-12-02: winter "about half"). */
+export const GARDEN_SEASON = { spring: 1, summer: 1, autumn: 1.5, winter: 0.5 } as const;
+/** Winter's cold takes this much off a day's rest at the Depot, a point less for each Firepit level. */
+export const WINTER_COLD = 3;
+/** Out on a winter run, each stretch adds this much stress: no fire out there. */
+export const WINTER_ROAD_COLD = 1;
+/** Summer's raiders: the storyteller's quiet between troubles shrinks to this, and raiders come this much more often. */
+export const SUMMER_RAID_GAP = 0.8;
+export const SUMMER_RAIDERS = 1.5;
+/** Winter's fevers: a fever is this much likelier to be the trouble that comes. */
+export const WINTER_FEVER = 1.5;
+/** Autumn's traders: caravans come this much more often. */
+export const AUTUMN_TRADERS = 1.5;
+/** Spring floods: each day, each low place has this chance to flood, for this many game days. */
+export const FLOOD_CHANCE = 0.05;
+export const FLOOD_DAYS: readonly [number, number] = [3, 6];

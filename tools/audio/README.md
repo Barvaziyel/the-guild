@@ -11,7 +11,7 @@ Everything in `public/audio/` is made here, offline, in Python. Nothing is downl
 | `elite.ogg` | An elite's name stamped down in its first sight (4c): a sting, played once, not looped. A roll and a swell into a hit, the brass calling over taiko, a second hit, the chord ringing out (E minor, 96 bpm, about 8 s) | `elite.py` |
 | `truth.ogg` | After the road east: the same tune as an out-of-tune music box lullaby over a drone and a heartbeat (C minor, 64 bpm, 24 bars) | `truth.py` |
 | `sfx.ogg` | Every effect in one file; `src/ui/sounds.ts` says where each one is | `sfx.py` |
-| `amb-*.ogg` | The yard's ambience: wind, the fire, crickets, birds | `sfx.py` |
+| `amb-*.ogg` | The yard's ambience: wind, the fire, crickets, birds, and spring's rain (3.23.0, `a_rain`, on random numbers of its own) | `sfx.py` |
 
 Each piece of music loops without a gap: it is rendered with its reverb tail, and the tail is folded back onto its start. `src/ui/sounds.ts` holds each loop's exact length, which `audio.ts` uses as the loop point.
 

@@ -4,6 +4,8 @@ import { navigate, useNow, usePrefs } from '../hooks.ts';
 import { crewMarker, DEPOT_SPOT, reachMap, type CrewMarker, type LabelSide, type MapNode, type MapSpot } from '../reach-map.ts';
 import { joinNames } from '../runs-view.ts';
 import { mapSmokeAt, omenOf } from '../omen-view.ts';
+import { GLYPHS } from '../glyphs.ts';
+import { SEASON_GLYPHS, SEASON_NAMES, seasonNow } from '../season-view.ts';
 
 /** Marker fill by danger, 1 to 5, on paper. */
 const DANGER_FILL = ['#8aa77e', '#c2a654', '#c77d3f', '#a64d27', '#7e2a22'];
@@ -55,6 +57,7 @@ export function ReachMapSvg({ state, selected, onPick, marks = {}, news }: Props
           />
         ))}
       </g>
+      <SeasonMark state={state} />
       <Depot />
       <Omen state={state} />
       {map.nodes.map((n) => (
@@ -139,6 +142,56 @@ function MapBike() {
   );
 }
 
+/** Water over the road to a low place in spring (§9.15): blue waves under it, moving. */
+function Flood({ x, y }: { x: number; y: number }) {
+  return (
+    <g className="map-flood" aria-hidden="true">
+      <ellipse cx={x} cy={y + 3.8} rx={6.8} ry={2.2} fill="#8fb2c6" opacity={0.55} />
+      {[0, 1].map((i) => (
+        <path
+          key={i}
+          className="map-flood-wave"
+          d={`M ${x - 5.5} ${y + 3.4 + i * 1.3} q 1.4 -0.9 2.75 0 t 2.75 0 t 2.75 0 t 2.75 0`}
+          fill="none"
+          stroke="#3e6e8a"
+          strokeWidth={0.35}
+          strokeLinecap="round"
+          style={{ animationDelay: `-${i * 0.8}s` }}
+        />
+      ))}
+    </g>
+  );
+}
+
+/** The season on the map's page (§9.15): its picture in ink in the corner, and a little of it falling. */
+function SeasonMark({ state }: { state: GameState }) {
+  const season = seasonNow(state);
+  return (
+    <g className={`map-season is-${season}`} aria-label={SEASON_NAMES[season]} role="img">
+      <g transform="translate(3 3) scale(0.36)" fill="none" stroke={INK} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" opacity={0.7}>
+        <path d={GLYPHS[SEASON_GLYPHS[season]]} />
+      </g>
+      <text x={13.4} y={8.4} fontSize={3.2} fontStyle="italic" fill={INK} opacity={0.7}>
+        {SEASON_NAMES[season]}
+      </text>
+      {(season === 'winter' || season === 'autumn') &&
+        Array.from({ length: season === 'winter' ? 14 : 6 }, (_, i) => (
+          <circle
+            key={i}
+            className="map-season-fall"
+            cx={(i * 37 + 11) % 100}
+            cy={-2}
+            r={season === 'winter' ? 0.45 : 0.6}
+            fill={season === 'winter' ? '#ffffff' : '#c4662e'}
+            stroke={season === 'winter' ? INK : 'none'}
+            strokeWidth={0.12}
+            style={{ animationDelay: `-${(i * 2.3) % 14}s`, animationDuration: `${12 + (i % 5) * 2}s` }}
+          />
+        ))}
+    </g>
+  );
+}
+
 /** Smoke from a camp out past the Depot (§9.13): trouble on its way. */
 function Omen({ state }: { state: GameState }) {
   const omen = omenOf(state);
@@ -198,7 +251,7 @@ function Node({ node: n, selected, onPick, dot, fresh, from }: { node: MapNode; 
       style={pop.style}
       role="button"
       tabIndex={0}
-      aria-label={`${n.label.join(' ')}, danger ${n.danger}, ${n.market ? 'a market' : `explored ${n.explored}%`}${n.outpost ? `, the Depot has an outpost here${n.outpost === 'damaged' ? ' that needs mending' : ''}` : ''}${n.vultureCamp ? ', the Vultures have a camp here' : ''}${n.crewsOut ? `, a crew is there now` : ''}`}
+      aria-label={`${n.label.join(' ')}, danger ${n.danger}, ${n.market ? 'a market' : `explored ${n.explored}%`}${n.flooded ? ', the road there is flooded' : ''}${n.outpost ? `, the Depot has an outpost here${n.outpost === 'damaged' ? ' that needs mending' : ''}` : ''}${n.vultureCamp ? ', the Vultures have a camp here' : ''}${n.crewsOut ? `, a crew is there now` : ''}`}
       aria-pressed={selected}
       onClick={pick}
       onKeyDown={onKey}
@@ -224,6 +277,7 @@ function Node({ node: n, selected, onPick, dot, fresh, from }: { node: MapNode; 
       <text x={x} y={y + 1.2} textAnchor="middle" fontSize={3.2} fontWeight={700} fill="#efe6d2">
         {n.danger}
       </text>
+      {n.flooded && <Flood x={x} y={y} />}
       {n.outpost && <Flag x={x - 4.4} y={y - 2.4} damaged={n.outpost === 'damaged'} />}
       {n.vultureCamp && <Feather x={x + 4.6} y={y + 3.4} />}
       {n.crewsOut > 0 && (
