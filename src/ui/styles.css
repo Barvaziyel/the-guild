@@ -9334,3 +9334,156 @@ p.is-bad {
   height: 1.2rem;
   animation: map-flood 1.6s ease-in-out infinite alternate;
 }
+
+/* ---------------------------------------------------------------- what comes and goes in the Reach (§9.16, 3.24.0) */
+
+.map-happening {
+  animation: map-happening-in 520ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+@keyframes map-happening-in {
+  from { opacity: 0; transform: scale(0.2) rotate(-30deg); }
+  to { opacity: 1; transform: none; }
+}
+
+.map-happening.is-nest circle {
+  animation: map-nest 2.2s ease-in-out infinite alternate;
+}
+
+@keyframes map-nest {
+  from { stroke-width: 0.5; }
+  to { stroke-width: 0.9; }
+}
+
+.map-happening-smoke {
+  animation: map-smoke-rise 3s ease-out infinite;
+}
+
+@keyframes map-smoke-rise {
+  from { transform: translateY(0.6px); opacity: 0.9; }
+  to { transform: translateY(-1.4px); opacity: 0.3; }
+}
+
+.place-tag.is-happening.is-convoy { border-color: #c06a3e; color: #e3a37f; }
+.place-tag.is-happening.is-herd { border-color: #93a05a; color: #b9c48a; }
+.place-tag.is-happening.is-camp { border-color: #c9a45a; color: #e2c78e; }
+.place-tag.is-happening.is-nest { border-color: #b3505e; color: #e0909b; }
+
+.happening-panel {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.happening-card {
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--line, rgba(232, 224, 200, 0.18));
+  border-radius: 0.6rem;
+  animation: watch-line-in 420ms ease-out both;
+}
+
+.happening-card.is-going {
+  border-color: var(--rust, #c0602f);
+}
+
+.happening-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.happening-glyph {
+  width: 1.4rem;
+  height: 1.4rem;
+  animation: map-happening-in 520ms cubic-bezier(0.2, 1.6, 0.4, 1) 120ms both;
+}
+
+.happening-card.is-convoy .happening-glyph { color: #e3a37f; }
+.happening-card.is-herd .happening-glyph { color: #b9c48a; }
+.happening-card.is-camp .happening-glyph { color: #e2c78e; }
+.happening-card.is-nest .happening-glyph { color: #e0909b; }
+
+.happening-name {
+  font-family: var(--stencil);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.happening-when {
+  margin: 0.15rem 0 0.4rem;
+  color: var(--bone-2);
+}
+
+.camp-offers {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.camp-offer {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 3.2rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--line, rgba(232, 224, 200, 0.18));
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+button.camp-offer {
+  cursor: pointer;
+}
+
+.camp-offer.is-picked {
+  border-color: var(--rust, #c0602f);
+  background: rgba(192, 96, 47, 0.14);
+  animation: camp-picked 320ms cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+@keyframes camp-picked {
+  from { transform: scale(0.96); }
+  to { transform: none; }
+}
+
+.camp-offer:disabled,
+.camp-offer.is-off {
+  opacity: 0.5;
+}
+
+.camp-icon {
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+}
+
+.camp-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.camp-body {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.camp-sold {
+  color: var(--bone-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-happening,
+  .map-happening.is-nest circle,
+  .map-happening-smoke,
+  .happening-card,
+  .happening-glyph,
+  .camp-offer.is-picked {
+    animation: none;
+  }
+}

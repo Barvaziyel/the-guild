@@ -1,4 +1,6 @@
 import { EliteCard } from '../components/EliteCard.tsx';
+import { HappeningCard } from '../components/HappeningCard.tsx';
+import { happeningCards, withBuy } from '../happenings-view.ts';
 import { floodLine } from '../season-view.ts';
 import { PartCard } from '../components/PartCard.tsx';
 import { coverChips, partCard, perkChips } from '../needs-view.ts';
@@ -182,6 +184,8 @@ function PlannerForm({ state, locationId, step }: { state: GameState; locationId
 
   // The best part where they're going (3.13.0), and who in the crew covers what it needs.
   const part = partCard(state, plan);
+  // What's here for a while (§9.16): a convoy, a herd, a camp (tap something to buy it), a nest.
+  const here = happeningCards(state, locationId, now, plan);
 
   if (step === 'crew') {
     return (
@@ -196,6 +200,13 @@ function PlannerForm({ state, locationId, step }: { state: GameState; locationId
               </div>
             )}
             {part && <PartCard card={part} />}
+          </section>
+        )}
+        {here.length > 0 && (
+          <section className="panel happening-panel" aria-label="Out here now">
+            {here.map((card) => (
+              <HappeningCard key={card.id} card={card} {...(card.offers ? { onBuy: (i: number) => setPlan((p) => withBuy(p, i)) } : {})} />
+            ))}
           </section>
         )}
         {vehicles.length > 0 && (

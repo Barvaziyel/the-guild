@@ -10,7 +10,8 @@
  * this guild. The first time, everything there is counts as seen, so an old
  * guild doesn't light up all over.
  */
-import { atDepot, canChangeGear, getLocation, havenNew, itemDef, knownLocations, leanings, locationState, type GameState, type Slot, type Survivor } from '../engine/index.ts';
+import { atDepot, canChangeGear, getLocation, happeningsOn, havenNew, itemDef, knownLocations, leanings, locationState, type GameState, type Happening, type Slot, type Survivor } from '../engine/index.ts';
+import { HAPPENING_LOOK } from './happenings-view.ts';
 import { seasonNow } from './season-view.ts';
 import { strayRows } from './animals-view.ts';
 import { resultCard } from './corners-view.ts';
@@ -54,6 +55,8 @@ export interface Seen {
   leanings?: string[];
   /** The season when the yard was last looked at (3.23.0): a new one is a dot there, and stamped on its card. */
   season?: string;
+  /** What's come and gone in the Reach that the player has seen at its place (3.24.0): something new is a dot on the place. */
+  happenings?: string[];
 }
 
 /** A stress at which someone is close to breaking: a dot on them. */
@@ -78,6 +81,7 @@ export function baselineSeen(state: GameState): Seen {
     wants: (state.wants ?? []).map((w) => w.id),
     leanings: leanings(state),
     season: seasonNow(state),
+    happenings: happeningsOn(state, state.depot.lastDay).map((h) => h.id),
   };
 }
 
@@ -131,6 +135,17 @@ export function seeLeanings(state: GameState, seen: Seen): Seen {
   const now = leanings(state);
   const was = seen.leanings;
   return was && now.length === was.length && now.every((l) => was.includes(l)) ? seen : { ...seen, leanings: now };
+}
+
+/** What has turned up in the Reach since its place was last looked at (§9.16). Nothing on marks from before. */
+export function newHappenings(state: GameState, seen: Seen): Happening[] {
+  const was = seen.happenings;
+  return was ? happeningsOn(state, state.depot.lastDay).filter((h) => !was.includes(h.id)) : [];
+}
+
+export function seeHappeningsAt(state: GameState, seen: Seen, placeId: string): Seen {
+  const fresh = newHappenings(state, seen).filter((h) => h.at === placeId);
+  return fresh.length === 0 ? seen : { ...seen, happenings: [...(seen.happenings ?? []), ...fresh.map((h) => h.id)] };
 }
 
 /** Whether the season has turned since the yard was last looked at (§9.15). Not on marks from before. */
@@ -301,6 +316,7 @@ export function dots(state: GameState, now: number, seen: Seen, opts: { touring?
   const call = callCard(state, now);
   if (call && !call.runId) out.places[call.locationId] = true;
   for (const o of state.outposts) if (o.damaged) out.places[o.locationId] = true;
+  for (const h of newHappenings(state, seen)) out.places[h.at] = true;
   if (Object.keys(out.places).length > 0) out.tabs.reach = true;
 
   if (state.reports.some((r) => !r.read) || urgentItems(state, now).some((u) => u.icon !== 'raid')) out.tabs.runs = true;
@@ -332,5 +348,7 @@ export function placeDotReason(state: GameState, now: number, id: string): strin
   const call = callCard(state, now);
   if (call && !call.runId && call.locationId === id) return 'A call for help';
   if (state.outposts.some((o) => o.locationId === id && o.damaged)) return 'The outpost needs mending';
+  const fresh = (state.reach?.happenings ?? []).find((h) => h.at === id && h.from === state.depot.lastDay);
+  if (fresh) return `New: ${HAPPENING_LOOK[fresh.kind].name.replace(/^A /, 'a ')}`;
   return knownLocations(state).some((l) => l.id === id) ? `New: ${getLocation(id).name}` : undefined;
 }

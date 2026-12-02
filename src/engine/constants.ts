@@ -6,7 +6,7 @@
 import type { BuildingId, GameDifficulty, Quality, RelationshipLabel, ResourceId, Resources } from './types.ts';
 
 /** Save format version. Bump together with a migration in save.ts. */
-export const SAVE_VERSION = 41;
+export const SAVE_VERSION = 42;
 /** A guild this many game days old or younger, coming in from an older version, gets the first week too (§9.10). */
 export const STORY_OLD_SAVE_DAYS = 14;
 
@@ -1128,3 +1128,32 @@ export const AUTUMN_TRADERS = 1.5;
 /** Spring floods: each day, each low place has this chance to flood, for this many game days. */
 export const FLOOD_CHANCE = 0.05;
 export const FLOOD_DAYS: readonly [number, number] = [3, 6];
+
+// ---------------------------------------------------------------- what comes and goes in the Reach (§9.16, 3.24.0)
+
+/** Game days between one thing turning up in the Reach and the next (8 a real day): about one every day or two. */
+export const HAPPENING_GAP: readonly [number, number] = [8, 14];
+/** How likely each kind is to be the next, where it can be. */
+export const HAPPENING_WEIGHTS = { convoy: 3, herd: 2, camp: 2, nest: 1.5 } as const;
+/** How long each stays (game days), unless taken first; a nest stays till it's burnt out. */
+export const HAPPENING_DAYS = { convoy: [8, 12], herd: [8, 12], camp: [16, 24] } as const;
+/** A nest spreads to a place next to it every so many game days, to at most this many places. */
+export const NEST_SPREAD: readonly [number, number] = [16, 24];
+export const NEST_MAX = 3;
+/** A nested place: its danger this much higher, and hollows in as many fights as everything else together. */
+export const NEST_DANGER = 1;
+/** Burning a nest out: a hunt's fight at the deepest point, this much bigger than a fight there. */
+export const NEST_FIGHT = 1.4;
+/** A crashed convoy: what's in it, before the finder's eye: this much and this much more a danger. Gear, this often. */
+export const CONVOY_HAUL = 36;
+export const CONVOY_HAUL_PER_DANGER = 8;
+export const CONVOY_GEAR = 0.6;
+/** Scavengers at the wreck already, this often. */
+export const CONVOY_FIGHT = 0.35;
+/** A herd: rations for a hunting crew that brings it down (an Aim check), fewer if it scatters; predators after it, this often. */
+export const HERD_RATIONS: readonly [number, number] = [14, 22];
+export const HERD_SCATTERED: readonly [number, number] = [4, 8];
+export const HERD_DC = 9;
+export const HERD_PREDATORS = 0.3;
+/** A traders' camp: this many things for sale. */
+export const CAMP_OFFERS = 3;

@@ -466,6 +466,16 @@ export const TOUR_STEPS: readonly TourStep[] = [
       'Every place where there is fighting has something that owns it. Once a place is half explored, a crew may see it. Then it shows on the place with its prize, and the planner can send a crew after it.',
   },
   {
+    id: 'comes-and-goes',
+    when: (state) => isOpen(state, 'market'),
+    part: 'later',
+    title: 'Here for a while',
+    route: () => ({ screen: 'reach' }),
+    target: 'map',
+    text: () =>
+      'Every day or two something turns up out there and stays a while: a burned convoy for the first crew to strip, a herd for a hunt, a traders’ camp with prime goods, or a nest of hollows that spreads till a hunt burns it out. Its mark shows by the place.',
+  },
+  {
     id: 'projects',
     when: (state) => isOpen(state, 'projects'),
     part: 'later',

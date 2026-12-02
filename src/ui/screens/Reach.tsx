@@ -1,4 +1,6 @@
 import { EliteCard } from '../components/EliteCard.tsx';
+import { HappeningCard } from '../components/HappeningCard.tsx';
+import { happeningCards, happeningTags } from '../happenings-view.ts';
 import { eliteCard, eliteTag } from '../elites-view.ts';
 import { floodTag } from '../season-view.ts';
 import { useState } from 'react';
@@ -29,7 +31,7 @@ import { dangerText, formatDuration, joinNames, locationView, placeChips, radiat
 import { nemesesAt, nemesisRows } from '../stories-view.ts';
 import { vulturePlaceLine, vulturesSummary, vultureTag } from '../vultures-view.ts';
 import { PlacePicture } from '../components/Art.tsx';
-import { dots, mapNews, seeMap, seePlace } from '../attention-view.ts';
+import { dots, mapNews, seeHappeningsAt, seeMap, seePlace } from '../attention-view.ts';
 import { priceRows } from '../market-view.ts';
 import { Chips, Glyph } from '../components/Glyph.tsx';
 import { RESOURCE_NAMES } from '../view.ts';
@@ -46,7 +48,7 @@ export function Reach({ state, selected, tab = 'about' }: { state: GameState; se
   // A dot on each place with something new; opening it is seeing it (3.5.0).
   const seen = useSeen(state);
   const marks = dots(state, Date.now(), seen).places;
-  useMarkSeen(state, (_, s) => (sel ? seePlace(s, sel) : s), [sel]);
+  useMarkSeen(state, (st, s) => (sel ? seeHappeningsAt(st, seePlace(s, sel), sel) : s), [sel]);
   // What changed on the map since the last look plays once, on opening the Reach (3.7.0).
   const [news] = useState(() => mapNews(state, seen));
   useMarkSeen(state, seeMap, []);
@@ -87,6 +89,11 @@ export function Reach({ state, selected, tab = 'about' }: { state: GameState; se
                         {leads.has(loc.id) && <span className="place-tag is-haven">Lead for Haven</span>}
                         {eliteTag(state, loc.id) && <span className="place-tag is-elite">{eliteTag(state, loc.id)}</span>}
                         {floodTag(state, loc.id) && <span className="place-tag is-flooded">{floodTag(state, loc.id)}</span>}
+                        {happeningTags(state, loc.id).map((t) => (
+                          <span key={t.kind} className={`place-tag is-happening is-${t.kind}`}>
+                            {t.text}
+                          </span>
+                        ))}
                       </span>
                       <span className="place-facts">
                         {dangerText(loc.danger)}, {radiationText(loc.radiation).toLowerCase()}, {formatDuration(loc.durationMin * 60_000)}
@@ -349,6 +356,9 @@ function About({ state, id }: { state: GameState; id: string }) {
           {vulturePlaceLine(state, id)}
         </button>
       )}
+      {happeningCards(state, id, Date.now()).map((card) => (
+        <HappeningCard key={card.id} card={card} />
+      ))}
       {elite && <EliteCard card={elite} />}
       {haunting.map((n) => (
         <p key={n.id} className="nemesis-here">

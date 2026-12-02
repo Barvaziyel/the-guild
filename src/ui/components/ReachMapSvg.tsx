@@ -1,3 +1,4 @@
+import type { HappeningKind } from '../../engine/index.ts';
 import type { CSSProperties, KeyboardEvent } from 'react';
 import type { GameState } from '../../engine/index.ts';
 import { navigate, useNow, usePrefs } from '../hooks.ts';
@@ -6,6 +7,7 @@ import { joinNames } from '../runs-view.ts';
 import { mapSmokeAt, omenOf } from '../omen-view.ts';
 import { GLYPHS } from '../glyphs.ts';
 import { SEASON_GLYPHS, SEASON_NAMES, seasonNow } from '../season-view.ts';
+import { HAPPENING_LOOK } from '../happenings-view.ts';
 
 /** Marker fill by danger, 1 to 5, on paper. */
 const DANGER_FILL = ['#8aa77e', '#c2a654', '#c77d3f', '#a64d27', '#7e2a22'];
@@ -163,6 +165,26 @@ function Flood({ x, y }: { x: number; y: number }) {
   );
 }
 
+/** Something at a place for a while (§9.16): a little stamp by it, popping in; a convoy still smoking. */
+const MARK_COLORS: Record<HappeningKind, string> = { convoy: '#a64d27', herd: '#6f7a3a', camp: '#8a6b2e', nest: '#6b1f2a' };
+
+function HappeningMark({ kind, x, y }: { kind: HappeningKind; x: number; y: number }) {
+  return (
+    <g className={`map-happening is-${kind}`} style={{ transformOrigin: `${x}px ${y}px` }} aria-hidden="true" pointerEvents="none">
+      {kind === 'convoy' && (
+        <g className="map-happening-smoke">
+          <circle cx={x - 0.6} cy={y - 3.6} r={1.1} fill="#6d6a66" opacity={0.45} />
+          <circle cx={x + 0.5} cy={y - 5.2} r={1.4} fill="#6d6a66" opacity={0.3} />
+        </g>
+      )}
+      <circle cx={x} cy={y} r={2.5} fill="#f3ead6" stroke={MARK_COLORS[kind]} strokeWidth={0.5} />
+      <g transform={`translate(${x - 1.8} ${y - 1.8}) scale(0.15)`} fill="none" stroke={MARK_COLORS[kind]} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+        <path d={GLYPHS[HAPPENING_LOOK[kind].glyph]} />
+      </g>
+    </g>
+  );
+}
+
 /** The season on the map's page (§9.15): its picture in ink in the corner, and a little of it falling. */
 function SeasonMark({ state }: { state: GameState }) {
   const season = seasonNow(state);
@@ -278,6 +300,9 @@ function Node({ node: n, selected, onPick, dot, fresh, from }: { node: MapNode; 
         {n.danger}
       </text>
       {n.flooded && <Flood x={x} y={y} />}
+      {(n.happenings ?? []).map((kind, i) => (
+        <HappeningMark key={kind} kind={kind} x={x + 5.2 + i * 5} y={y - 4.6} />
+      ))}
       {n.outpost && <Flag x={x - 4.4} y={y - 2.4} damaged={n.outpost === 'damaged'} />}
       {n.vultureCamp && <Feather x={x + 4.6} y={y + 3.4} />}
       {n.crewsOut > 0 && (
