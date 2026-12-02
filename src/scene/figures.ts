@@ -190,6 +190,16 @@ export function figureScale(look: FigureLook): number {
 }
 
 /**
+ * The top of someone's head from their feet, at their scale (3.19.0: a bubble goes just over it). Lying on a cot,
+ * the head is at the end away from the way they face. Walking is as tall as standing.
+ */
+export function headTop(pose: Pose | 'walk', look: FigureLook, facing: number): { dx: number; dy: number } {
+  const scale = figureScale(look);
+  const [dx, dy] = pose === 'lie' ? [-9.5 * facing, -14] : pose === 'sit' ? [0, -26] : [0, -29];
+  return { dx: dx * scale, dy: dy * scale };
+}
+
+/**
  * A person at a spot, with an idle bob that starts at a different moment for
  * everyone, and what they're doing at their post (3.2.0): a sparring partner
  * lunges, a lookout turns to look the other way.

@@ -119,6 +119,16 @@ export interface YardModel {
    * black smoke, and black feathers tied to the fence, before the Vultures.
    */
   omen?: 'smoke' | 'vultures';
+  /** People saying something (§4.7, 3.19.0): a bubble over each, that goes where they go. */
+  says?: YardSay[];
+}
+
+/** Someone saying something in the yard: their id, the line, from when (epoch ms) and for how many seconds. */
+export interface YardSay {
+  id: string;
+  text: string;
+  from: number;
+  for: number;
 }
 
 /** The light by the hour on the player's clock. */
