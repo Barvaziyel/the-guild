@@ -269,6 +269,8 @@ const MIGRATIONS: Record<number, (save: Record<string, unknown>) => void> = {
   },
   // 3.24.0: what comes and goes in the Reach (`reach`) is new and optional; it starts on the next Depot day.
   41: () => {},
+  // 3.25.0: a warband on the road (`storyteller.warband`) is new and optional.
+  42: () => {},
 };
 
 export function serialize(state: GameState): string {

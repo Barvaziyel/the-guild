@@ -8,7 +8,8 @@
  *   the Vultures). Game days pass in real time whether or not anyone looks, so it's a real-day rhythm: someone who
  *   opens the game four times a day isn't buried.
  * - **What:** picked when its signs begin, `CRISIS_WARN_DAYS` before: raiders (once raids are open), the Vultures (at
- *   war; less often wary), or a fever going round.
+ *   war; less often wary), a fever going round, or (3.25.0, §9.17) a warband, which sets out then and walks a day or
+ *   two before it gets there (`warband.ts`).
  * - **Signs before it** (the yard and the news show them; no meter): smoke on the horizon before raiders, with a
  *   lookout's line from the Watchtower; a Vulture's slow ride past the gate; a cough going round before a fever.
  * - **How big:** a raid comes bigger by difficulty (`CRISIS_SIZE`) and the more the Depot has stored (`DepotRaid.size`).
@@ -33,10 +34,12 @@ import {
   FEVER_SPREAD,
   FEVER_SPREAD_MIN,
   VULTURES_WARY_RAIDS,
+  WARBAND_SIZE,
 } from './constants.ts';
 import { characterMods } from './character.ts';
 import { atDepot, workingAt, workingLevel } from './depot/buildings.ts';
 import { openRaid, scheduleRaid } from './depot/raids.ts';
+import { playWarbandDay, startWarband } from './warband.ts';
 import { addGuildLog } from './chronicle.ts';
 import { Rng } from './rng.ts';
 import { addTrait, hasTrait } from './traits.ts';
@@ -85,6 +88,8 @@ function kinds(state: GameState, day: number): { kind: CrisisKind; weight: numbe
     if (w > 0) out.push({ kind: 'vultures', weight: CRISIS_WEIGHTS.vultures * w });
   }
   if (state.survivors.filter(atDepot).length >= 2) out.push({ kind: 'fever', weight: CRISIS_WEIGHTS.fever * season.fever });
+  // A warband walks in from far out (§9.17): raiders too, so summer's long days bring them more.
+  if (isOpen(state, 'raids')) out.push({ kind: 'warband', weight: CRISIS_WEIGHTS.warband * season.raiders });
   return out;
 }
 
@@ -117,6 +122,10 @@ const SIGNS: Record<CrisisKind, (state: GameState, rng: Rng) => string> = {
       'Black feathers tied to the fence in the night. The Vultures want the Depot to know they’ve been looking.',
     ]);
   },
+  // A warband's signs are the warband itself, on the road (`startWarband` says so).
+  warband() {
+    return '';
+  },
   fever(state, rng) {
     const home = state.survivors.filter(atDepot);
     const who = home.length > 0 ? rng.pick(home) : undefined;
@@ -143,8 +152,15 @@ export function playStorytellerDay(state: GameState, day: number): void {
     }
     st.kind = rng.weightedBy(options, (o) => o.weight).kind;
     st.warned = day;
-    addGuildLog(state, day, SIGNS[st.kind](state, rng), ['omen', st.kind]);
+    // A warband sets out now, and walks till it gets there (§9.17); with nowhere far enough to set out from, raiders come instead.
+    if (st.kind === 'warband') {
+      const w = startWarband(state, day, rng);
+      if (w) st.next = w.arrive;
+      else st.kind = 'raiders';
+    }
+    if (st.kind !== 'warband') addGuildLog(state, day, SIGNS[st.kind](state, rng), ['omen', st.kind]);
   }
+  playWarbandDay(state, day);
   if (st.kind === undefined || day < st.next) return;
   if ((st.kind !== 'fever' && openRaid(state)) || (st.kind === 'fever' && st.fever)) {
     st.next = day + 1;
@@ -172,9 +188,23 @@ export function playStorytellerDay(state: GameState, day: number): void {
 /** The crisis itself. */
 function bring(state: GameState, day: number, kind: CrisisKind, rng: Rng): boolean {
   if (kind === 'fever') return startFever(state, day, rng);
+  if (kind === 'warband') return bringWarband(state, day, rng);
   const raid = scheduleRaid(state, day, rng, kind === 'vultures' ? 'vultures' : 'raiders');
   if (!raid) return false;
   raid.size = raidSize(state);
+  return true;
+}
+
+/** The warband gets there (§9.17): broken on the road, it never does; otherwise it's a raid, half as big again. */
+function bringWarband(state: GameState, day: number, rng: Rng): boolean {
+  const w = state.storyteller!.warband;
+  delete state.storyteller!.warband;
+  if (!w || w.broken) return true;
+  // The outpost it was after is gone: it comes on to the Depot.
+  const outpost = w.target !== 'depot' && state.outposts.some((o) => o.locationId === w.target) ? w.target : undefined;
+  const raid = scheduleRaid(state, day, rng, 'warband', outpost);
+  if (!raid) return false;
+  raid.size = +(raidSize(state) * WARBAND_SIZE).toFixed(3);
   return true;
 }
 

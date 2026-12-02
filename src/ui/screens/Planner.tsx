@@ -1,4 +1,5 @@
 import { EliteCard } from '../components/EliteCard.tsx';
+import { warbandPlaceCard, withWarband } from '../warband-view.ts';
 import { HappeningCard } from '../components/HappeningCard.tsx';
 import { happeningCards, withBuy } from '../happenings-view.ts';
 import { floodLine } from '../season-view.ts';
@@ -97,7 +98,8 @@ function PlannerForm({ state, locationId, step }: { state: GameState; locationId
   const { store } = useServices();
   const now = useNow(30_000);
   // While someone is calling for help from here, the plan starts as a rescue (§10.1).
-  const [draft, setPlan] = useState<RunPlan>(() => withRescue(state, defaultPlan(state, locationId)));
+  // Where the warband is camped (§9.17), it starts as a hunt to go after it.
+  const [draft, setPlan] = useState<RunPlan>(() => withWarband(state, withRescue(state, defaultPlan(state, locationId))));
   // At the market the job is Trade, with goods that fit whoever is going (§7.14).
   const plan = fitTrade(state, draft);
   const [ammoTouched, setAmmoTouched] = useState(false);
@@ -185,7 +187,8 @@ function PlannerForm({ state, locationId, step }: { state: GameState; locationId
   // The best part where they're going (3.13.0), and who in the crew covers what it needs.
   const part = partCard(state, plan);
   // What's here for a while (§9.16): a convoy, a herd, a camp (tap something to buy it), a nest.
-  const here = happeningCards(state, locationId, now, plan);
+  const camped = warbandPlaceCard(state, locationId, now, plan);
+  const here = [...(camped ? [camped] : []), ...happeningCards(state, locationId, now, plan)];
 
   if (step === 'crew') {
     return (

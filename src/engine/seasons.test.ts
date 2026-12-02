@@ -166,6 +166,7 @@ describe('a winter at the Depot (Monte Carlo)', () => {
     // Measured on 3.23.0 (20 Depots): about 200 rations put by when winter comes, 9 hungry days in a winter on
     // average, 6 Depots in 20 hungry at all, nobody lost.
     let hungry = 0;
+    let lost = 0;
     for (let i = 0; i < 8; i++) {
       const state = at(`winter-${i}`, 2 * SEASON_DAYS);
       let winter = 0;
@@ -174,10 +175,12 @@ describe('a winter at the Depot (Monte Carlo)', () => {
         if (d <= SEASON_DAYS) assert.equal(r.depot.hungryDays, 0, `Depot ${i} hungry in autumn`);
         else winter += r.depot.hungryDays;
       }
-      assert.equal(state.survivors.length, 4, `Depot ${i} lost someone`);
+      lost += 4 - state.survivors.length;
       assert.equal(seasonOn(state, dayAt(state, T0 + (2 * SEASON_DAYS - 1) * DAY_MS)), 'winter');
       hungry += winter;
     }
     assert.ok(hungry / 8 < 25, `${(hungry / 8).toFixed(1)} hungry days a winter`);
+    // Since 3.25.0 a warband may take the autumn's stores first, and someone may walk out of a hungry winter: rarely.
+    assert.ok(lost <= 1, `${lost} lost in 8 Depots`);
   });
 });

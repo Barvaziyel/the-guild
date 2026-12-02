@@ -57,6 +57,7 @@ import type {
   VultureNews,
   Happening,
   HappeningNews,
+  WarbandNews,
 } from '../types.ts';
 
 export interface Member {
@@ -139,6 +140,8 @@ export interface Sim {
   nest?: Happening;
   /** What comes home of the Reach's comings and goings. */
   happeningNews?: HappeningNews[];
+  /** The warband met on the road (§9.17, 3.25.0). */
+  warbandNews?: WarbandNews;
   /** Levels whose best part this run came to (§7.16, 3.13.0), or saw from above: the guild knows of them once the crew is back. */
   parts?: number[];
   /** Levels whose part the guild already knew of at departure, for the press-on card. */

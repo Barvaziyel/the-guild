@@ -2,6 +2,7 @@
  * The life of a run in the real game state: sending a crew out, revealing the
  * log while they're away, and applying the outcome when they come home.
  */
+import { applyWarbandNews, warbandFor } from '../warband.ts';
 import { applyHappeningNews, claimHappening, happeningFor } from '../happenings.ts';
 import { addChronicle, addGuildLog } from '../chronicle.ts';
 import { leanTowards } from '../character.ts';
@@ -50,11 +51,13 @@ export function startRun(state: GameState, given: RunPlan, now: number): Run {
   // A trade is priced at the market as it is now (§7.14), and the run, and every replay of it, keeps that price.
   const priced: RunPlan = asked.job === 'trade' && asked.trade ? { ...asked, trade: { ...asked.trade, quote: marketQuote(state.market, asked.trade) } } : asked;
   // Whether they may call about pressing on (3.11.0) is settled now, from the plan, and kept with it for every replay.
-  const { pressOn: _asked, happening: _for, ...fresh } = priced;
+  const { pressOn: _asked, happening: _for, warband: _after, ...fresh } = priced;
   const deeper = pressOnRisk(state, fresh);
   // What's at the place for a while that this crew goes for (§9.16), settled now and kept for every replay.
   const going = happeningFor(state, fresh, dayAt(state, now));
-  const plan: RunPlan = { ...fresh, ...(deeper ? { pressOn: deeper } : {}), ...(going ? { happening: going.id } : {}) };
+  // A hunt to where the warband is camped goes after it (§9.17).
+  const warband = warbandFor(state, fresh, dayAt(state, now));
+  const plan: RunPlan = { ...fresh, ...(deeper ? { pressOn: deeper } : {}), ...(going ? { happening: going.id } : {}), ...(warband ? { warband: warband.id } : {}) };
   // Sent out unhappily (§4.8, 3.19.0): a feud in the crew, or someone Haunted sent back there. They go, as they are.
   grumbleAtDeparture(state, plan, dayAt(state, now));
   // What going says about the Depot (§9.14): going for someone, going for the Vultures' camp, going to trade.
@@ -626,6 +629,8 @@ export function completeRun(state: GameState, runId: string, now: number): RunRe
   for (const news of result.elites ?? []) applyEliteNews(state, news, day, (id) => result.crew.find((s) => s.id === id)?.firstName ?? 'someone');
   // What came of the Reach's comings and goings (§9.16): what they went for, a nest burnt out.
   applyHappeningNews(state, result.happenings, run.id, day);
+  // The warband met on the road (§9.17).
+  applyWarbandNews(state, result.warband, run.id, day);
   // What they found out about the place's best parts (§7.16, 3.13.0).
   if (result.parts) learnParts(state, run.plan.locationId, result.parts);
   // Anyone who wanted to go there has been (§4.8, 3.19.0).

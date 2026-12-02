@@ -91,6 +91,21 @@ export const RAID_BANDS: Record<RaidBand, RaidBandDef> = {
     spot: 0.5,
     after: 'They don’t want the stores. Inside, they go for people.',
   },
+  // A warband (§9.17, 3.25.0): sent by the storyteller, walking the roads for a day or two first. Bigger than a
+  // raid, with its brutes and an enforcer, and it didn't walk that far to talk.
+  warband: {
+    id: 'warband',
+    name: 'The warband',
+    lower: 'the warband',
+    kinds: ['raider_scav', 'raider_gunner', 'raider_brute', 'raider_enforcer'],
+    budget: 1,
+    weight: 0,
+    talk: false,
+    take: { scrap: 1.2, rations: 1.2, ammo: 1.2, gas: 1 },
+    vehicles: true,
+    spot: 1.5,
+    after: 'They’ve walked two days for this. They want everything.',
+  },
   scrapbots: {
     id: 'scrapbots',
     name: 'Scrapbots',

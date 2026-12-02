@@ -9,7 +9,8 @@ export type Omen = 'smoke' | 'vultures';
 
 export function omenOf(state: GameState): Omen | undefined {
   const kind = state.storyteller?.kind;
-  return kind === 'raiders' ? 'smoke' : kind === 'vultures' ? 'vultures' : undefined;
+  // A warband's fires (§9.17) smoke on the horizon too; on the map it shows where it is instead.
+  return kind === 'raiders' || kind === 'warband' ? 'smoke' : kind === 'vultures' ? 'vultures' : undefined;
 }
 
 /** Where its smoke rises on the map: off to one side of the Depot, a camp out past it. */

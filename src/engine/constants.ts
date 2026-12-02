@@ -6,7 +6,7 @@
 import type { BuildingId, GameDifficulty, Quality, RelationshipLabel, ResourceId, Resources } from './types.ts';
 
 /** Save format version. Bump together with a migration in save.ts. */
-export const SAVE_VERSION = 42;
+export const SAVE_VERSION = 43;
 /** A guild this many game days old or younger, coming in from an older version, gets the first week too (§9.10). */
 export const STORY_OLD_SAVE_DAYS = 14;
 
@@ -696,7 +696,7 @@ export const CRISIS_WEALTH_FREE = 150;
 export const CRISIS_WEALTH_PER = 0.00025;
 export const CRISIS_WEALTH_CAP = 0.25;
 /** What kind of crisis comes: raiders, the Vultures (at war; a quarter of that wary), a fever going round. */
-export const CRISIS_WEIGHTS = { raiders: 3, vultures: 3, fever: 2 } as const;
+export const CRISIS_WEIGHTS = { raiders: 3, vultures: 3, fever: 2, warband: 2 } as const;
 /** A fever going round (§9.13): how long it lasts, and each day the chance someone at home catches it. */
 export const FEVER_DAYS: readonly [number, number] = [4, 6];
 export const FEVER_SPREAD: Readonly<Record<GameDifficulty, number>> = { gentle: 0.12, standard: 0.2, hard: 0.28 };
@@ -1157,3 +1157,14 @@ export const HERD_DC = 9;
 export const HERD_PREDATORS = 0.3;
 /** A traders' camp: this many things for sale. */
 export const CAMP_OFFERS = 3;
+
+// ---------------------------------------------------------------- the warband (§9.17, 3.25.0)
+
+/** It walks this many game days (8 a real day) from far out to what it's after. */
+export const WARBAND_WALK: readonly [number, number] = [8, 16];
+/** At the gate it's this much bigger than a raid. */
+export const WARBAND_SIZE = 1.5;
+/** Met on the road, it's this much bigger than a fight there, and the crew strikes first. */
+export const WARBAND_FIGHT = 1.6;
+/** It goes for an outpost this often, when there's one. */
+export const WARBAND_OUTPOST = 0.5;

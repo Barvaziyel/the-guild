@@ -11,6 +11,7 @@
  * guild doesn't light up all over.
  */
 import { atDepot, canChangeGear, getLocation, happeningsOn, havenNew, itemDef, knownLocations, leanings, locationState, type GameState, type Happening, type Slot, type Survivor } from '../engine/index.ts';
+import { warbandCard } from './warband-view.ts';
 import { HAPPENING_LOOK } from './happenings-view.ts';
 import { seasonNow } from './season-view.ts';
 import { strayRows } from './animals-view.ts';
@@ -277,6 +278,8 @@ export function todayReasons(state: GameState, now: number): string[] {
   const call = callCard(state, now);
   if (call && !call.runId) out.push('call');
   if (foodWarning(state)) out.push('food');
+  // A warband on the road (§9.17): something to deal with till it's broken or gets there.
+  if (warbandCard(state, now)) out.push('warband');
   // On the road east no raid comes (§9.12): the Depot stands empty, and that's nothing to worry about.
   if (state.survivors.length > 0 && state.survivors.filter(atDepot).length === 0 && !state.haven?.road) out.push('empty');
   return out;

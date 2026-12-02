@@ -49,7 +49,8 @@ export interface OfferView {
 
 export interface HappeningCardView {
   id: string;
-  kind: HappeningKind;
+  /** What's there; the warband (§9.17) shows on the same card. */
+  kind: HappeningKind | 'warband';
   name: string;
   glyph: GlyphName;
   /** "Gone tomorrow, at 3:40 PM." / "Spreads in 2 days, at 9:00 AM." */

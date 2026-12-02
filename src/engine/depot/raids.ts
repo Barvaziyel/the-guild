@@ -112,7 +112,7 @@ export function raidAgainst(state: GameState, raid: DepotRaid): string {
  * Watchtower sees them coming (more likely the higher it is, and with lookouts
  * on it; the higher, the sooner). Nothing if a raid is already under way.
  */
-export function scheduleRaid(state: GameState, day: number, rng: RngType, by: 'raiders' | 'vultures', outpost?: string): DepotRaid | undefined {
+export function scheduleRaid(state: GameState, day: number, rng: RngType, by: 'raiders' | 'vultures' | 'warband', outpost?: string): DepotRaid | undefined {
   // Nobody comes while the whole guild is on the road east (§9.12).
   if (openRaid(state) || state.haven?.road) return undefined;
   const start = dayStartOf(state, day);
@@ -120,7 +120,7 @@ export function scheduleRaid(state: GameState, day: number, rng: RngType, by: 'r
   const id = newId(state, 'raid');
   const seed = `${state.seed}:${id}`;
   // Who's coming, on their own dice so the day's don't change: at the Depot, a band from places the guild knows.
-  const band: RaidBand = by === 'vultures' ? 'vultures' : outpost ? 'raiders' : pickBand(state, new Rng(`raid-band:${seed}`));
+  const band: RaidBand = by === 'vultures' || by === 'warband' ? by : outpost ? 'raiders' : pickBand(state, new Rng(`raid-band:${seed}`));
   // An outpost has no Watchtower; hollows come in the dark.
   const tower = outpost ? 0 : workingLevel(state, 'watchtower');
   const lookouts = tower > 0 ? workingAt(state, 'watchtower').length : 0;

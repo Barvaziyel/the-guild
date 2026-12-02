@@ -65,24 +65,32 @@ describe('the storyteller (3.18.0)', () => {
       const crises = play(state, 4 * WEEK);
       for (const c of crises) {
         kinds.add(c.kind);
-        const omen = state.log.find((l) => l.tags?.includes('omen') && l.day === c.day - CRISIS_WARN_DAYS);
+        // A warband's sign is the warband setting out, a day or two before it gets there (3.25.0).
+        const omen =
+          c.kind === 'warband'
+            ? state.log.find((l) => l.tags?.includes('omen') && l.tags.includes('warband') && l.day < c.day - CRISIS_WARN_DAYS)
+            : state.log.find((l) => l.tags?.includes('omen') && l.day === c.day - CRISIS_WARN_DAYS);
         assert.ok(omen, `a sign before the ${c.kind} on day ${c.day}`);
         assert.ok(omen.tags?.includes(c.kind));
       }
     }
-    assert.deepEqual([...kinds].sort(), ['fever', 'raiders', 'vultures']);
+    assert.deepEqual([...kinds].sort(), ['fever', 'raiders', 'vultures', 'warband']);
   });
 
   test('the quiet stretch: the outposts are left alone after a crisis, and while one is on its way', () => {
     const state = guild('quiet');
     state.storyteller = { next: 10, count: 0 };
-    play(state, 10);
-    assert.equal(state.storyteller.last, 10);
-    assert.equal(troubleQuiet(state, 11), true);
-    state.storyteller.next = 50;
-    assert.equal(troubleQuiet(state, 30), false);
-    playStorytellerDay(state, 48);
-    assert.equal(troubleQuiet(state, 48), true, 'the signs are showing');
+    for (let day = 2; state.storyteller.last === undefined; day++) {
+      delete state.depot.raid;
+      playStorytellerDay(state, day);
+    }
+    const last = state.storyteller.last!;
+    assert.ok(last >= 10);
+    assert.equal(troubleQuiet(state, last + 1), true);
+    state.storyteller.next = last + 40;
+    assert.equal(troubleQuiet(state, last + 20), false);
+    playStorytellerDay(state, last + 38);
+    assert.equal(troubleQuiet(state, last + 38), true, 'the signs are showing');
   });
 
   test('a raid it sends is bigger on Hard and at a richer Depot', () => {

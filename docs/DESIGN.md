@@ -1478,6 +1478,23 @@ Step 10b of §15. Aviel's picks (2026-12-02): a crashed convoy, a nest that spre
 - **Measured** (crews of 3): a convoy is reached 57–60 times in 60, a herd 44 times with fresh crews and 60 with kitted ones (about 20 rations a hunt), a camp 58–60. A nest is burnt out 37 times in 60 by a kitted crew, hardly ever by a fresh one. Over 5 real weeks, about 2 convoys, 1.6 herds, 1.1 camps and a nest (and a spread) a real week; 3 or so on the map at once.
 - **On screen:** a stamp by the place on the map (a smoking truck, a deer, a stall, a nest), popping in; a tag in the Reach's list; a card on the place and in the planner (what it is, when it goes or spreads, what it means as tags, whether this crew goes for it), and at a camp its goods as pictures with their prices, tapped to buy; a dot on a place where something new has turned up.
 
+### 9.17 The warband (3.25.0)
+
+Step 10c of §15 (Aviel, 2026-12-02: one of the storyteller's troubles, so it's paced by difficulty and the game gets no busier).
+
+- **When:** once raids are open, it's one of the storyteller's picks (weight 2, against raiders' and the Vultures' 3 and a fever's 2; summer makes it likelier, as it does raiders). When it's picked, it sets out at once instead of showing signs: the trouble comes when it gets there. With nowhere far enough to set out from (a Depot that knows no place two roads away), raiders come instead.
+- **Its road:** from the farthest place the Depot knows (three roads away, or the most there is), along the roads, to the last place before what it's after: the Depot, or an outpost (half the time, when there is one; it never walks through the Depot's gate to get to one). It walks 8–16 game days (a real day or two), an even share at each place. The news says when it sets out and each time it moves on.
+- **Three ways to meet it:**
+  - **On the road:** a hunt sent to where it's camped finds the camp on the first stretch and strikes first (the crew gets the drop). Its fight is 1.6 times a fight there, with an enforcer leading it when there's room. Won, it's broken, the crew's Chronicles say so, and it never comes. Lost, it walks on. Measured (crews of 3, Kessler Farm): a kitted crew breaks it 40 times in 60 with nobody lost; a fresh one twice, and 7 died.
+  - **At the gate:** let it come, and when it gets there it's a raid (§9.8): the band `warband`, raiders with brutes and an enforcer, half as big again as a raid would be (`WARBAND_SIZE`), easier for the Watchtower to see coming, and it won't talk.
+  - **Pull out:** if it's after an outpost, everyone there can come home before it arrives; it breaks the outpost (damaged, or burned if it already was), and nobody is hurt.
+- An idle Depot of four over 5 real weeks: about 2 warbands, and nobody killed by them; with nothing put by, one may take the autumn's stores before winter.
+- **On screen:**
+  - the Today tab: a card (On the road, *A warband*): where it's camped, what it's after, its road as a row of places marching toward the target, when it gets there, the three ways as tags, *Meet it at …* (the planner, which opens as a hunt there) and *Pull out*. Its red dot stays while it's on the road;
+  - the map: its camp by the place (three figures under a red banner, smoke), and the road still ahead of it dashed in red, marching;
+  - where it's camped: a card on the place and in the planner (*A hunt strikes first*, *A big band*, *Broken, it never comes*, and whether this crew goes for it);
+  - the yard: its fires' smoke on the horizon while it walks.
+
 ## 10. Recruitment
 
 - **Where new people come from** (Aviel, 2026-11-12: fewer turning up at random, more from rescues and events). Most come from out in the Reach.
@@ -1879,8 +1896,8 @@ From the design review of 3.8.0 (the project doc `claude/design-review-3.8.md`; 
 | 8b | 3.21.0 | The report opens on the run's biggest moment (§7.17): a death, a kill, a clue, a save..., the blows up to it on the stage and its word stamped down, skippable, then the haul | done (#97) |
 | 9 | 3.22.0 | What kind of Depot (§9.14): welcoming or wary, merciful or ruthless, from what it chooses lately, with real trade-offs at each end, shown at the gate and in what the road says | done (#98) |
 | 10a | 3.23.0 | The seasons (§9.15): winter a squeeze (the Garden halved, the cold, food that keeps from the first frost), spring's floods closing the low roads, summer's raiders, autumn's harvest and traders; in the yard, the header, the map and the air | done (#99) |
-| 10b | 3.24.0 | What comes and goes in the Reach (§9.16): a burned convoy, a herd to hunt, a traders' camp with prime goods, a nest of hollows that spreads till a hunt burns it out | **this PR** |
-| 10c | 3.25.0 | A warband walking the roads toward an outpost or the Depot, one of the storyteller's troubles: meet it on the road, get ready, or pull out | planned |
+| 10b | 3.24.0 | What comes and goes in the Reach (§9.16): a burned convoy, a herd to hunt, a traders' camp with prime goods, a nest of hollows that spreads till a hunt burns it out | done (#100) |
+| 10c | 3.25.0 | The warband (§9.17): walking the roads toward an outpost or the Depot for a day or two, one of the storyteller's troubles: meet it on the road, hold the gate, or pull out | **this PR** |
 | 11 | **4.0.0** | Store-ready: the $1 unlock (Play Billing), cloud saves, the store page, phones | planned |
 | 12 | 4.1.0+ | Chapters with a time skip: Chapter 2 and the second depot (Chapter one is *Haven*) | planned |
 
