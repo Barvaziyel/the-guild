@@ -6,6 +6,8 @@
  * were home and fit when the raiders arrived can defend: a crew that gets back
  * in the meantime stays out of it.
  */
+import { characterMods, leanTowards } from '../character.ts';
+import { LEAN_RAID_PAY, LEAN_RAID_STARE } from '../constants.ts';
 import { addChronicle, addGuildLog } from '../chronicle.ts';
 import {
   DAY_MS,
@@ -508,7 +510,8 @@ export function raidToll(state: GameState, raid: DepotRaid): Partial<Resources> 
   for (const r of ['scrap', 'rations', 'ammo', 'gas'] as const) {
     const take = Math.min(raidCap(state.resources[r]), Math.floor(state.resources[r] * RAID_LOSS));
     const floor = r === 'scrap' || r === 'rations' ? raiders * RAID_TOLL_PER_RAIDER : 0;
-    const n = Math.max(floor, Math.ceil(take * RAID_TOLL_SHARE));
+    // Raiders ask more of a Depot known to be soft, less of one known to be hard (§9.14).
+    const n = Math.ceil(Math.max(floor, Math.ceil(take * RAID_TOLL_SHARE)) * characterMods(state).toll);
     if (n > 0) toll[r] = n;
   }
   return toll;
@@ -569,6 +572,7 @@ export function payRaiders(state: GameState, now: number): void {
     payCost(state, paid);
   }
   raid.talk = { how: 'pay', paid, ...(gave ? { gave } : {}) };
+  leanTowards(state, { mercy: LEAN_RAID_PAY }, day);
   const { name } = raidersName(state, raid);
   if (raid.by === 'vultures') {
     applyVultureNews(state, { standing: VULTURES_TOLL_STANDING, strength: VULTURES_TAKEN_STRENGTH, met: [], killed: [], captured: [], history: [] }, day, new Rng(`raid-after:${raid.seed}`));
@@ -608,8 +612,8 @@ function stareBonus(s: Survivor, enemyType: string): number {
 }
 
 /** The Nerve it takes to stare them down. */
-export function stareDc(raid: DepotRaid): number {
-  return RAID_STARE_DC + (raid.by === 'vultures' ? RAID_STARE_VULTURES : 0);
+export function stareDc(raid: DepotRaid, state?: GameState): number {
+  return RAID_STARE_DC + (raid.by === 'vultures' ? RAID_STARE_VULTURES : 0) + (state ? characterMods(state).stareDc : 0);
 }
 
 /** Staring them down from here: who'd do it, their Nerve against what it takes, and the chance it works. */
@@ -618,7 +622,7 @@ export function stareOdds(state: GameState): { talker: Survivor; bonus: number; 
   const talker = raidTalker(state);
   if (!raid || !talker) return undefined;
   const bonus = stareBonus(talker, getEnemy(raid.enemies?.[0] ?? 'raider_scav').type);
-  const dc = stareDc(raid);
+  const dc = stareDc(raid, state);
   // A d10 and the bonus against the DC.
   return { talker, bonus, dc, chance: Math.max(0, Math.min(1, (11 - (dc - bonus)) / 10)) };
 }
@@ -631,9 +635,10 @@ export function stareDown(state: GameState, now: number): boolean {
   if (!talker) throw new Error('Nobody is at the gate.');
   const type = getEnemy(raid.enemies?.[0] ?? 'raider_scav').type;
   const bonus = stareBonus(talker, type);
-  const dc = stareDc(raid);
+  const dc = stareDc(raid, state);
   const result = rollCheck(new Rng(`raid-stare:${raid.seed}`), bonus, dc, 'nerve');
   const day = dayAt(state, now);
+  leanTowards(state, { mercy: -LEAN_RAID_STARE }, day);
   addPractice(talker, 'nerve', PRACTICE_HARD, day);
   raid.talk = { how: 'stare', by: talker.id, ok: result.success, check: { who: talker.id, stat: 'nerve', roll: result.roll, bonus, dc, success: result.success } };
   const { name, lower } = raidersName(state, raid);

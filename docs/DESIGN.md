@@ -1409,6 +1409,45 @@ Raids come less often than before on Standard but bigger, and an idle Depot goes
 
 **Tour:** the *Raids* step now says trouble comes every few real days and shows first.
 
+### 9.14 What kind of Depot (3.22.0)
+
+What the Depot chooses makes it one kind of place or another, and the road hears of it. Two leanings, each from -100 to 100 (`state.character`): **welcoming or wary** of strangers, **merciful or ruthless**. Aviel's picks (2026-12-02): those four names; shown **in the yard and as a line**, never numbers; **real trade-offs**; **recent choices weigh more**.
+
+- **What leans it:**
+  - decisions: each answer that says something about it (38 of them), whatever comes of the answer, and not leaving it unanswered. Letting a stranger in, giving a sick child the meds, asking a Vulture in for a meal lean welcoming; turning people away leans wary; letting a prisoner go, believing someone, a truce lean merciful; taking a messenger prisoner, letting a feud be fought out lean ruthless;
+  - raiders at the gate: paying them off leans merciful (6), staring them down ruthless (6);
+  - captives: questioning one ruthless (8); letting one go merciful (8); asking one to join welcoming (6) and merciful (4);
+  - strays: keeping one welcoming (3), sending it off wary (3); taking someone in at the gate welcoming (5);
+  - runs: going for someone who called for help welcoming (6) and merciful (3); a call let go quiet wary (3); hitting the Vultures' camp ruthless (6); a trade run welcoming (2).
+- **Fading:** each Depot day both ease back toward the middle by 0.7%, half gone in about 12 real days.
+- **Known for it** past 25 either way; its effects grow from there to full at 70. The road says so in the news when the Depot comes to be known for something, and when it stops.
+- **What each end does, at full:**
+
+  | | Good | Bad |
+  |---|---|---|
+  | Welcoming | strangers at the gate ×2.5, traders ×1.6, calls for help ×1.5 | the storyteller's quiet between troubles ×0.8 |
+  | Wary | quiet between troubles ×1.3, raids ×0.85 the size | strangers ×0.3, traders ×0.4, calls for help ×0.5 |
+  | Merciful | a captive asked to join says yes ×1.8; the Vultures' standing rises a point on 30% of days | tolls ×1.4; staring raiders down +2 to the roll needed |
+  | Ruthless | tolls ×0.65; staring down −3; questioning a captive −2, and they give up ×1.5 | captives never join; the Vultures' standing falls a point on 40% of days; strangers ×0.6 |
+
+- **Its people take it by their traits** (`TraitHooks.character`): Generous like it welcoming and merciful; Curious welcoming; Optimist both a little; Calm, Loyal and Animal Lover merciful a little; Loner, Cautious and Paranoid wary; Cynic wary and a little ruthless; Greedy a little of both; Cowardly a little wary; Hothead, Hardened and Vengeful ruthless. Each Depot day their stress eases or builds by up to 1 with how much they like it; far gone (full at one end), someone who can't stand it at 75 stress or more has a 3% chance a day to walk out ("Couldn’t stomach what the Depot had become.").
+- **Haven's ending** remembers what kind of Depot went east, and its last line says so.
+- **On screen:**
+  - at the gate in the yard: lanterns on the posts for a welcoming Depot, sharpened stakes along the fence for a wary one, a banner by the gate for merciful (pale, a green sprig) or ruthless (dark red, crossed blades);
+  - under the yard: what the road says ("Word on the road: the Depot takes in anyone who comes to the gate, and nobody crosses it twice.") and, end by end, its good and its bad as tags.
+- **Its dice are its own** (`character:`).
+- **Measured**, 12 idle Depots of four held at each end for 5 real weeks, a real week:
+
+  | | Middle | Welcoming | Wary | Merciful | Ruthless |
+  |---|---|---|---|---|---|
+  | Strangers at the gate | 2.0 | 3.5 | 0.65 | 2.1 | 1.2 |
+  | Traders | 4.2 | 4.5 | 2.0 | 4.6 | 4.6 |
+  | Calls for help | 4.3 | 5.2 | 2.8 | 4.3 | 4.3 |
+  | Troubles (§9.13) | 1.8 | 2.2 | 1.4 | 1.8 | 2.0 |
+
+  The merciful and ruthless effects are on raiders, captives and the Vultures, so they barely show here.
+- **Not done:** which answers a decision offers doesn't change with it yet.
+
 ## 10. Recruitment
 
 - **Where new people come from** (Aviel, 2026-11-12: fewer turning up at random, more from rescues and events). Most come from out in the Reach.
@@ -1493,7 +1532,7 @@ With a Radio Tower, now and then someone calls for help from a known place; `res
 10. **Gear** (1.1.1). The stash by slot (weapons, armor, tools, trinkets), each piece with a *Give* button that lists everyone: those at the Depot can take it, those out on a run can't yet. Since 1.8.0, a *Spare gear* panel above it takes the Rusty and Common weapons and armor apart at once, and each *Give* list ends with *Take apart* and what it gives (§9.4). Below, what each person carries; tap someone for their sheet. Opened from the Depot's Gear panel, from the stash line on a survivor's sheet, and from a run report that found gear.
 11. **Vehicles** (1.4.0). Each vehicle with what it does, a condition bar, where it is, and *Repair* with its cost; below, what the Workshop can build. Opened from the Depot's Vehicles panel (which says what the guild has, or how to get one), the Workshop and a report that found one. The planner lists the vehicles above the crew, with seats, condition, and the gas the trip needs; the crew limit follows the seats. Reports say what became of each vehicle taken. The resource bar shows gas, in two rows of three on a phone.
 12. **The yard** (1.5.0). A tab on the Depot screen (since 2.2.0 the first, and the one it opens on) with the Depot drawn as it is right now, in the portraits' style.
-    - **What's in it:** the station house, the water tower and the signal gantry behind; the rails with a freight car per Bunks level; the Workshop, Infirmary, Garden, Firepit and Training Yard, each drawn by level (an empty lot with pegs and string before it's built); the Radio Tower's mast and the Watchtower's platform when built; vehicles at home parked in the yard (a broken one on bricks); the fence and the gate; recruits queuing outside; a trader's cart while a caravan is in; projects as they're built (§9.6), each tappable to open the Projects tab; the guild's animals (§9.7), with an Animals panel under the drawing.
+    - **What's in it:** the station house, the water tower and the signal gantry behind; the rails with a freight car per Bunks level; the Workshop, Infirmary, Garden, Firepit and Training Yard, each drawn by level (bare ground before it's built, still tappable: no outlines of what isn't there, Aviel, 3.22.0); the Radio Tower's mast and the Watchtower's platform when built; vehicles at home parked in the yard (a broken one on bricks); the fence and the gate; recruits queuing outside; a trader's cart while a caravan is in; projects as they're built (§9.6), each tappable to open the Projects tab; the guild's animals (§9.7), with an Animals panel under the drawing.
     - **People** are small figures in their portrait colors (skin, hair, clothes, armor, hat, a bandage when wounded): workers at their posts (with a hoe in the Garden, on the platform at the Watchtower), the wounded on cots by the Infirmary (or by the Bunks without one), everyone else on the logs around the fire and then about the yard, partners side by side. Those out on a run aren't there; a panel below says where they are and when they're back.
     - **Time of day** follows the phone's clock: dawn, day, dusk and night, with lit windows, the fire's glow, the string lights and the radio light after dark. The fire flickers, smoke drifts and people shift a little; nothing moves with *reduce motion* on.
     - **Taps:** tapping someone or something picks it (it's drawn again on top, glowing) and the line under the drawing says who or what it is, with a button to open their sheet, the building, the recruits, the vehicles, or the trader's offer.
@@ -1660,7 +1699,7 @@ Aviel, 2026-11-23, all four of the art options, in the ink style of the yard and
 - **An icon for every piece of gear**: a small drawing on a paper tile; a rusty one is speckled with rust, solid, prime and relic carry one, two and three stars, and a relic has a gold edge; an empty slot is a dashed outline. On the Gear screen, a survivor's gear and the stash picker, the Workshop's *Make* and *Improve*, and a trader's gear. **A new piece of gear needs a drawing in `icons.ts`** (`pictures.test.ts` fails otherwise).
 - **Each place's picture**: its battle backdrop (§7.13) cropped to a banner across the horizon, at the top of the Reach's place panel, the planner's crew step (the orders step stays on one screen), and a run, out or back.
 - **Small pictures in the log**: a round stamp in red ink beside every moment of a run: setting out (the gate), the road (footprints), scavenging (a crate pried open), a hazard (the warning sign), a fight (crossed blades), the crew among themselves (a fire), a find (a spyglass), a rescue (two hands), the Vultures (a feather), home (the Depot's roof).
-- **Buildings up close**: a building's screen opens with its drawing from the yard at its level (the empty lot before it's built), with sky and ground around it, the Firepit with its fire and smoke moving. Always a landscape (1.9 to 2.8 wide to 1 high).
+- **Buildings up close**: a building's screen opens with its drawing from the yard at its level (bare ground before it's built), with sky and ground around it, the Firepit with its fire and smoke moving. Always a landscape (1.9 to 2.8 wide to 1 high).
 
 ### 14.4 Coming home, and what happened while you were away (3.7.0)
 
@@ -1807,8 +1846,8 @@ From the design review of 3.8.0 (the project doc `claude/design-review-3.8.md`; 
 | 6 | 3.18.0 | The storyteller (§9.13): one director paces raids and fevers going round, every 3–5 real days on Standard, with signs before (smoke, feathers, a cough) and quiet stretches after; *Gentle / Standard / Hard* at a new game and in Settings | done (#93) |
 | 7 | 3.19.0 | People who speak, in bubbles in the yard and on the fight stage (§4.7), and want things: a place, a keepsake, a foe dead, a day off, a post, to be kept apart; done or let lapse, no saying no; sent where they don't want to go, they grumble but go (§4.8) | done (#94, #95) |
 | 8a | 3.20.0 | Watching a run live (§7.17): the crew on their way across the place with little things on the way, and what happens while you watch plays out, a fight blow by blow | done (#96) |
-| 8b | 3.21.0 | The report opens on the run's biggest moment (§7.17): a death, a kill, a clue, a save..., the blows up to it on the stage and its word stamped down, skippable, then the haul | **this PR** |
-| 9 | 3.22.0 | What kind of guild you become: open or closed, merciful or hard | planned |
+| 8b | 3.21.0 | The report opens on the run's biggest moment (§7.17): a death, a kill, a clue, a save..., the blows up to it on the stage and its word stamped down, skippable, then the haul | done (#97) |
+| 9 | 3.22.0 | What kind of Depot (§9.14): welcoming or wary, merciful or ruthless, from what it chooses lately, with real trade-offs at each end, shown at the gate and in what the road says | **this PR** |
 | 10 | 3.23.0 | A Reach that changes: seasons, things that show up and go away, threats that move | planned |
 | 11 | **4.0.0** | Store-ready: the $1 unlock (Play Billing), cloud saves, the store page, phones | planned |
 | 12 | 4.1.0+ | Chapters with a time skip: Chapter 2 and the second depot (Chapter one is *Haven*) | planned |

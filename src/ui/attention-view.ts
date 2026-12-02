@@ -10,7 +10,7 @@
  * this guild. The first time, everything there is counts as seen, so an old
  * guild doesn't light up all over.
  */
-import { atDepot, canChangeGear, getLocation, havenNew, itemDef, knownLocations, locationState, type GameState, type Slot, type Survivor } from '../engine/index.ts';
+import { atDepot, canChangeGear, getLocation, havenNew, itemDef, knownLocations, leanings, locationState, type GameState, type Slot, type Survivor } from '../engine/index.ts';
 import { strayRows } from './animals-view.ts';
 import { resultCard } from './corners-view.ts';
 import { foodWarning } from './depot-view.ts';
@@ -49,6 +49,8 @@ export interface Seen {
   stores?: Record<string, number>;
   /** Wants seen on the Today tab (3.19.0): a new one is a dot there and on whoever wants it. Missing on marks from before. */
   wants?: string[];
+  /** What the Depot was known for when the yard was last looked at (3.22.0): something new it's known for is a dot there, and stamped on the card. */
+  leanings?: string[];
 }
 
 /** A stress at which someone is close to breaking: a dot on them. */
@@ -71,6 +73,7 @@ export function baselineSeen(state: GameState): Seen {
     built: { ...state.buildings },
     stores: { ...state.resources },
     wants: (state.wants ?? []).map((w) => w.id),
+    leanings: leanings(state),
   };
 }
 
@@ -112,6 +115,18 @@ export function seeStores(state: GameState, seen: Seen): Seen {
   const was = seen.stores;
   const same = was && Object.entries(state.resources).every(([id, n]) => was[id] === n);
   return same ? seen : { ...seen, stores: { ...state.resources } };
+}
+
+/** What the Depot has come to be known for since the yard was last looked at (§9.14). Nothing on marks from before. */
+export function newLeanings(state: GameState, seen: Seen): string[] {
+  const was = seen.leanings;
+  return was ? leanings(state).filter((l) => !was.includes(l)) : [];
+}
+
+export function seeLeanings(state: GameState, seen: Seen): Seen {
+  const now = leanings(state);
+  const was = seen.leanings;
+  return was && now.length === was.length && now.every((l) => was.includes(l)) ? seen : { ...seen, leanings: now };
 }
 
 /** Buildings put up or improved since the yard was last looked at. */
@@ -253,7 +268,7 @@ export interface Dots {
 /** Every red dot there is now. */
 export function dots(state: GameState, now: number, seen: Seen, opts: { touring?: boolean } = {}): Dots {
   const out: Dots = { tabs: {}, depot: {}, survivors: {}, places: {} };
-  if (yardWaiting(state, opts.touring === true)) out.depot.yard = true;
+  if (yardWaiting(state, opts.touring === true) || newLeanings(state, seen).length > 0) out.depot.yard = true;
   if (todayReasons(state, now).length > 0) out.depot.today = true;
   const wanting = newWants(state, seen);
   if (wanting.length > 0) out.depot.today = true;

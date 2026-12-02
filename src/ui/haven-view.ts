@@ -3,51 +3,7 @@
  * follow, what was found and what was heard), and the lines the planner, the
  * Reach and a run's report show for a lead. Plain TypeScript, tested in Node.
  */
-import {
-  DEPTH_NAMES,
-  HAVEN_BROADCAST,
-  HAVEN_JOURNEY,
-  HAVEN_ROAD_MINUTES,
-  HAVEN_TEAM,
-  caravanCost,
-  caravanProblem,
-  costText,
-  getGear,
-  maxHp,
-  roadProblems,
-  roadSeats,
-  vehicleName,
-  vulturesStayAway,
-  vulturesWord,
-  HAVEN_CLUES,
-  HAVEN_DREAMER,
-  HAVEN_LOST,
-  LOST_ON_THE_LIST,
-  dreamerWords,
-  lostText,
-  HAVEN_VULTURES,
-  buildingDef,
-  fillRoles,
-  clueFound,
-  clueReady,
-  clueWhere,
-  depthOpen,
-  getClue,
-  getLocation,
-  havenDreamer,
-  havenLeads,
-  havenRoadOpen,
-  hiddenLeads,
-  leadAt,
-  planDepth,
-  pointsTo,
-  type GameState,
-  type HavenClue,
-  type HavenHeard,
-  type HavenHintSource,
-  type RunPlan,
-  type RunReport,
-} from '../engine/index.ts';
+import {DEPTH_NAMES, HAVEN_BROADCAST, HAVEN_JOURNEY, HAVEN_ROAD_MINUTES, HAVEN_TEAM, caravanCost, caravanProblem, costText, getGear, maxHp, roadProblems, roadSeats, vehicleName, vulturesStayAway, vulturesWord, HAVEN_CLUES, HAVEN_DREAMER, HAVEN_LOST, LOST_ON_THE_LIST, dreamerWords, lostText, HAVEN_VULTURES, buildingDef, fillRoles, clueFound, clueReady, clueWhere, depthOpen, getClue, getLocation, havenDreamer, havenLeads, havenRoadOpen, hiddenLeads, leadAt, planDepth, pointsTo, type GameState, type HavenClue, type HavenHeard, type HavenHintSource, type RunPlan, type RunReport, type Leaning } from '../engine/index.ts';
 import type { Route } from './route.ts';
 import { formatDuration, joinNames } from './runs-view.ts';
 
@@ -509,6 +465,18 @@ export interface HavenReportView {
 }
 
 /** A report from the road east (§9.12): how it ended, who was shot at the gate, who was freed and where they went. */
+/** What kind of Depot went east (§9.14), in the ending's last words. */
+const HAVEN_WON_BY: Record<Leaning, string> = {
+  welcoming: 'The Depot’s gate stays open, to whoever comes next.',
+  wary: 'The Depot bars its gate behind them, and keeps what it won.',
+  merciful: 'The Depot spared whoever it could at Haven, and the Reach will say so.',
+  ruthless: 'The Depot took Haven apart, and the Reach will say so too.',
+};
+const HAVEN_LOST_BY: Partial<Record<Leaning, string>> = {
+  welcoming: 'The gate stays open. Whatever Haven sends next will find it so.',
+  wary: 'The gate is barred. Whatever Haven sends next will find it shut.',
+};
+
 export function havenReport(state: GameState, report: Pick<RunReport, 'summary'>): HavenReportView | undefined {
   const end = report.summary.havenEnd;
   if (!end) return undefined;
@@ -532,9 +500,11 @@ export function havenReport(state: GameState, report: Pick<RunReport, 'summary'>
       });
     }
     if (end.vultures) lines.push({ text: 'The Vultures fought beside the Depot at the gate. They won’t forget it.', tone: 'good' });
+    for (const l of after?.leaning ?? []) lines.push({ text: HAVEN_WON_BY[l], tone: 'plain' });
     lines.push({ text: 'Haven is finished. The game goes on.', tone: 'plain' });
   } else {
     if (end.vultures) lines.push({ text: 'The Vultures fought beside the Depot at the gate, and dragged them out.', tone: 'plain' });
+    for (const l of after?.leaning ?? []) if (HAVEN_LOST_BY[l]) lines.push({ text: HAVEN_LOST_BY[l]!, tone: 'plain' });
     lines.push({ text: 'Haven goes on. The Depot is still there, and so are they.', tone: 'plain' });
   }
   return { headline: end.won ? 'Haven is finished' : 'Haven goes on', lines };

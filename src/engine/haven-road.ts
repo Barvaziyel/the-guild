@@ -3,6 +3,7 @@
  * places in a caravan, setting out together, and how it ended. The road itself
  * is a run (job `haven`) played from a script in `expedition/haven-road.ts`.
  */
+import { leanings } from './character.ts';
 import { addChronicle, addGuildLog } from './chronicle.ts';
 import { HAVEN_CARAVAN_SEAT, HAVEN_VULTURE_STANDING, HAVEN_VULTURE_STRENGTH } from './constants.ts';
 import { HAVEN_JOURNEY, HAVEN_LOST } from './content/index.ts';
@@ -167,7 +168,9 @@ export function applyHavenEnd(state: GameState, end: HavenEnd, day: number, rng:
     addGuildLog(state, day, HAVEN_JOURNEY.withVultures.replace('{n}', String(withVultures)), ['haven', 'vultures']);
   }
   if (end.vultures) changeStanding(state, end.won ? HAVEN_VULTURE_STANDING.won : HAVEN_VULTURE_STANDING.lost, day);
-  haven.end = { day, won: end.won, freed: joined, withVultures };
+  // What kind of Depot went east (§9.14), for the ending's last words.
+  const leaning = leanings(state);
+  haven.end = { day, won: end.won, freed: joined, withVultures, ...(leaning.length > 0 ? { leaning } : {}) };
   delete haven.road;
   addGuildLog(state, day, end.won ? 'Haven is finished.' : 'Haven goes on.', ['haven']);
 }

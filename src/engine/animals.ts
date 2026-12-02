@@ -4,6 +4,8 @@
  * then one follows a crew home. Each kind does one thing for the Depot (read
  * here, in the Depot day and in raids), and its keeper rests a little easier.
  */
+import { leanTowards } from './character.ts';
+import { LEAN_STRAY } from './constants.ts';
 import { addChronicle, addGuildLog } from './chronicle.ts';
 import {
   CAT_RELIEF,
@@ -111,6 +113,7 @@ export function keepStray(state: GameState, animalId: string, day: number): Anim
   if (problem) throw new Error(problem);
   const stray = state.depot.strays.find((s) => s.animal.id === animalId)!;
   state.depot.strays = state.depot.strays.filter((s) => s !== stray);
+  leanTowards(state, { open: LEAN_STRAY }, day);
   return adopt(state, stray.animal, likelyKeeper(state), day, 'at the gate');
 }
 
@@ -119,6 +122,7 @@ export function sendOffStray(state: GameState, animalId: string, day: number): v
   const stray = state.depot.strays.find((s) => s.animal.id === animalId);
   if (!stray) return;
   state.depot.strays = state.depot.strays.filter((s) => s !== stray);
+  leanTowards(state, { open: -LEAN_STRAY }, day);
   addGuildLog(state, day, `The stray ${getAnimal(stray.animal.kind).name} was sent on its way.`, ['animal']);
 }
 

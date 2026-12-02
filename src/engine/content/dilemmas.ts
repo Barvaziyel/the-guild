@@ -13,7 +13,7 @@
  * Every outcome list is checked in order; the first whose test passes is what
  * happens, and the last one has no test.
  */
-import type { Resources, StatId } from '../types.ts';
+import type { Lean, Resources, StatId } from '../types.ts';
 
 /** Who an effect or test is about. `home` is everyone at the Depot; `best` is whoever there is best at the stat. */
 export type DilemmaWho = 'a' | 'b' | 'both' | 'home';
@@ -66,6 +66,8 @@ export interface DilemmaOutcome {
 export interface DilemmaChoice {
   label: string;
   outcomes: readonly DilemmaOutcome[];
+  /** Which way answering this leans the Depot (§9.14, 3.22.0), whatever comes of it. Not leaving it unanswered. */
+  lean?: Lean;
 }
 
 export interface DilemmaDef {
@@ -197,6 +199,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
     choices: [
       {
         label: 'Search {a.first}\'s cot.',
+        lean: { mercy: -4 },
         outcomes: [
           {
             test: { trait: 'greedy', who: 'a' },
@@ -248,6 +251,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
       },
       {
         label: 'Let it go, and put a lock on the stores.',
+        lean: { mercy: 4 },
         outcomes: [
           {
             test: { trait: 'greedy', who: 'a' },
@@ -305,6 +309,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
     choices: [
       {
         label: 'Let {s.them} in.',
+        lean: { open: 10, mercy: 2 },
         outcomes: [
           {
             test: { chance: 0.15 },
@@ -324,6 +329,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
       },
       {
         label: 'Feed {s.them} and send {s.them} on.',
+        lean: { open: -3, mercy: 6 },
         outcomes: [
           {
             test: { chance: 0.3 },
@@ -344,6 +350,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
       },
       {
         label: 'Turn {s.them} away.',
+        lean: { open: -10, mercy: -2 },
         outcomes: [
           {
             test: { trait: 'generous', who: 'a' },
@@ -358,6 +365,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
       },
       {
         label: 'Make {s.them} earn a place: a night on watch with {a.first}.',
+        lean: { open: 4, mercy: -2 },
         outcomes: [
           {
             test: { stat: 'wits', who: 'a', dc: 11 },
@@ -503,6 +511,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
       },
       {
         label: 'Let them fight it out.',
+        lean: { mercy: -4 },
         outcomes: [
           {
             test: { stat: 'brawn', who: 'a', dc: 11 },
@@ -532,6 +541,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
       },
       {
         label: 'Make them apologize, in front of everyone.',
+        lean: { mercy: -2 },
         outcomes: [
           {
             test: { chance: 0.35 },
@@ -652,6 +662,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
     choices: [
       {
         label: 'Into the stores, all of it.',
+        lean: { mercy: -3 },
         outcomes: [
           {
             text: '{a.first} hands it over without a word, and eats alone for a week.',
@@ -665,6 +676,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
       },
       {
         label: 'Let {a.first} keep it.',
+        lean: { mercy: 4 },
         outcomes: [
           {
             text: '{a.first} keeps it, and {b.first} makes sure everyone hears about it.',
@@ -727,6 +739,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
     choices: [
       {
         label: 'Give her the meds she needs.',
+        lean: { open: 6, mercy: 10 },
         outcomes: [
           {
             test: { chance: 0.4 },
@@ -747,6 +760,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
       },
       {
         label: 'Give her one dose.',
+        lean: { open: 2, mercy: 4 },
         outcomes: [
           {
             test: { chance: 0.5 },
@@ -768,6 +782,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
       },
       {
         label: 'Turn her away.',
+        lean: { open: -8, mercy: -6 },
         outcomes: [
           { test: { trait: 'cynic', who: 'a' }, text: '{a.first} closes the gate. "We can\'t save everyone." {a.They} believes it, mostly.', effects: [] },
           {
@@ -781,6 +796,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
       },
       {
         label: 'Ask what she can do in return.',
+        lean: { mercy: -3 },
         outcomes: [
           {
             test: { chance: 0.35 },
@@ -968,6 +984,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
       },
       {
         label: 'Make it a feast for anyone on the road.',
+        lean: { open: 8, mercy: 2 },
         outcomes: [
           {
             test: { chance: 0.5 },
@@ -1008,6 +1025,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
     choices: [
       {
         label: 'Double watches for {a.first}.',
+        lean: { mercy: -4 },
         outcomes: [
           {
             test: { stat: 'nerve', who: 'a', dc: 10 },
@@ -1028,6 +1046,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
       },
       {
         label: 'Believe {a.first}.',
+        lean: { mercy: 4 },
         outcomes: [
           { test: { chance: 0.6 }, text: 'Nothing comes of it, except that {b.first} feels nobody listened.', effects: [{ kind: 'bond', amount: -4 }] },
           {
@@ -1054,6 +1073,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
       },
       {
         label: 'Let it go.',
+        lean: { mercy: 2 },
         outcomes: [
           {
             text: '{b.first} lets it go too, loudly, to anyone who will listen.',
@@ -1085,6 +1105,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
     choices: [
       {
         label: 'Ask {b.first} to leave.',
+        lean: { mercy: -4 },
         outcomes: [
           {
             test: { trait: 'loyal', who: 'b' },
@@ -1198,10 +1219,12 @@ export const DILEMMAS: readonly DilemmaDef[] = [
     choices: [
       {
         label: 'Agree: your places and ours.',
+        lean: { mercy: 2 },
         outcomes: [{ text: '{v.first} nods once and leaves the way {v.they} came. The Vultures will remember that the Depot talked first.', effects: [{ kind: 'vultures', standing: 20 }] }],
       },
       {
         label: 'Ask {v.them} in for a meal.',
+        lean: { open: 8, mercy: 4 },
         outcomes: [
           {
             test: { stat: 'nerve', who: 'a', dc: 10 },
@@ -1213,6 +1236,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
       },
       {
         label: 'Tell {v.them} the Reach is ours.',
+        lean: { open: -6, mercy: -2 },
         outcomes: [
           {
             test: { stat: 'nerve', who: 'best', dc: 12 },
@@ -1224,6 +1248,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
       },
       {
         label: 'Take {v.them} prisoner.',
+        lean: { open: -4, mercy: -10 },
         outcomes: [
           { test: { chance: 0.7 }, text: '{a.first} and two others have {v.first} on the ground before {v.they} can run. The Vultures will hear of it by nightfall.', effects: [{ kind: 'captured' }, { kind: 'vultures', standing: -40 }] },
           { text: '{v.first} is faster than {v.they} looks, and over the fence before anyone reaches {v.them}. The Vultures will hear of it by nightfall.', effects: [{ kind: 'vultures', standing: -30 }] },
@@ -1241,6 +1266,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
     choices: [
       {
         label: 'Pay it.',
+        lean: { mercy: 4 },
         outcomes: [{ text: '{v.first} counts it twice, and they go. For now, the roads are quieter.', effects: [{ kind: 'supplies', change: { scrap: -30, rations: -20 } }, { kind: 'vultures', standing: 10, strength: 2 }] }],
       },
       {
@@ -1259,6 +1285,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
       },
       {
         label: 'Refuse.',
+        lean: { mercy: -4 },
         outcomes: [
           { test: { chance: 0.5 }, text: '{v.first} shrugs. "Your funeral." They go, slowly.', effects: [{ kind: 'vultures', standing: -15 }] },
           { text: 'They don\'t wait for the funeral.', effects: [{ kind: 'vultures', standing: -15 }, { kind: 'raid' }] },
@@ -1266,6 +1293,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
       },
       {
         label: 'Take {v.first} prisoner.',
+        lean: { mercy: -10 },
         outcomes: [
           { test: { stat: 'aim', who: 'best', dc: 11 }, text: 'Two shots over their heads, and the rest of them scatter. {v.first} doesn\'t get as far.', effects: [{ kind: 'captured' }, { kind: 'vultures', standing: -30 }] },
           { text: 'They were ready for that. {a.first} comes back inside bleeding, and {v.first} comes back not at all.', effects: [{ kind: 'hurt', who: 'a', amount: 6 }, { kind: 'vultures', standing: -25 }] },
@@ -1283,6 +1311,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
     choices: [
       {
         label: 'Deal.',
+        lean: { open: 3 },
         outcomes: [{ text: 'They load the rations and unload the tech, and {v.first} shakes {a.first}\'s hand.', effects: [{ kind: 'supplies', change: { rations: -20, tech: 8 } }, { kind: 'vultures', standing: 5 }] }],
       },
       {
@@ -1298,6 +1327,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
       },
       {
         label: 'Not today.',
+        lean: { open: -3 },
         outcomes: [{ text: '{v.first} shrugs. There\'ll be other days.', effects: [{ kind: 'vultures', standing: -2 }] }],
       },
     ],
@@ -1312,10 +1342,12 @@ export const DILEMMAS: readonly DilemmaDef[] = [
     choices: [
       {
         label: 'Accept.',
+        lean: { mercy: 6 },
         outcomes: [{ text: '{v.first} ties the rag to the gate and leaves it there. The Depot leaves it there too.', effects: [{ kind: 'vultures', atLeast: 10 }] }],
       },
       {
         label: 'Make them pay for it.',
+        lean: { mercy: -3 },
         outcomes: [
           {
             test: { stat: 'nerve', who: 'best', dc: 12 },
@@ -1327,10 +1359,12 @@ export const DILEMMAS: readonly DilemmaDef[] = [
       },
       {
         label: 'Refuse.',
+        lean: { mercy: -5 },
         outcomes: [{ text: '{v.first} takes the rag down and goes. The war goes on.', effects: [{ kind: 'vultures', standing: -5 }] }],
       },
       {
         label: 'Take the messenger.',
+        lean: { mercy: -10 },
         outcomes: [
           {
             test: { chance: 0.6 },
@@ -1352,14 +1386,17 @@ export const DILEMMAS: readonly DilemmaDef[] = [
     choices: [
       {
         label: 'Let {s.them} in.',
+        lean: { open: 8, mercy: 2 },
         outcomes: [{ text: '{s.first} takes the bunk nobody wanted, and the Vultures are a little smaller tonight.', effects: [{ kind: 'joins' }, { kind: 'vultures', standing: -10, strength: -3 }] }],
       },
       {
         label: 'Hear {s.them} out, then send {s.them} on.',
+        lean: { open: -2 },
         outcomes: [{ text: '{s.first} talks for an hour: where they go, who they fear. One of the places is {place}. Then {s.they} goes, toward the edge of the Reach.', effects: [{ kind: 'reveal' }] }],
       },
       {
         label: 'Send {s.them} back to the Vultures.',
+        lean: { open: -6, mercy: -6 },
         outcomes: [{ text: '{v.first} comes for {s.first} the next morning, and nods at the gate on the way out.', effects: [{ kind: 'vultures', standing: 10 }, { kind: 'stress', who: 'a', amount: 4 }] }],
       },
       {
@@ -1378,6 +1415,7 @@ export const DILEMMAS: readonly DilemmaDef[] = [
     choices: [
       {
         label: 'Agree.',
+        lean: { mercy: 4 },
         outcomes: [{ text: '{p.first} walks out to {v.first} without a word, and the scrap and tech come in.', effects: [{ kind: 'released' }, { kind: 'supplies', change: { scrap: 25, tech: 10 } }, { kind: 'vultures', standing: 15 }] }],
       },
       {
@@ -1389,10 +1427,12 @@ export const DILEMMAS: readonly DilemmaDef[] = [
       },
       {
         label: 'Let {p.first} go for nothing.',
+        lean: { mercy: 10 },
         outcomes: [{ text: '{p.first} stops at the gate, looks back once, and goes with {v.first}.', effects: [{ kind: 'released' }, { kind: 'vultures', standing: 20 }] }],
       },
       {
         label: '{p.first} stays.',
+        lean: { mercy: -6 },
         outcomes: [{ text: '{v.first} goes. {p.first} watches {v.them} go.', effects: [{ kind: 'vultures', standing: -10 }] }],
       },
     ],

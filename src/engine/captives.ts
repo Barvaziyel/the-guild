@@ -4,11 +4,13 @@
  * be questioned once, asked to join, or let go. Raiders (and the Vultures)
  * may come back for them.
  */
+import { characterMods, leanTowards } from './character.ts';
 import { addGuildLog } from './chronicle.ts';
 import {
   CAPTIVE_CACHE,
   CAPTIVE_ESCAPE_CHANCE,
   CAPTIVE_JOIN_CHANCE,
+  LEAN_CAPTIVE,
   CAPTIVE_QUESTION_DC,
   PRACTICE_HARD,
   VULTURES_RELEASE_STANDING,
@@ -64,7 +66,12 @@ function questionBonus(s: Survivor): number {
 /** The chance questioning them works, with the best at the Depot doing it (a d10 and the bonus). */
 export function questionChance(state: GameState): number {
   const who = questioner(state);
-  return who ? Math.max(0, Math.min(1, (11 - (CAPTIVE_QUESTION_DC - questionBonus(who))) / 10)) : 0;
+  return who ? Math.max(0, Math.min(1, (11 - (questionDc(state) - questionBonus(who))) / 10)) : 0;
+}
+
+/** What it takes to make a captive talk: less at a Depot known to be hard (§9.14). */
+function questionDc(state: GameState): number {
+  return CAPTIVE_QUESTION_DC + characterMods(state).questionDc;
 }
 
 /** Why this can't be done with this captive now, if it can't. */
@@ -99,10 +106,12 @@ export function decideCaptive(state: GameState, id: string, action: CaptiveActio
     if (action === 'question') {
       const who = questioner(state)!;
       const bonus = questionBonus(who);
-      const roll = rollCheck(rng, bonus, CAPTIVE_QUESTION_DC, 'nerve');
+      const dc = questionDc(state);
+      leanTowards(state, { mercy: -LEAN_CAPTIVE }, day);
+      const roll = rollCheck(rng, bonus, dc, 'nerve');
       addPractice(who, 'nerve', PRACTICE_HARD, day);
       c.questioned = true;
-      const check: CheckInfo = { who: who.id, stat: 'nerve', roll: roll.roll, bonus, dc: CAPTIVE_QUESTION_DC, success: roll.success };
+      const check: CheckInfo = { who: who.id, stat: 'nerve', roll: roll.roll, bonus, dc, success: roll.success };
       if (!roll.success) {
         const text = `${who.firstName} leaned on ${name}, who gave up nothing.`;
         addGuildLog(state, day, text, ['captive', id]);
@@ -110,7 +119,7 @@ export function decideCaptive(state: GameState, id: string, action: CaptiveActio
       }
       const cache: Partial<Resources> = {};
       for (const [r, [lo, hi]] of Object.entries(CAPTIVE_CACHE) as [keyof typeof CAPTIVE_CACHE, readonly [number, number]][]) {
-        const n = rng.int(lo, hi);
+        const n = Math.round(rng.int(lo, hi) * characterMods(state).cache);
         state.resources[r] += n;
         cache[r] = n;
       }
@@ -120,13 +129,15 @@ export function decideCaptive(state: GameState, id: string, action: CaptiveActio
     }
     if (action === 'release') {
       state.captives = state.captives.filter((x) => x !== c);
+      leanTowards(state, { mercy: LEAN_CAPTIVE }, day);
       if (c.from === 'vultures' && vulturesActive(state)) changeStanding(state, Math.round(VULTURES_RELEASE_STANDING / 2), day);
       const text = `${name} was let go, and walked off into the Reach.`;
       addGuildLog(state, day, text, ['captive', id]);
       return { text };
     }
-    // Asked to join.
-    if (!rng.chance(CAPTIVE_JOIN_CHANCE)) {
+    // Asked to join: more likely at a merciful Depot, never at a ruthless one at full (§9.14).
+    leanTowards(state, { open: LEAN_CAPTIVE * 0.75, mercy: LEAN_CAPTIVE / 2 }, day);
+    if (!rng.chance(Math.min(0.95, CAPTIVE_JOIN_CHANCE * characterMods(state).join))) {
       c.refused = true;
       const text = `${name} was asked to join, and said no.`;
       addGuildLog(state, day, text, ['captive', id]);

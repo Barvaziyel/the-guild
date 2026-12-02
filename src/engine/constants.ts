@@ -6,7 +6,7 @@
 import type { BuildingId, GameDifficulty, Quality, RelationshipLabel, ResourceId, Resources } from './types.ts';
 
 /** Save format version. Bump together with a migration in save.ts. */
-export const SAVE_VERSION = 39;
+export const SAVE_VERSION = 40;
 /** A guild this many game days old or younger, coming in from an older version, gets the first week too (§9.10). */
 export const STORY_OLD_SAVE_DAYS = 14;
 
@@ -1065,3 +1065,40 @@ export const SOOTHE_DC = 9;
 export const SHORT_OUT_DC = 9;
 /** Patched up after going down: the wound roll gets this much. */
 export const PATCH_WOUND_BONUS = 5;
+
+// ---------------------------------------------------------------- what kind of Depot (§9.14, 3.22.0)
+
+/** Each leaning runs from -CHARACTER_MAX to CHARACTER_MAX. */
+export const CHARACTER_MAX = 100;
+/** Past this either way, the Depot is known for it; its effects grow from here to full at CHARACTER_FULL. */
+export const CHARACTER_LEANS = 25;
+export const CHARACTER_FULL = 70;
+/** Each Depot day, both leanings ease back toward the middle by this much: half gone in about 12 real days. */
+export const CHARACTER_FADE = 0.993;
+/**
+ * What each end does at full (Aviel, 2026-12-02: "real trade-offs"), as shares: welcoming brings more people and
+ * traders to the gate and more calls for help, and raids sooner; wary the other way, with smaller raids; merciful
+ * makes captives join and the Vultures warm, and raiders ask more and stare harder; ruthless the other way, with
+ * captives who talk and never join, and fewer strangers who dare the gate.
+ */
+export const CHARACTER_EFFECTS = {
+  welcoming: { wanderers: 1.5, traders: 0.6, rescues: 0.5, raidGap: -0.2 },
+  wary: { wanderers: -0.7, traders: -0.6, rescues: -0.5, raidGap: 0.3, raidSize: -0.15 },
+  merciful: { join: 0.8, vultures: 0.3, toll: 0.4, stare: 2 },
+  ruthless: { join: -1, vultures: -0.4, toll: -0.35, stare: -3, question: -2, cache: 0.5, wanderers: -0.4 },
+} as const;
+/** Stress a day, at full, for someone who likes (or can't stand) what kind of Depot it is. */
+export const CHARACTER_MOOD = 1;
+/** Far gone against what someone can stand, and this stressed, they may walk out: this chance a Depot day. */
+export const CHARACTER_LEAVE_STRESS = 75;
+export const CHARACTER_LEAVE_CHANCE = 0.03;
+/** How far choices lean the Depot. */
+export const LEAN_RAID_PAY = 6;
+export const LEAN_RAID_STARE = 6;
+export const LEAN_CAPTIVE = 8;
+export const LEAN_STRAY = 3;
+export const LEAN_TAKE_IN = 5;
+export const LEAN_RESCUE = 6;
+export const LEAN_RESCUE_LAPSED = 3;
+export const LEAN_HIT_CAMP = 6;
+export const LEAN_TRADE = 2;

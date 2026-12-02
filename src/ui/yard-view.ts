@@ -44,6 +44,7 @@ import { joinNames } from './runs-view.ts';
 import { clockTime } from './time.ts';
 import { survivorStatus } from './view.ts';
 import { omenOf } from './omen-view.ts';
+import { characterAtGate } from './character-view.ts';
 
 const LONG_HAIR = new Set(['long', 'ponytail', 'braids', 'locks', 'wild']);
 const HATS = new Set(['beanie', 'bandana', 'goggles']);
@@ -217,6 +218,8 @@ export function yardModel(state: GameState, hour: number, day?: number, now?: nu
   const trips = now !== undefined ? yardTrips(state, now, vehicles) : [];
   // The storyteller's signs (§9.13): smoke before raiders, the Vultures' feathers before them.
   const omen = omenOf(state);
+  // What kind of Depot it is, at its gate (§9.14).
+  const atGate = characterAtGate(state);
   return {
     buildings,
     projects,
@@ -227,6 +230,7 @@ export function yardModel(state: GameState, hour: number, day?: number, now?: nu
     phase: dayPhase(hour),
     ...(trips.length > 0 ? { trips } : {}),
     ...(omen ? { omen } : {}),
+    ...(atGate ? { character: atGate } : {}),
   };
 }
 

@@ -119,6 +119,12 @@ export interface YardModel {
    * black smoke, and black feathers tied to the fence, before the Vultures.
    */
   omen?: 'smoke' | 'vultures';
+  /**
+   * What kind of Depot it is (§9.14, 3.22.0), at the gate: lanterns on the posts for a welcoming one, sharpened stakes
+   * along the fence for a wary one, and a banner by the gate, pale with a green sprig for a merciful one, dark red
+   * with crossed blades for a ruthless one.
+   */
+  character?: { gate?: 'welcoming' | 'wary'; banner?: 'merciful' | 'ruthless' };
   /** People saying something (§4.7, 3.19.0): a bubble over each, that goes where they go. */
   says?: YardSay[];
 }

@@ -408,6 +408,16 @@ export const TOUR_STEPS: readonly TourStep[] = [
     text: () =>
       `About once a real day something needs deciding, on the Today tab. What follows isn't written on the buttons. Leave it ${Math.round((DILEMMA_DAYS * DAY_MS) / 3_600_000)} hours and they settle it themselves, usually badly.`,
   },
+  {
+    id: 'character',
+    when: (state) => isOpen(state, 'decisions'),
+    part: 'trouble',
+    title: 'What kind of Depot',
+    route: () => ({ screen: 'depot' }),
+    target: 'character',
+    text: () =>
+      'What you choose, at the gate, with raiders, with captives and in decisions, makes the Depot welcoming or wary, merciful or ruthless, and the road hears of it. Each way has its good and its bad, under the yard. What you did lately counts most.',
+  },
 
   // ---------------------------------------------------------------- later on
   {

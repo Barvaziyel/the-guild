@@ -33,6 +33,7 @@ import {
   FEVER_SPREAD_MIN,
   VULTURES_WARY_RAIDS,
 } from './constants.ts';
+import { characterMods } from './character.ts';
 import { atDepot, workingAt, workingLevel } from './depot/buildings.ts';
 import { openRaid, scheduleRaid } from './depot/raids.ts';
 import { addGuildLog } from './chronicle.ts';
@@ -66,7 +67,8 @@ export function storyteller(state: GameState, day: number): StorytellerState {
 /** Game days to the next crisis after one on `day`. */
 function gapAfter(state: GameState, rng: Rng): number {
   const [lo, hi] = CRISIS_GAP[difficulty(state)];
-  const gap = rng.int(lo, hi);
+  // A wary Depot is left alone longer, a welcoming one sooner (§9.14).
+  const gap = Math.round(rng.int(lo, hi) * characterMods(state).raidGap);
   return vulturesActive(state) && vultureBand(state) === 'war' ? Math.round(gap * CRISIS_WAR_GAP) : gap;
 }
 
@@ -96,7 +98,7 @@ export function raidSize(state: GameState): number {
   const r = state.resources;
   const wealth = r.scrap + r.rations + r.ammo + 3 * (r.meds + r.tech);
   const rich = Math.min(CRISIS_WEALTH_CAP, Math.max(0, wealth - CRISIS_WEALTH_FREE) * CRISIS_WEALTH_PER);
-  return +(CRISIS_SIZE[difficulty(state)] * (1 + rich)).toFixed(3);
+  return +(CRISIS_SIZE[difficulty(state)] * (1 + rich) * characterMods(state).raidSize).toFixed(3);
 }
 
 /** What the signs say, by kind: the news has them; the yard shows smoke for raiders and the Vultures. */

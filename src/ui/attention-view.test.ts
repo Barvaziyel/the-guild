@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { MAX_LOG, addChronicle, addGuildLog, createItem, ensureLocationState, equipFromStash, type GameState } from '../engine/index.ts';
 import { T0, testGame } from '../engine/test-utils.ts';
-import { baselineSeen, dots, latestNews, mapNews, missingGear, newChronicle, newlyBuilt, seeBuilt, seeChronicle, seeGear, seeMap, seeNews, seePlace, seeStash, seeStores, seenFor, sheetDots, storesNews, todayReasons, urgentItems } from './attention-view.ts';
+import { baselineSeen, dots, latestNews, mapNews, missingGear, newChronicle, newLeanings, newlyBuilt, seeBuilt, seeLeanings, seeChronicle, seeGear, seeMap, seeNews, seePlace, seeStash, seeStores, seenFor, sheetDots, storesNews, todayReasons, urgentItems } from './attention-view.ts';
 import { slotViews } from './gear-view.ts';
 
 function bare(state: GameState): void {
@@ -204,5 +204,25 @@ describe('what moved since the last look (3.7.0)', () => {
     seen = seeStores(state, seen);
     assert.deepEqual(storesNews(state, seen), {});
     assert.equal(seeStores(state, seen), seen);
+  });
+});
+
+describe('what the Depot is newly known for (3.22.0)', () => {
+  test('a dot on the yard until it is looked at, and nothing on marks from before', () => {
+    const state = testGame('leanings');
+    let seen = baselineSeen(state);
+    assert.deepEqual(newLeanings(state, seen), []);
+    state.character = { open: 60, mercy: -10 };
+    assert.deepEqual(newLeanings(state, seen), ['welcoming']);
+    assert.equal(dots(state, T0, seen).depot.yard, true);
+    assert.equal(dots(state, T0, seen).tabs.depot, true);
+    seen = seeLeanings(state, seen);
+    assert.deepEqual(newLeanings(state, seen), []);
+    assert.equal(seeLeanings(state, seen), seen, 'nothing changed, the same marks');
+    state.character = { open: 0, mercy: 0 };
+    assert.deepEqual(newLeanings(state, seen), [], 'no longer known for it is no news here');
+    const { leanings: _, ...old } = seen;
+    state.character = { open: -80, mercy: 80 };
+    assert.deepEqual(newLeanings(state, old), [], 'marks from before 3.22.0');
   });
 });

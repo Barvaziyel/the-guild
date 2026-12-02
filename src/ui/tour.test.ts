@@ -168,8 +168,11 @@ describe('tour', () => {
     assert.equal(first.last, false);
     assert.equal(first.lastInPart, false);
     const decisions = tourCard(state, 'decisions')!;
-    assert.equal(decisions.where, 'Raids and decisions: 2 of 2');
-    assert.equal(decisions.lastInPart, true);
+    assert.equal(decisions.where, 'Raids and decisions: 2 of 3');
+    assert.equal(decisions.lastInPart, false);
+    const character = tourCard(state, 'character')!;
+    assert.equal(character.where, 'Raids and decisions: 3 of 3');
+    assert.equal(character.lastInPart, true);
     assert.equal(tourCard(state, 'done')!.last, true);
     assert.equal(tourCard(state, 'gone'), null);
   });

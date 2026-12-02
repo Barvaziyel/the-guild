@@ -46,7 +46,31 @@ export interface CheckMod {
  * Behavior knobs that the simulation reads. All optional; absent means "no effect".
  * Add new keys here (documented) rather than special-casing trait ids in code.
  */
+/**
+ * What kind of Depot it is (§9.14, 3.22.0): two leanings, each from -100 to 100, moved by what it chooses and fading
+ * back toward the middle day by day, so recent choices weigh more. `open`: welcoming (+) or wary (-) of strangers;
+ * `mercy`: merciful (+) or ruthless (-).
+ */
+export interface DepotCharacter {
+  open: number;
+  mercy: number;
+}
+
+/** A leaning the Depot is known for (§9.14): the four ends. */
+export type Leaning = 'welcoming' | 'wary' | 'merciful' | 'ruthless';
+
+/** Which way a choice leans the Depot, and how far. */
+export interface Lean {
+  open?: number;
+  mercy?: number;
+}
+
 export interface TraitHooks {
+  /**
+   * How they feel about what kind of Depot it is (§9.14, 3.22.0): 1 likes it welcoming (`open`) or merciful
+   * (`mercy`), -1 the other way. Their stress eases or builds with it day by day; far enough against it, they may go.
+   */
+  character?: Lean;
   /** Chance per combat to flee when hurt or when an ally goes down. */
   fleeChance?: number;
   /** Chance, after a run that found something, to fall out with another crew member over the shares (1.6.2). */
@@ -1036,7 +1060,14 @@ export interface HavenState {
   /** The road east under way (§9.12): its run, and the children riding along. */
   road?: { runId: string; children: string[] };
   /** How the road east ended (§9.12, 3.0.0), for good. */
-  end?: { day: number; won: boolean; freed: number; withVultures: number };
+  end?: {
+    day: number;
+    won: boolean;
+    freed: number;
+    withVultures: number;
+    /** What kind of Depot went east (3.22.0), for the ending's last words. */
+    leaning?: Leaning[];
+  };
 }
 
 /**
@@ -1481,6 +1512,8 @@ export interface GameState {
   storyteller?: StorytellerState;
   /** What people want (§4.8, 3.19.0): at most one each, a few at once. */
   wants?: Want[];
+  /** What kind of Depot it is (§9.14, 3.22.0), from what it has chosen lately. Missing: neither way yet. */
+  character?: DepotCharacter;
 }
 
 /**

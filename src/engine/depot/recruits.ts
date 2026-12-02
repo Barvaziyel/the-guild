@@ -1,6 +1,8 @@
 /**
  * The recruit board: who is at the gate, and taking them in.
  */
+import { leanTowards } from '../character.ts';
+import { LEAN_TAKE_IN } from '../constants.ts';
 import { RADIO_ANSWER_CHANCE, RECRUIT_BONUS_POINTS, RECRUIT_WAIT_DAYS, STAT_GEN_MAX, WANDERER_DAYS } from '../constants.ts';
 import { addGuildLog } from '../chronicle.ts';
 import { recruit } from '../game.ts';
@@ -77,6 +79,7 @@ export function takeIn(state: GameState, candidateId: string, rng: Rng, day: num
   const [c] = state.depot.recruits.splice(index, 1);
   const s = c!.survivor;
   s.joinedDay = day;
+  leanTowards(state, { open: LEAN_TAKE_IN }, day);
   if (c!.rescued) {
     // Brought home by a rescue run and waiting for a bed (§10.1).
     joinRescued(state, s, state.survivors.find((x) => x.id === c!.rescued!.by), c!.rescued.locationId, rng, day);
