@@ -22,6 +22,8 @@ export * from './vehicles.ts';
 export * from './outposts.ts';
 export * from './dilemmas.ts';
 export * from './storyteller.ts';
+export * from './wants.ts';
+export * from './lines.ts';
 export * from './projects.ts';
 export * from './rescue.ts';
 export * from './animals.ts';

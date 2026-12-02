@@ -105,3 +105,4 @@ export function getVehicleDef(id: string): VehicleDef {
   return def;
 }
 export { DILEMMAS, getDilemma, type DilemmaDef, type DilemmaChoice, type DilemmaOutcome, type DilemmaEffect, type DilemmaTest, type DilemmaWho } from './dilemmas.ts';
+export { BOND_LINES, FIGHT_LINES, FIGHT_TRAIT_LINES, LINE_MAX_WORDS, MOOD_LINES, PLACE_WANT_LINES, POST_LINES, TRAIT_LINES, WANT_LINES } from './lines.ts';

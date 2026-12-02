@@ -24,6 +24,7 @@ import {
 import { keeperLine } from '../animals-view.ts';
 import { postChoices } from '../depot-view.ts';
 import { childOriginLine, familyLines, growingLine, isChild } from '../family-view.ts';
+import { wantFor } from '../wants-view.ts';
 import { outpostChoices } from '../outposts-view.ts';
 import { postLink, postValue, projectChoices } from '../projects-view.ts';
 import { BondBar, Meter, Vitals } from '../components/Bars.tsx';
@@ -149,6 +150,7 @@ function SheetHeader({ state, survivor: s, day, now }: { state: GameState; survi
   const status = survivorStatus(s, day);
   const keeps = gone ? undefined : keeperLine(state, s.id);
   const run = runOfSurvivor(state, s.id);
+  const want = gone ? undefined : wantFor(state, s.id, now);
   return (
     <header className="sheet-head">
       <div className="sheet-id">
@@ -199,6 +201,11 @@ function SheetHeader({ state, survivor: s, day, now }: { state: GameState; survi
             <button type="button" className="link" onClick={() => navigate({ screen: 'run', id: run.id })}>
               Follow the run
             </button>
+          )}
+          {want && (
+            <p className="sheet-want">
+              {want.text} <span className="sheet-want-until">{want.until}</span>
+            </p>
           )}
           <Vitals survivor={s} />
           <PostPicker state={state} survivor={s} />

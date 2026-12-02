@@ -6,7 +6,7 @@ import { navigate, useAction, useMarkSeen, useSeen } from '../hooks.ts';
 import { yardSvg } from '../../scene/index.ts';
 
 import { parseRoute } from '../route.ts';
-import { awayLines, yardModel } from '../yard-view.ts';
+import { BUBBLE_SECONDS, awayLines, yardBubbles, yardModel } from '../yard-view.ts';
 
 /** When each trip through the gate was first drawn, so it plays from when it's first seen (3.2.0), and only once. */
 const firstDrawn = new Map<string, number>();
@@ -46,6 +46,7 @@ export function Yard({ state, now }: { state: GameState; now: number }) {
   // The drawing only changes when what it shows does, so its animations keep running; what moves is timed by the clock it's drawn at.
   const svg = useMemo(() => yardSvg(model, Date.now()), [key]); // eslint-disable-line react-hooks/exhaustive-deps
   const box = useRef<HTMLDivElement>(null);
+  const [visit] = useState(() => String(Date.now()));
   const [picked, setPicked] = useState<Picked | null>(null);
 
   // A trader or someone at the gate who turns up while the yard is open comes up the road (3.2.0).
@@ -100,9 +101,24 @@ export function Yard({ state, now }: { state: GameState; now: number }) {
   };
 
   const away = awayLines(state, now);
+  // A bubble or two over someone, once a visit (3.19.0).
+  const bubbles = useMemo(() => yardBubbles(state, model, visit), [visit, key]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <section aria-label="The yard">
-      <div ref={box} className="yard-scene" data-tour="yard" onClick={(e: MouseEvent) => pick(e.target)} onKeyDown={onKey} dangerouslySetInnerHTML={{ __html: svg }} />
+      <div className="yard-stage">
+        <div ref={box} className="yard-scene" data-tour="yard" onClick={(e: MouseEvent) => pick(e.target)} onKeyDown={onKey} dangerouslySetInnerHTML={{ __html: svg }} />
+        <div className="yard-bubbles" aria-live="polite">
+          {bubbles.map((b) => (
+            <p
+              key={`${b.id}:${b.text}`}
+              className="yard-bubble"
+              style={{ ['--x' as string]: b.x, left: `${b.x}%`, top: `${b.y}%`, animationDelay: `${b.at}s`, animationDuration: `${BUBBLE_SECONDS}s` }}
+            >
+              {b.text}
+            </p>
+          ))}
+        </div>
+      </div>
       <div className="yard-caption" role="status">
         {picked ? (
           <>

@@ -28,6 +28,7 @@ import { learnParts } from '../needs.ts';
 import { answerCall, applyRescue, bringHomeFound } from '../rescue.ts';
 import { applyVultureNews } from '../vultures.ts';
 import { applyHavenNews } from '../haven.ts';
+import { grumbleAtDeparture, wantsAfterRun } from '../wants.ts';
 import { applyHavenEnd } from '../haven-road.ts';
 import { animalsFollowHome, rehomeAnimals } from '../animals.ts';
 import { parentGone } from '../family.ts';
@@ -49,6 +50,8 @@ export function startRun(state: GameState, given: RunPlan, now: number): Run {
   const { pressOn: _asked, ...fresh } = priced;
   const deeper = pressOnRisk(state, fresh);
   const plan: RunPlan = deeper ? { ...fresh, pressOn: deeper } : fresh;
+  // Sent out unhappily (§4.8, 3.19.0): a feud in the crew, or someone Haunted sent back there. They go, as they are.
+  grumbleAtDeparture(state, plan, dayAt(state, now));
 
   const seed = String(withRng(state, (rng) => rng.seed32()));
   const sim = simulateRun(state, plan, seed, now);
@@ -607,6 +610,8 @@ export function completeRun(state: GameState, runId: string, now: number): RunRe
   for (const news of result.elites ?? []) applyEliteNews(state, news, day, (id) => result.crew.find((s) => s.id === id)?.firstName ?? 'someone');
   // What they found out about the place's best parts (§7.16, 3.13.0).
   if (result.parts) learnParts(state, run.plan.locationId, result.parts);
+  // Anyone who wanted to go there has been (§4.8, 3.19.0).
+  wantsAfterRun(state, cameBack, run.plan.locationId, day);
   if (result.rescue) applyRescue(state, run, result.rescue, day, rng);
   if (result.vultures) applyVultureNews(state, result.vultures, day, rng);
   if (result.animals) animalsFollowHome(state, result.animals, day, loc.name);
