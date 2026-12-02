@@ -411,6 +411,14 @@ export interface RunPlan {
   first?: true;
   /** A trade run's goods and what they're for (§7.14, 3.4.0). Only with job `trade`. */
   trade?: TradeOrder;
+  /**
+   * What's at the place for a while that this crew goes for (§9.16, 3.24.0), set by `startRun`: a crashed
+   * convoy (any job but trading), a herd (a hunt), or something at a traders' camp (`buy`). Kept in the plan so
+   * every replay agrees.
+   */
+  happening?: string;
+  /** Which of a traders' camp's offers to buy (§9.16): its price goes in the packs. */
+  buy?: number;
 }
 
 /** What a trade run takes to the market and what it brings back (§7.14). */
@@ -714,6 +722,8 @@ export interface RunSummary {
   found?: FoundNews[];
   /** What the run did to the Vultures (§7.11). */
   vultures?: VultureNews;
+  /** What came of the Reach's comings and goings (§9.16, 3.24.0): a convoy, a herd or a camp gone for, a nest burnt out. */
+  happenings?: HappeningNews[];
   /** What the crew turned up about Haven (§9.11). */
   haven?: HavenNews;
   /** The road east (§9.12): how it ended at the gate. */
@@ -1516,6 +1526,54 @@ export interface GameState {
   character?: DepotCharacter;
   /** The seasons (§9.15, 3.23.0): where in the year the Depot's first day fell, and spring's floods. */
   seasons?: SeasonsState;
+  /** What comes and goes in the Reach (§9.16, 3.24.0). Missing: nothing yet. */
+  reach?: ReachState;
+}
+
+export type HappeningKind = 'convoy' | 'herd' | 'camp' | 'nest';
+
+/** Something in the Reach for a while (§9.16): a crashed convoy, a herd passing, a traders' camp, a nest of hollows. */
+export interface Happening {
+  id: string;
+  kind: HappeningKind;
+  /** The place it's at. */
+  at: string;
+  /** The game day it turned up. */
+  from: number;
+  /** The first game day it's gone. A nest has none: it stays till it's burnt out. */
+  until?: number;
+  /** A convoy or a herd: the crew gone for it, so nobody else is (it comes free again if they never got there). */
+  taken?: string;
+  /** A nest: the game day it next spreads, and the nest it spread from. */
+  spreads?: number;
+  /** A traders' camp: what's for sale. */
+  offers?: CampOffer[];
+}
+
+export interface CampOffer {
+  item: string;
+  quality: Quality;
+  /** What it costs, carried there in the packs. */
+  price: Partial<Resources>;
+  /** The crew gone to buy it. */
+  sold?: string;
+}
+
+export interface ReachState {
+  happenings: Happening[];
+  /** The game day the next turns up. */
+  next: number;
+  /** Ids given out so far. */
+  count: number;
+}
+
+/** What a crew brings home of the Reach's comings and goings (§9.16). */
+export interface HappeningNews {
+  /** The convoy, herd or camp it was for, and whether the crew got there. */
+  id: string;
+  reached: boolean;
+  /** A nest burnt out. */
+  burnt?: true;
 }
 
 export type Season = 'spring' | 'summer' | 'autumn' | 'winter';

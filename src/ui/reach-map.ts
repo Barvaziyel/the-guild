@@ -4,7 +4,7 @@
  * near the middle; the three roads out lead west, north and east.
  * `npm run check` tests that every place has a spot and none crowd each other.
  */
-import { campAt, LOCATIONS, findLocation, locationState, type GameState, type Run, floodedUntil } from '../engine/index.ts';
+import { campAt, LOCATIONS, findLocation, locationState, type GameState, type Run, floodedUntil, happeningsAt, type HappeningKind } from '../engine/index.ts';
 import { runProgress } from './runs-view.ts';
 
 export type LabelSide = 'above' | 'below' | 'left' | 'right';
@@ -78,6 +78,8 @@ export interface MapNode {
   market?: true;
   /** Its road under water (§9.15): nobody gets there till it goes down. */
   flooded?: true;
+  /** What's there for a while (§9.16): a convoy, a herd, a traders' camp, a nest. */
+  happenings?: HappeningKind[];
 }
 
 export interface MapRoad {
@@ -133,6 +135,7 @@ export function reachMap(state: GameState): ReachMap {
       ...(campAt(state, loc.id) ? { vultureCamp: true as const } : {}),
       ...(loc.market ? { market: true as const } : {}),
       ...(isKnown && floodedUntil(state, loc.id, state.depot.lastDay) !== undefined ? { flooded: true as const } : {}),
+      ...(isKnown && happeningsAt(state, loc.id, state.depot.lastDay).length > 0 ? { happenings: happeningsAt(state, loc.id, state.depot.lastDay).map((h) => h.kind) } : {}),
     });
   }
   return { nodes, roads };

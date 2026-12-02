@@ -3,6 +3,7 @@
  * survivors, so nothing here touches the real GameState.
  */
 import type { SimElite } from './elites.ts';
+import type { SimHappening } from './happenings.ts';
 import { perkMod, type CrewPerk } from '../needs.ts';
 import {
   BONDED_CHECK_BONUS,
@@ -54,6 +55,8 @@ import type {
   Vehicle,
   VultureMember,
   VultureNews,
+  Happening,
+  HappeningNews,
 } from '../types.ts';
 
 export interface Member {
@@ -130,6 +133,12 @@ export interface Sim {
   nemesisMet: boolean;
   /** The elite where the run goes (§7.15, 3.12.0), while it's at large and the run might cross it. */
   elite?: SimElite;
+  /** What the run goes for that's at the place for a while (§9.16, 3.24.0): a convoy, a herd, something at a camp. */
+  happening?: SimHappening;
+  /** A nest of hollows at the place when they set out (§9.16): it makes the place worse, and a hunt may burn it out. */
+  nest?: Happening;
+  /** What comes home of the Reach's comings and goings. */
+  happeningNews?: HappeningNews[];
   /** Levels whose best part this run came to (§7.16, 3.13.0), or saw from above: the guild knows of them once the crew is back. */
   parts?: number[];
   /** Levels whose part the guild already knew of at departure, for the press-on card. */

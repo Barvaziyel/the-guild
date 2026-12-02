@@ -2,6 +2,7 @@
  * Time passing: Depot days and returning crews, in the order they happen.
  */
 import { playSeasonDay } from '../seasons.ts';
+import { playReachDay } from '../happenings.ts';
 import { playCharacterDay } from '../character.ts';
 import { playCaptivesDay } from '../captives.ts';
 import { finishSearch } from '../corners.ts';
@@ -67,6 +68,8 @@ export function advanceTime(state: GameState, now: number): AdvanceResult {
     upTo(state, dayStart(state, day), result);
     // The season's news and spring's floods (§9.15), on dice of their own.
     playSeasonDay(state, day);
+    // What comes and goes in the Reach (§9.16), on dice of its own too.
+    playReachDay(state, day);
     withRng(state, (rng) => {
       expireOffers(state, day);
       expireStrays(state, day);

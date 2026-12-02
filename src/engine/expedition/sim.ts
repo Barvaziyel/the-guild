@@ -108,6 +108,9 @@ import { playOutcome, tryEvent } from './events.ts';
 import { footDuration, hungryCrew, rationsPacked, runDuration } from './plan.ts';
 import { atDepth, locationState, planDepth } from '../locations.ts';
 import { PART_JOBS, coverNeed, crewPerks } from '../needs.ts';
+import { happeningBeat, happeningOnRun, nestBeat, nestOnRun } from './happenings.ts';
+import { withNest } from '../happenings.ts';
+import { dayAt } from '../game.ts';
 import { partBeat, simCarries } from './needs.ts';
 import { firstFight } from './first-trip.ts';
 import { outpostNear } from '../outposts.ts';
@@ -329,7 +332,7 @@ function pressOnCall(sim: Sim, slot: number, duration: number, recallAt: number 
     return undefined;
   }
   say(sim, flavor(sim, PRESS_ON_GO, { a: caller }, { where: level >= 3 ? 'into the heart of it' : 'deeper in' }));
-  sim.loc = atDepth(getLocation(sim.plan.locationId), level);
+  sim.loc = sim.nest ? withNest(atDepth(getLocation(sim.plan.locationId), level)) : atDepth(getLocation(sim.plan.locationId), level);
   sim.deeper = level;
   // A scavenging crew always has a second stretch further in, when the level has a best part: going for it.
   const goesFor = part && PART_JOBS.includes(sim.plan.job) ? part : undefined;
@@ -671,7 +674,9 @@ export function runStart(state: GameState, plan: RunPlan): GameState {
  */
 export function simulateRun(state: GameState, plan: RunPlan, seed: string, departAt: number, opts: SimOptions = {}): SimulatedRun {
   // Deeper levels are the same place, only more dangerous (§7.10).
-  const loc = atDepth(getLocation(plan.locationId), planDepth(plan));
+  // A nest of hollows there when they set out (§9.16, 3.24.0) makes the place worse.
+  const nest = nestOnRun(state, plan, dayAt(state, departAt));
+  const loc = nest ? withNest(atDepth(getLocation(plan.locationId), planDepth(plan))) : atDepth(getLocation(plan.locationId), planDepth(plan));
   const restStop = outpostNear(state, plan.locationId);
   const rng = new Rng(`run:${seed}`);
   const duration = runDuration(state, plan);
@@ -725,6 +730,10 @@ export function simulateRun(state: GameState, plan: RunPlan, seed: string, depar
   };
   // A led run stops at every fight and calls home (§7.13). Any crew can be led (2.2.0).
   if (plan.lead) sim.lead = { plans: opts.fights ?? [], stops: [], ends: [], ...(opts.commander ? { commander: opts.commander } : {}) };
+  // What's at the place for a while (§9.16, 3.24.0): the nest, and what the crew goes for, as when they set out.
+  if (nest) sim.nest = nest;
+  const happening = happeningOnRun(state, plan);
+  if (happening) sim.happening = happening;
   // A rescue run carries the person who called for help, and what trouble they're in (§10.1).
   const call = state.rescue?.call;
   if (plan.job === 'rescue' && call && call.locationId === plan.locationId) sim.rescue = { person: structuredClone(call.person), trouble: call.trouble };
@@ -740,6 +749,8 @@ export function simulateRun(state: GameState, plan: RunPlan, seed: string, depar
   }
   // A trade run's packs are full of goods (§7.14): they're carried like anything found, and lost the same way.
   if (plan.job === 'trade' && plan.trade) sim.loot[plan.trade.give] += plan.trade.amount;
+  // So is the price of something at a traders' camp (§9.16).
+  if (sim.happening?.offer) for (const r of RESOURCE_IDS) sim.loot[r] += sim.happening.offer.price[r] ?? 0;
   // Short of rations, the crew goes anyway; whoever has none goes hungry.
   for (const s of hungryCrew(state, plan)) {
     const m = sim.members.find((x) => x.s.id === s.id)!;
@@ -785,6 +796,12 @@ export function simulateRun(state: GameState, plan: RunPlan, seed: string, depar
       firstFight(sim);
       endBeat(sim, 'combat');
       previous = 'combat';
+    } else if (sim.happening && !sim.happening.reached && i === Math.min(1, middle - 1)) {
+      // What they came for (§9.16): the convoy, the herd, the camp, on the second stretch.
+      happeningBeat(sim);
+      const k = sim.beats.at(-1)!.kind as MidKind;
+      endBeat(sim, k);
+      previous = k;
     } else if (kind === 'scavenge' && part && !sim.parts?.length) {
       // The place's best part (§7.16), instead of their first search: what it holds if they get in, nothing if they can't.
       partBeat(sim, part, planDepth(plan));
@@ -806,6 +823,14 @@ export function simulateRun(state: GameState, plan: RunPlan, seed: string, depar
     sim.delay += slot;
     sim.offset += slot;
     eliteLair(sim, () => eliteEncounter(sim, (budget, type) => escortFor(sim, budget, type), encounterBudget(sim)));
+    endBeat(sim, 'combat');
+  }
+
+  // A hunt where hollows have nested (§9.16): at the deepest point, into the nest to burn it out.
+  if (!road && plan.job === 'hunt' && sim.nest && done === middle && !sim.turnBack && !sim.routed && standing(sim).length > 0) {
+    sim.delay += slot;
+    sim.offset += slot;
+    nestBeat(sim, sim.nest);
     endBeat(sim, 'combat');
   }
 
@@ -942,6 +967,7 @@ export function simulateRun(state: GameState, plan: RunPlan, seed: string, depar
       events: sim.events,
       nemeses: nemesisNewsList(sim),
       ...(elite && eliteNewsMatters(elite.news, outcome) ? { elites: [eliteNewsHome(elite.news, outcome)] } : {}),
+      ...(sim.happening || sim.happeningNews ? { happenings: [...(sim.happening ? [{ id: sim.happening.h.id, reached: sim.happening.reached === true }] : []), ...(sim.happeningNews ?? [])] } : {}),
       ...(outcome !== 'lost' && partsSeen.length > 0 ? { parts: partsSeen } : {}),
       ...(vehicleNews.length > 0 ? { vehicles: vehicleNews } : {}),
       ...(sim.foundVehicles.length > 0 && outcome !== 'lost' ? { foundVehicles: sim.foundVehicles } : {}),

@@ -2,6 +2,7 @@
  * The life of a run in the real game state: sending a crew out, revealing the
  * log while they're away, and applying the outcome when they come home.
  */
+import { applyHappeningNews, claimHappening, happeningFor } from '../happenings.ts';
 import { addChronicle, addGuildLog } from '../chronicle.ts';
 import { leanTowards } from '../character.ts';
 import { BLAME_CHANCE, DEPTHS, LEAN_HIT_CAMP, LEAN_RESCUE, LEAN_TRADE, LEAD_ID_BLOCK, LEAD_WAIT, MAX_REPORTS, PARTNER_GRIEF_EXTRA_DAYS, PARTNER_LOSS_STRESS, PRESS_ON_SAMPLES, RADIO_WAIT, REL_BLAME, STRESS_MAX } from '../constants.ts';
@@ -49,9 +50,11 @@ export function startRun(state: GameState, given: RunPlan, now: number): Run {
   // A trade is priced at the market as it is now (§7.14), and the run, and every replay of it, keeps that price.
   const priced: RunPlan = asked.job === 'trade' && asked.trade ? { ...asked, trade: { ...asked.trade, quote: marketQuote(state.market, asked.trade) } } : asked;
   // Whether they may call about pressing on (3.11.0) is settled now, from the plan, and kept with it for every replay.
-  const { pressOn: _asked, ...fresh } = priced;
+  const { pressOn: _asked, happening: _for, ...fresh } = priced;
   const deeper = pressOnRisk(state, fresh);
-  const plan: RunPlan = deeper ? { ...fresh, pressOn: deeper } : fresh;
+  // What's at the place for a while that this crew goes for (§9.16), settled now and kept for every replay.
+  const going = happeningFor(state, fresh, dayAt(state, now));
+  const plan: RunPlan = { ...fresh, ...(deeper ? { pressOn: deeper } : {}), ...(going ? { happening: going.id } : {}) };
   // Sent out unhappily (§4.8, 3.19.0): a feud in the crew, or someone Haunted sent back there. They go, as they are.
   grumbleAtDeparture(state, plan, dayAt(state, now));
   // What going says about the Depot (§9.14): going for someone, going for the Vultures' camp, going to trade.
@@ -91,6 +94,8 @@ export function startRun(state: GameState, given: RunPlan, now: number): Run {
   };
 
   state.resources.rations -= rationsPacked(state, plan);
+  // What they go for is theirs while they're out; a camp's price goes in the packs (§9.16).
+  claimHappening(state, plan, run.id);
   state.resources.meds -= plan.meds;
   state.resources.ammo -= plan.ammo;
   // The goods go in the packs, and word of the trade moves the market's prices now, so a second crew doesn't get the same deal.
@@ -619,6 +624,8 @@ export function completeRun(state: GameState, runId: string, now: number): RunRe
   for (const news of result.nemeses ?? []) applyNemesisNews(state, news, result.crew, day, rng);
   // An elite seen, fought or brought down (§7.15, 3.12.0).
   for (const news of result.elites ?? []) applyEliteNews(state, news, day, (id) => result.crew.find((s) => s.id === id)?.firstName ?? 'someone');
+  // What came of the Reach's comings and goings (§9.16): what they went for, a nest burnt out.
+  applyHappeningNews(state, result.happenings, run.id, day);
   // What they found out about the place's best parts (§7.16, 3.13.0).
   if (result.parts) learnParts(state, run.plan.locationId, result.parts);
   // Anyone who wanted to go there has been (§4.8, 3.19.0).

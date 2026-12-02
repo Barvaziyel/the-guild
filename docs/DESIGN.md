@@ -1466,6 +1466,18 @@ Step 10 of §15, in two: the seasons (10a, this), then things on the map that co
   - the air: winter's wind and nothing singing, spring's birds (rain while a road's flooded: `amb-rain`, real rain on a tin roof, from Pixabay), summer's insects by day, autumn windier.
 - **Its dice are its own** (`season:`).
 
+### 9.16 What comes and goes in the Reach (3.24.0)
+
+Step 10b of §15. Aviel's picks (2026-12-02): a crashed convoy, a nest that spreads, a herd to hunt, and a traders' camp, "a second market for a few days with special items". The warband is 10c.
+
+- **Pacing:** once the market is open (§9.10), something turns up every 8 to 14 game days (one every day or two, real time), at a place the Depot knows that isn't the market and has nothing there already. Weighted: a convoy 3, a herd 2 (only where there are animals), a camp 2 (one at a time), a nest 1.5 (three nests at most). The news says when each comes and goes. Its dice are its own (`reach:`), so nothing else changes. `state.reach`.
+- **A burned convoy** (8–12 game days): the first crew there that isn't trading goes for it, and nobody else can while they're out. On the second stretch of the run: scavengers got there first a third of the time (a fight); then 36 loads and 8 more a point of danger, before the finder's eye and the place's richness, in gas, scrap, ammo and meds, and gear 60% of the time. More than a crew can carry: a vehicle brings more of it home.
+- **A herd passing** (8–12 game days, where there are animals): a hunt goes for it. An Aim check (DC 9 and the danger): 14–22 rations, or 4–8 if the herd scatters; predators follow it 30% of the time (a fight).
+- **A traders' camp** (16–24 game days): three prime things for sale, a weapon (55-ish scrap and 6–12 tech), something to wear or carry (scrap and meds), something to keep (rations and ammo). The planner picks one; its price leaves the Depot with the crew, carried in the packs like a trade's goods, and is swapped for it on the second stretch. A crew that never gets there brings the price home, if it brings anything; if the packs lost some of it, the traders don't haggle.
+- **A nest of hollows** (till it's burnt out): every run there is a danger worse, with hollows (and a hulk among them) in as many fights as everything else. Every 16–24 game days it spreads to a place next to it, three nests at most. A hunt there goes into the nest at the deepest point: a fight 1.4 times a fight there; win, and it burns.
+- **Measured** (crews of 3): a convoy is reached 57–60 times in 60, a herd 44 times with fresh crews and 60 with kitted ones (about 20 rations a hunt), a camp 58–60. A nest is burnt out 37 times in 60 by a kitted crew, hardly ever by a fresh one. Over 5 real weeks, about 2 convoys, 1.6 herds, 1.1 camps and a nest (and a spread) a real week; 3 or so on the map at once.
+- **On screen:** a stamp by the place on the map (a smoking truck, a deer, a stall, a nest), popping in; a tag in the Reach's list; a card on the place and in the planner (what it is, when it goes or spreads, what it means as tags, whether this crew goes for it), and at a camp its goods as pictures with their prices, tapped to buy; a dot on a place where something new has turned up.
+
 ## 10. Recruitment
 
 - **Where new people come from** (Aviel, 2026-11-12: fewer turning up at random, more from rescues and events). Most come from out in the Reach.
@@ -1866,8 +1878,9 @@ From the design review of 3.8.0 (the project doc `claude/design-review-3.8.md`; 
 | 8a | 3.20.0 | Watching a run live (§7.17): the crew on their way across the place with little things on the way, and what happens while you watch plays out, a fight blow by blow | done (#96) |
 | 8b | 3.21.0 | The report opens on the run's biggest moment (§7.17): a death, a kill, a clue, a save..., the blows up to it on the stage and its word stamped down, skippable, then the haul | done (#97) |
 | 9 | 3.22.0 | What kind of Depot (§9.14): welcoming or wary, merciful or ruthless, from what it chooses lately, with real trade-offs at each end, shown at the gate and in what the road says | done (#98) |
-| 10a | 3.23.0 | The seasons (§9.15): winter a squeeze (the Garden halved, the cold, food that keeps from the first frost), spring's floods closing the low roads, summer's raiders, autumn's harvest and traders; in the yard, the header, the map and the air | **this PR** |
-| 10b | 3.24.0 | Things on the map that come and go (a crashed convoy, a nest that spreads, a herd to hunt, a traders' camp with special items) and a warband walking the roads, one of the storyteller's troubles | planned |
+| 10a | 3.23.0 | The seasons (§9.15): winter a squeeze (the Garden halved, the cold, food that keeps from the first frost), spring's floods closing the low roads, summer's raiders, autumn's harvest and traders; in the yard, the header, the map and the air | done (#99) |
+| 10b | 3.24.0 | What comes and goes in the Reach (§9.16): a burned convoy, a herd to hunt, a traders' camp with prime goods, a nest of hollows that spreads till a hunt burns it out | **this PR** |
+| 10c | 3.25.0 | A warband walking the roads toward an outpost or the Depot, one of the storyteller's troubles: meet it on the road, get ready, or pull out | planned |
 | 11 | **4.0.0** | Store-ready: the $1 unlock (Play Billing), cloud saves, the store page, phones | planned |
 | 12 | 4.1.0+ | Chapters with a time skip: Chapter 2 and the second depot (Chapter one is *Haven*) | planned |
 
