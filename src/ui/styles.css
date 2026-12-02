@@ -8675,3 +8675,198 @@ p.is-bad {
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------- watching a run (3.20.0, §7.17) */
+
+.watch {
+  margin: 0 0 0.25rem;
+}
+
+.watch .battle-stage {
+  margin: 0;
+}
+
+/* Watching, a fight's own caption gives way to the line under it; a tap on the stage still skips to the end. */
+.watch .battle-caption {
+  display: none;
+}
+
+.trail-svg {
+  overflow: hidden;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: #1d1915;
+  line-height: 0;
+}
+
+.trail-svg svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Under the scene, a line of what's happening: always this tall, so nothing under it moves. */
+.watch-caption {
+  height: 3.6rem;
+  margin: 0;
+  padding: 0.5rem 1rem 0;
+  overflow: hidden;
+}
+
+.watch-line {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  animation: watch-line-in 360ms ease-out both;
+}
+
+.watch-line.is-past {
+  color: var(--bone-3);
+  font-weight: 400;
+}
+
+.watch-line.is-title {
+  font-family: var(--stencil);
+  font-size: 1.2rem;
+}
+
+@keyframes watch-line-in {
+  from { opacity: 0; transform: translateY(0.4rem); }
+  to { opacity: 1; transform: none; }
+}
+
+/* The ground going by under their feet; their legs swinging and their bodies rising with each step. */
+.trail .tr-ground {
+  animation-name: tr-slide;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.trail.is-still .tr-ground {
+  animation-play-state: paused;
+}
+
+@keyframes tr-slide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-400px); }
+}
+
+.trail .tr-leg {
+  transform-origin: 0 -27px;
+  animation: tr-swing 0.62s ease-in-out infinite alternate;
+}
+
+.trail .tr-leg-b {
+  animation-direction: alternate-reverse;
+}
+
+@keyframes tr-swing {
+  from { transform: rotate(-20deg); }
+  to { transform: rotate(20deg); }
+}
+
+.trail .tr-bob {
+  animation: tr-bob 0.31s ease-in-out infinite alternate;
+}
+
+@keyframes tr-bob {
+  from { transform: translateY(0); }
+  to { transform: translateY(-1.6px); }
+}
+
+.trail .tr-ride {
+  animation: tr-rumble 0.18s ease-in-out infinite alternate;
+}
+
+@keyframes tr-rumble {
+  from { translate: 0 0; }
+  to { translate: 0 -0.8px; }
+}
+
+/* Something happens: its stamp comes down hard over them. */
+.trail .tr-stamp {
+  transform-origin: 200px 60px;
+  animation: tr-stamp 4.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.trail .tr-stamp-title {
+  font-family: var(--stencil);
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+@keyframes tr-stamp {
+  0% { opacity: 0; transform: translateY(-30px) scale(1.8) rotate(-8deg); }
+  5% { opacity: 1; transform: translateY(0) scale(0.92) rotate(-3deg); }
+  8% { transform: scale(1) rotate(-3deg); }
+  92% { opacity: 1; transform: scale(1) rotate(-3deg); }
+  100% { opacity: 0; transform: translateY(-8px) scale(0.96) rotate(-3deg); }
+}
+
+/* A hazard: the ground shakes under them. */
+.watch.is-shaken .trail-svg {
+  animation: trail-shake 0.55s ease-in-out 0.1s both;
+}
+
+@keyframes trail-shake {
+  0%, 100% { transform: none; }
+  15% { transform: translate(-5px, 2px); }
+  30% { transform: translate(5px, -2px); }
+  45% { transform: translate(-4px, 1px); }
+  60% { transform: translate(3px, -1px); }
+  80% { transform: translate(-1px, 0); }
+}
+
+/* The way there, under the countdown: the run's progress, with a stamp where each thing happened and a dot ahead. */
+.run-trail {
+  position: relative;
+  display: block;
+  margin: 0.6rem 0.5rem 0.4rem;
+}
+
+.run-trail .run-track {
+  margin: 0;
+}
+
+.trail-mark {
+  position: absolute;
+  top: 50%;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 1.5px solid var(--bone-3);
+  border-radius: 50%;
+  background: var(--steel-2);
+  transform: translate(-50%, -50%);
+}
+
+.trail-mark.is-past {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 0;
+  background: none;
+  line-height: 0;
+  animation: trail-mark-in 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.trail-mark.is-past svg {
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes trail-mark-in {
+  from { transform: translate(-50%, -50%) scale(0.2); }
+  to { transform: translate(-50%, -50%) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trail *,
+  .watch.is-shaken .trail-svg,
+  .trail-mark.is-past,
+  .watch-line {
+    animation: none !important;
+  }
+}

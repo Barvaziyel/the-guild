@@ -4,6 +4,7 @@
  */
 
 import type { RngState } from './rng.ts';
+import type { FightView } from './expedition/command.ts';
 
 // ---------------------------------------------------------------- stats
 
@@ -525,6 +526,21 @@ export interface Beat {
   kind: BeatKind;
   title: string;
   lines: LogLine[];
+  /** A fight in this beat, blow by blow (§7.17, 3.20.0), to be watched as it happens. Only on a run's own play, not in reports. */
+  fight?: FightFilm;
+  /** Who of the crew died in this beat (3.20.0): they don't walk on after it. */
+  dead?: string[];
+}
+
+/**
+ * A fight kept to be watched (§7.17, 3.20.0): how it stood before the first blow and how it ended, with every act in
+ * between in `end.acts`, played on the battle stage from one to the other. The views keep nothing to order with
+ * (no moves) and no lines: an act's `line` counts from `from`, the fight's first line in the beat.
+ */
+export interface FightFilm {
+  start: FightView;
+  end: FightView;
+  from: number;
 }
 
 /**

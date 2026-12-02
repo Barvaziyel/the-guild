@@ -54,7 +54,7 @@ export function startRun(state: GameState, given: RunPlan, now: number): Run {
   grumbleAtDeparture(state, plan, dayAt(state, now));
 
   const seed = String(withRng(state, (rng) => rng.seed32()));
-  const sim = simulateRun(state, plan, seed, now);
+  const sim = simulateRun(state, plan, seed, now, { film: true });
   // A led run (§7.13) keeps what it set out with, to be replayed with the player's orders.
   const lead: RunLead | undefined = sim.stops
     ? { start: structuredClone(runStart(state, plan)), taken: [...takenNames(state)], fights: fightsFrom(sim.stops, now) }
@@ -122,7 +122,7 @@ function radioCall(state: GameState, plan: RunPlan, seed: string, now: number, s
   const branches: Record<string, RadioBranch> = {};
   let nextId = 0;
   for (const order of fork.orders) {
-    const replay = simulateRun(state, plan, seed, now, { answer: order.id });
+    const replay = simulateRun(state, plan, seed, now, { answer: order.id, film: true });
     // A replay that didn't come to the same fork would be a bug; the crew decides alone then.
     if (!replay.fork || replay.fork.at !== fork.at || replay.fork.fromBeat !== fork.fromBeat) return undefined;
     branches[order.id] = { returnAt: replay.returnAt, beats: replay.beats.slice(fork.fromBeat), result: replay.result };
@@ -204,6 +204,7 @@ export function recallReplay(run: Run, at: number): SimulatedRun | undefined {
   const answer = call?.answer !== undefined && call.answer !== 'none' ? call.answer : undefined;
   try {
     return simulateRun(copy.start, run.plan, run.seed, run.departAt, {
+      film: true,
       taken: copy.taken,
       recallAt: at - run.departAt,
       ...(run.lead ? { fights: plansFor(run.lead) } : {}),
@@ -261,6 +262,7 @@ function replayLed(run: Run, fights: (FightPlan | undefined)[] = plansFor(run.le
   const call = run.radio;
   const answer = call?.answer !== undefined && call.answer !== 'none' ? call.answer : undefined;
   return simulateRun(lead.start, run.plan, run.seed, run.departAt, {
+    film: true,
     fights,
     taken: lead.taken,
     ...(answer !== undefined ? { answer, answerWait: (call!.answeredAt ?? call!.at) - call!.at } : {}),
@@ -666,7 +668,8 @@ export function completeRun(state: GameState, runId: string, now: number): RunRe
     ...(run.lead ? { lead: { fights: run.lead.fights.length, commanded: run.lead.fights.filter((f) => f.rounds.length > 0).length } } : {}),
     departAt: run.departAt,
     returnAt: run.returnAt,
-    beats: run.beats,
+    // The fights' films were for watching the run as it happened (3.20.0); a report doesn't keep them.
+    beats: run.beats.map(({ fight: _fight, ...beat }) => beat),
     summary: summaryOf(run),
     crewNames,
     read: false,

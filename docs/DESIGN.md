@@ -869,6 +869,20 @@ Step 3 of *Built as if for the store* (§15), from the design review of 3.8.0: t
 
 **Measured.** With the balance table's crews (3 fresh survivors, scavenging, balanced), loot moved by −5% to +11% a place against 3.12.0 and deaths stayed within noise; scrap stayed within a unit. For a guild of 10 with a few tools, every crew of 3 at every place and level (30 runs each): the best crew covered the part at 35 of 36, the three with the best stats at 11 of 36, and the three with the best stats fell 11.2 supplies a run short of the best crew, against 6.9 without the parts. Script `/home/claude/probe/needs.ts` (that session only).
 
+### 7.17 Watching a run (3.20.0)
+
+A crew out on a run can be watched as it happens. Aviel (2026-12-02), asked about a reel when the report opens: "I don't know if we want a reel, I'm thinking it should be something you can watch in realtime while they're on a run". His picks: walking with little things between moments, a moment that comes while you watch plays out, **only live** (what you missed is in the log), and the report opens on the run's biggest moment, skippable (step 8b).
+
+- **On their way.** The run screen opens on the crew side-on across the place's backdrop (the battle stage's, 400 × 250; open wasteland on the road east), carrying their gear, the ground going by under their feet at 26 units a second (a vehicle out in front with its riders). The trail under the countdown has a stamp where each thing has happened and a dot for each still ahead, with no times.
+- **Little things.** Every 24 seconds, a 55% chance of one, for a few seconds, seeded by the run so it's the same whenever it's looked at: one of them stops to look back (4 s, two or more of them), the one in front points the way (3.5 s), or they crouch for a rest (8 s). Stopped on the radio, at a fight waiting for the player, or due back, they stand.
+- **A moment as it comes**, if it comes while the screen is open (a second and a half of grace):
+  - a **fight** plays blow by blow on the battle stage, with its sounds and shouts (§4.7): a second and a fifth to square up, 0.72 s an act, three and a half seconds on how it ended, each act's line under it. A tap skips to the end;
+  - **anything else** stops them while its stamp comes down over them, its lines told under the scene one after another (3.2 s each, at most four), with a thump; a find rings up, a hazard shakes the ground and something falls.
+  
+  Until it's over it isn't in the log, so the log doesn't give it away. Whoever died in a beat doesn't walk on after it. A fight the player was called to plays on the fight screen, not again here.
+- **The engine** keeps each fight of a run's own play (and every replay of it) on its beat: how it stood before the first blow and how it ended, with every act between (`Beat.fight`, `FightFilm`), without what was needed to give orders or the lines, which the beat has. Noting acts rolls no dice: a run filmed and the same run not filmed come out exactly the same (`expedition/film.test.ts`, 160 runs). Risk estimates and fights played ahead aren't filmed. Reports don't keep films. `Beat.dead` has who died in it. Measured over 60 runs: the films add 5.5 KB to a run out on average (25 KB at most), on a run of about 20 KB.
+- **Sound.** Their steps on gravel while they walk; the place's air without the Depot's fire.
+
 ## 8. Gear
 
 Every survivor has four slots: **Weapon · Armor · Tool · Trinket**
@@ -1783,10 +1797,11 @@ From the design review of 3.8.0 (the project doc `claude/design-review-3.8.md`; 
 | 4c | 3.16.0 | A short intro scene for each elite the first time it's seen: its place, the elite coming on, its name stamped, its call | done |
 | 5 | 3.17.0 | The broadcast as the hook (§9.11): hints from day one, the night of the broadcast as a scene in Aviel's voice, a name on the air (someone the Depot lost, with an heir to the promise), "Find Haven." on the Haven tab, a pull to go ("until the first snow"), the page for the road east in the notebook's style; with its sound (static, the dial, the squelch, the voice on the air, a page torn, a pen). And the people are *the Depot* now, not the guild, in all the game's text | done |
 | 6 | 3.18.0 | The storyteller (§9.13): one director paces raids and fevers going round, every 3–5 real days on Standard, with signs before (smoke, feathers, a cough) and quiet stretches after; *Gentle / Standard / Hard* at a new game and in Settings | done (#93) |
-| 7 | 3.19.0 | People who speak, in bubbles in the yard and on the fight stage (§4.7), and want things: a place, a keepsake, a foe dead, a day off, a post, to be kept apart; done or let lapse, no saying no; sent where they don't want to go, they grumble but go (§4.8) | **this PR** |
-| 8 | 3.20.0 | Runs you watch: the report opens on a short reel | planned |
-| 9 | 3.21.0 | What kind of guild you become: open or closed, merciful or hard | planned |
-| 10 | 3.22.0 | A Reach that changes: seasons, things that show up and go away, threats that move | planned |
+| 7 | 3.19.0 | People who speak, in bubbles in the yard and on the fight stage (§4.7), and want things: a place, a keepsake, a foe dead, a day off, a post, to be kept apart; done or let lapse, no saying no; sent where they don't want to go, they grumble but go (§4.8) | done (#94, #95) |
+| 8a | 3.20.0 | Watching a run live (§7.17): the crew on their way across the place with little things on the way, and what happens while you watch plays out, a fight blow by blow | **this PR** |
+| 8b | 3.21.0 | The report opens on the run's biggest moment (a death, a save, a nemesis, a clue, a relic), skippable, then the haul | planned |
+| 9 | 3.22.0 | What kind of guild you become: open or closed, merciful or hard | planned |
+| 10 | 3.23.0 | A Reach that changes: seasons, things that show up and go away, threats that move | planned |
 | 11 | **4.0.0** | Store-ready: the $1 unlock (Play Billing), cloud saves, the store page, phones | planned |
 | 12 | 4.1.0+ | Chapters with a time skip: Chapter 2 and the second depot (Chapter one is *Haven*) | planned |
 
@@ -1795,6 +1810,7 @@ From the design review of 3.8.0 (the project doc `claude/design-review-3.8.md`; 
 - **Step 3's two questions, also left to me** (2026-11-27, "Continue"): **gear helps, but mostly it takes the right person.** A tool lowers the bar for whoever holds it (Lockpicks, a Crowbar), so someone fair at it with the tool will do; only gear that's about surviving rather than skill covers a need on its own (a Hazmat Suit for radiation), and a vehicle with room carries a load. **One best part a level, with one need on the outskirts, one or two deeper in, and two at the heart**, so the further in, the more particular the crew. Measured in §7.16.
 - **Step 4's two questions** (Aviel, 2026-11-28): the opening is **arriving at the depot**, burned out of the last camp, then the first trip with the first fight the player leads; and the systems open in the order in §9.10's table. He added: "need to make it exciting, fun animation, juice", the gate scene should move rather than be still pictures, and each elite gets a short scene the first time it's seen. Step 4 is three PRs (4a, 4b, 4c), so the later versions moved up two: the elites' scenes went to a PR of their own (4c) so the rename to *The Depot* could follow 4b without waiting for them.
 - **Step 7's four questions** (Aviel, 2026-12-01): **a bubble or two a visit** to the yard; lines **in the yard and on the fight stage** (not reports or the planner); wants are **done or let lapse**, with no saying no; and sent somewhere they don't want to go, **they grumble but go**.
+- **Step 8 changed** (Aviel, 2026-12-02): not a reel when the report opens, but a run you can watch live (§7.17); the report gets the run's biggest moment instead of a reel. Step 8 is two PRs (8a, 8b), so the later versions moved up one.
 - **Sound in scenes** (Aviel, 2026-11-26: "the crackling static of the radio as well, and during other 'cutscenes'"): a radio kit (static, squelch, crackle, the dial's whistle, a voice's hum, a dropout) in step 2; beds and cues for each still of a scene from step 4; from then on, every new scene gets a sound pass.
 - **Store rules** (Google's pages, 2026-11-26): a one-time US$25 fee with ID verification; new personal accounts run a closed test with 12 testers for 14 days in a row before going public; new apps target API 36 (the game does).
 

@@ -169,8 +169,14 @@ export interface Sim {
    * the guild's dog, the Workshop's level against scrapbots, and the one raiders came for.
    */
   gate?: { tower: number; wall: boolean; shored?: boolean; dog?: string; machines?: number; marked?: string };
-  /** The acts of the commanded fight being played, for the battle stage (§7.13); unset in any other fight. */
+  /** The acts of the fight being played, for the battle stage (§7.13): a commanded one, or any one while filming. */
   fightActs?: { round: number; acts: FightAct[] };
+  /**
+   * Keep each fight blow by blow on its beat (§7.17, 3.20.0), to be watched as it happens: the game's own play of a
+   * run and its replays, not risk estimates or fights played ahead. Noting the acts rolls no dice, so a run comes out
+   * the same either way.
+   */
+  film?: boolean;
   /** The rounds the fight under way runs to before it's a stalemate (3.0.0: more at Haven's gate). */
   fightRounds?: number;
   /** Where on the road east the fight under way is (§9.12), a key of `HAVEN_JOURNEY.sites`; unset anywhere else. */

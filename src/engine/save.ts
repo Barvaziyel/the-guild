@@ -254,6 +254,8 @@ const MIGRATIONS: Record<number, (save: Record<string, unknown>) => void> = {
   },
   // 3.19.0: what people want (`wants`) is new and optional.
   36: () => {},
+  // 3.20.0: a beat's fight film and who died in it are new and optional; a run out from before has none to watch.
+  37: () => {},
 };
 
 export function serialize(state: GameState): string {
