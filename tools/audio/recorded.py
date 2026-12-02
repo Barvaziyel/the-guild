@@ -74,6 +74,8 @@ EFFECTS = {
     'growl': ('dog-snarl', 5.78, 7.8, (1, 1), 0.08, 0.4, 50, False),
     # A dog barking twice.
     'bark': ('dog-bark', 0.1, 0.85, (1, 1), 0.003, 0.1, 90, False),
+    # Rain on a tin roof (3.23.0): spring's rain while a creek is over a road. A long, even stretch for sfx.py to loop.
+    'rain': ('rain-sounds-on-a-tin-roof', 0.0, 40.0, (1, 1), 0.05, 0.05, 40, False),
 }
 EFFECTS_OUT = os.path.join(HERE, 'recorded')
 

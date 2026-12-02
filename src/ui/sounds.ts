@@ -24,7 +24,7 @@ export const AMBIENCE = {
   fire: 23.0,
   crickets: 28.5,
   birds: 38.0,
-  rain: 24.5,
+  rain: 24.0,
 } as const;
 
 /** Every effect in sfx.ogg: where it starts and how long it is, in seconds. */
