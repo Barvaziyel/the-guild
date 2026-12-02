@@ -8,7 +8,7 @@ export function RaidCard({ state, now }: { state: GameState; now: number }) {
   const card = raidCard(state, now);
   if (!card) return null;
   return (
-    <section className="panel fight-call raid-call" aria-labelledby="raid-title">
+    <section data-tour="raid" className="panel fight-call raid-call" aria-labelledby="raid-title">
       <p className="dilemma-kicker">{card.kind === 'seen' ? 'Seen from the Watchtower' : 'At the Depot'}</p>
       <h2 id="raid-title" className="dilemma-title">
         {card.title}

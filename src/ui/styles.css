@@ -9610,3 +9610,54 @@ button.camp-offer {
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------- tips (3.25.1) */
+
+/* A first-time tip: the tour's card, dropping in with a stamp of its own. */
+.tip-card {
+  animation: tip-drop 460ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.tip-stamp {
+  display: inline-block;
+  padding: 0 0.375rem;
+  border: 2px solid var(--rust);
+  color: var(--rust);
+  font-family: var(--stencil);
+  font-weight: 700;
+  transform: rotate(-3deg);
+  animation: tip-stamp 320ms cubic-bezier(0.3, 1.8, 0.5, 1) 300ms both;
+}
+
+.app:has(.tip-card) {
+  padding-bottom: calc(var(--tabbar-h) + var(--sa-bottom) + 14rem);
+}
+
+@keyframes tip-drop {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes tip-stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-12deg) scale(1.8);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-3deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tip-card,
+  .tip-stamp {
+    animation: none;
+  }
+}

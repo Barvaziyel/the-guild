@@ -146,12 +146,20 @@ function SoundSettings() {
 
 function TourSettings({ state }: { state: GameState }) {
   const { prefs } = useServices();
+  const { tips, tipsSeen } = usePrefs();
+  const seen = tipsSeen?.length ?? 0;
   return (
     <div className="panel">
       <h3 className="panel-title">Tour</h3>
-      <button type="button" className="btn" onClick={() => startTour(prefs, state)}>
-        Show the tour
-      </button>
+      <Toggle label="Tips" help="A card the first time you meet something." checked={tips} onChange={(on) => prefs.set({ tips: on })} />
+      <div className="tour-actions">
+        <button type="button" className="btn" onClick={() => startTour(prefs, state)}>
+          Show the tour
+        </button>
+        <button type="button" className="btn" disabled={seen === 0} onClick={() => prefs.set({ tipsSeen: [], tips: true })}>
+          Show the tips again
+        </button>
+      </div>
     </div>
   );
 }

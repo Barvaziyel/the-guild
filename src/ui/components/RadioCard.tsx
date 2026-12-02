@@ -51,7 +51,7 @@ function RadioCard({ card, showRun, onAnswered }: { card: RadioCardView; showRun
   };
 
   return (
-    <section className="panel radio-call" aria-labelledby={`radio-${card.runId}`}>
+    <section data-tour="radio" className="panel radio-call" aria-labelledby={`radio-${card.runId}`}>
       <p className="dilemma-kicker">On the radio from {card.place}</p>
       <h3 id={`radio-${card.runId}`} className="dilemma-title">
         {card.title}

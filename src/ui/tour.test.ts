@@ -12,6 +12,7 @@ import { parseRoute, routeHash } from './route.ts';
 import { createGameStore } from './store.ts';
 import {
   FIRST_STEP,
+  TIPS,
   TOUR_PARTS,
   TOUR_STEPS,
   firstBuildSuggestions,
@@ -19,6 +20,9 @@ import {
   proseDuration,
   nextPartStepId,
   nextStepId,
+  tipNow,
+  tipsFor,
+  tipsSeenAtStart,
   tourCard,
   tourSteps,
   tourStep,
@@ -40,8 +44,21 @@ describe('tour', () => {
   test('steps have unique ids, known parts, and each part is one unbroken run of steps', () => {
     assert.equal(new Set(TOUR_STEPS.map((s) => s.id)).size, TOUR_STEPS.length);
     const parts = TOUR_PARTS.map((p) => p.id);
-    assert.deepEqual([...new Set(TOUR_STEPS.map((s) => s.part))], parts, 'parts appear in order, each once');
+    const basics = TOUR_STEPS.filter((s) => s.basic);
+    assert.deepEqual([...new Set(basics.map((s) => s.part))], parts, 'parts appear in order, each once');
     assert.equal(FIRST_STEP, TOUR_STEPS[0]!.id);
+    // Everything else is a tip, with a screen to be shown on (3.25.1).
+    for (const t of TIPS) {
+      assert.equal(t.part, 'tip', t.id);
+      assert.ok(t.on, `${t.id} has no screen`);
+    }
+    for (const b of basics) assert.ok(!b.on, b.id);
+  });
+
+  test('the opening tour is short: the basics, the rest met as it comes (3.25.1)', () => {
+    const state = openGame('tour-short');
+    assert.ok(tourSteps(state).length <= 16, `${tourSteps(state).length} steps`);
+    assert.ok(TIPS.length >= 20);
   });
 
   test('everything the tour points at is on some screen', () => {
@@ -94,14 +111,16 @@ describe('tour', () => {
   });
 
   test('the parts run from the Depot to what comes later, and the text matches the game (2.8.2)', () => {
-    assert.deepEqual(TOUR_PARTS.map((p) => p.title), ['The Depot', 'Supplies and food', 'Your people', 'Runs', 'Building', 'Raids and decisions', 'Later on']);
+    assert.deepEqual(TOUR_PARTS.map((p) => p.title), ['The Depot', 'Supplies and food', 'Your people', 'Runs', 'Building']);
     const part = (id: string) => tourStep(id)!.part;
-    assert.equal(part('corners'), 'depot');
     assert.equal(part('notices'), 'depot');
-    assert.equal(part('radio'), 'runs', 'forks come up from the first runs, tower or not');
+    assert.equal(part('corners'), 'tip');
     const state = openGame('tour-text');
     const text = (id: string) => tourStep(id)!.text(state);
     assert.match(text('vultures'), /Around game day 40, about five real days in,/);
+    state.vultures.arrived = true;
+    assert.match(text('vultures'), /has set up camp nearby\./);
+    state.vultures.arrived = false;
     assert.match(text('decisions'), /Leave it 24 hours/);
     assert.match(text('radio'), /^Now and then a crew comes to a fork/);
     assert.doesNotMatch(text('radio'), /Radio Tower/, 'forks need no tower (2.8.2)');
@@ -128,13 +147,13 @@ describe('tour', () => {
     return state;
   };
 
-  test('Next walks every step, then ends', () => {
+  test('Next walks every basic step, then ends', () => {
     const state = everything();
     const seen: string[] = [];
     for (let id: string | null = FIRST_STEP; id; id = nextStepId(state, id)) seen.push(id);
     assert.deepEqual(
       seen,
-      TOUR_STEPS.map((s) => s.id),
+      TOUR_STEPS.filter((s) => s.basic).map((s) => s.id),
     );
     assert.equal(nextStepId(state, 'not-a-step'), null);
   });
@@ -144,37 +163,87 @@ describe('tour', () => {
     assert.equal(nextPartStepId(state, 'welcome'), 'supplies');
     assert.equal(nextPartStepId(state, 'roster'), 'reach');
     assert.equal(nextPartStepId(state, 'days'), 'supplies');
-    assert.equal(nextPartStepId(state, 'vultures'), null);
+    assert.equal(nextPartStepId(state, 'done'), null);
   });
 
   test('a new game\u2019s tour is its first day: nothing the story hasn\u2019t opened (3.14.0)', () => {
     const state = newGame({ seed: 'tour-new', now: T0, guided: true });
     const ids = tourSteps(state).map((s) => s.id);
-    for (const closed of ['market', 'lead', 'raids', 'decisions', 'vehicles', 'further', 'elites', 'projects', 'vultures']) assert.ok(!ids.includes(closed), closed);
     for (const open of ['welcome', 'gear', 'reach', 'plan', 'done']) assert.ok(ids.includes(open), open);
     // Next never lands on a closed step.
     for (let id: string | null = FIRST_STEP; id; id = nextStepId(state, id)) assert.ok(ids.includes(id), id);
     assert.equal(tourCard(state, 'welcome')!.partOf, `Part 1 of ${new Set(tourSteps(state).map((s) => s.part)).size}`);
-    // Once the story opens them, they're in.
+    // A closed system's tip never shows; once the story opens it, it does.
+    const driveIn = { screen: 'reach', id: 'drive_in' } as const;
+    assert.ok(!tipsFor(state, driveIn, []).some((t) => t.id === 'market'));
     openSystem(state, 'market', 2);
-    assert.ok(tourSteps(state).some((s) => s.id === 'market'));
+    assert.ok(tipsFor(state, driveIn, []).some((t) => t.id === 'market'));
   });
 
   test('the card says where in the tour you are', () => {
     const state = openGame('tour-card');
     const first = tourCard(state, 'welcome')!;
-    assert.equal(first.where, 'The Depot: 1 of 6');
+    assert.equal(first.where, 'The Depot: 1 of 5');
     assert.equal(first.partOf, `Part 1 of ${TOUR_PARTS.length}`);
     assert.equal(first.last, false);
     assert.equal(first.lastInPart, false);
-    const decisions = tourCard(state, 'decisions')!;
-    assert.equal(decisions.where, 'Raids and decisions: 3 of 4');
-    assert.equal(decisions.lastInPart, false);
-    const character = tourCard(state, 'character')!;
-    assert.equal(character.where, 'Raids and decisions: 4 of 4');
-    assert.equal(character.lastInPart, true);
+    const plan = tourCard(state, 'plan')!;
+    assert.equal(plan.where, 'Runs: 2 of 3');
+    assert.equal(plan.lastInPart, false);
+    assert.equal(tourCard(state, 'out')!.lastInPart, true);
     assert.equal(tourCard(state, 'done')!.last, true);
     assert.equal(tourCard(state, 'gone'), null);
+  });
+});
+
+describe('first-time tips (3.25.1)', () => {
+  const yard = { screen: 'depot' } as const;
+  const all = () => true;
+
+  test('a tip shows on its screen once its thing is there, and not once seen', () => {
+    const state = openGame('tips');
+    assert.equal(tipNow(state, yard, [], all)?.id, 'corners');
+    assert.equal(tipNow(state, yard, [], (t) => t !== 'corners')?.id !== 'corners', true, 'not while its thing is off screen');
+    assert.notEqual(tipNow(state, yard, ['corners'], all)?.id, 'corners');
+    assert.equal(tipNow(state, { screen: 'recruits' }, [], all)?.id, 'gate');
+    assert.equal(tipNow(state, { screen: 'recruits' }, ['gate'], all), undefined);
+    assert.equal(tipNow(state, { screen: 'survivor', id: state.survivors[0]!.id, tab: 'bonds' }, [], all)?.id, 'bonds');
+    assert.equal(tipNow(state, { screen: 'plan', locationId: 'rail_yard', step: 'orders' }, [], all)?.id, 'lead');
+  });
+
+  test('the cards a tip is about come up only when they are there', () => {
+    const state = openGame('tips-cards');
+    const today = { screen: 'depot', tab: 'today' } as const;
+    assert.equal(tipNow(state, today, [], () => false), undefined, 'no raid, fork, warband or decision on screen');
+    assert.equal(tipNow(state, today, [], (t) => t === 'dilemma')?.id, 'decisions');
+    assert.equal(tipNow(state, today, [], (t) => t === 'radio')?.id, 'radio');
+  });
+
+  test('running out of food is told only when it is short', () => {
+    const state = openGame('tips-food');
+    state.resources.rations = 500;
+    assert.ok(!tipsFor(state, yard, []).some((t) => t.id === 'hungry'));
+    state.resources.rations = 0;
+    for (const p of state.survivors) delete p.post;
+    assert.ok(tipsFor(state, yard, []).some((t) => t.id === 'hungry'));
+  });
+
+  test('a Depot that has been going a while has had the whole tour; a new one has seen no tips', () => {
+    const fresh = openGame('tips-new');
+    assert.deepEqual(tipsSeenAtStart(fresh), []);
+    const older = openGame('tips-old');
+    fastForward(older, T0, { runs: 6 });
+    assert.deepEqual(tipsSeenAtStart(older), TIPS.map((t) => t.id));
+  });
+
+  test('tips are on by default and kept with the device settings', () => {
+    const kv = memoryStore();
+    const prefs = createPrefsStore(kv);
+    assert.equal(prefs.get().tips, true);
+    assert.equal(prefs.get().tipsSeen, undefined);
+    prefs.set({ tipsSeen: ['corners'], tips: false });
+    assert.deepEqual(createPrefsStore(kv).get().tipsSeen, ['corners']);
+    assert.equal(createPrefsStore(kv).get().tips, false);
   });
 });
 
