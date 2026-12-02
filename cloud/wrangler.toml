@@ -8,4 +8,4 @@ workers_dev = true
 [[d1_databases]]
 binding = "DB"
 database_name = "the-depot-saves"
-database_id = "not-made-yet"
+database_id = "a8f63dbe-b2b6-4a1d-8008-0188b665ae17"
