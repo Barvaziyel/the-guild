@@ -3162,62 +3162,27 @@ li:nth-child(even) .pinned {
   height: auto;
 }
 
-/* Someone saying something in the yard (3.19.0): a bubble pops up over them, stays a few seconds, and goes. The
-   bubbles sit over the drawing exactly, inside its margins. */
-.yard-stage {
-  position: relative;
-}
-
-.yard-bubbles {
-  position: absolute;
-  inset: 0.75rem 1rem 0;
-  pointer-events: none;
-  container-type: size;
-}
-
-.yard-bubble {
-  position: absolute;
-  max-width: 11rem;
-  width: max-content;
-  margin: 0;
-  padding: 0.3rem 0.6rem;
-  border: 1.5px solid var(--ink);
-  border-radius: 0.6rem;
-  background: var(--paper);
-  color: var(--ink);
-  font-size: 0.85rem;
-  font-weight: 700;
-  line-height: 1.2;
-  text-align: center;
-  /* Centred over them, but kept inside the drawing near its edges; the tail still points at them. */
-  --shift: clamp(calc(var(--x) * -1cqw + 4px), -50%, calc((100 - var(--x)) * 1cqw - 100% - 4px));
-  transform: translate(var(--shift), -100%);
-  transform-origin: 50% 100%;
+/* Someone saying something in the yard (3.19.0): a bubble, drawn in the yard over them and going where they go,
+   pops up from their head, stays a few seconds, and goes. */
+.yard .yard-say {
   opacity: 0;
-  animation-name: yard-bubble;
+  animation-name: yard-say;
   animation-timing-function: ease-out;
   animation-fill-mode: both;
 }
 
-.yard-bubble::after {
-  content: '';
-  position: absolute;
-  left: calc(-1 * var(--shift));
-  bottom: -0.45rem;
-  width: 0.7rem;
-  height: 0.7rem;
-  border-right: 1.5px solid var(--ink);
-  border-bottom: 1.5px solid var(--ink);
-  background: var(--paper);
-  transform: translateX(-50%) rotate(45deg);
+.yard .yard-say-text {
+  font-family: var(--text);
+  font-weight: 700;
+  fill: var(--ink);
 }
 
-@keyframes yard-bubble {
-  0% { opacity: 0; transform: translate(var(--shift), -80%) scale(0.4); }
-  8% { opacity: 1; transform: translate(var(--shift), -100%) scale(1.06); }
-  12% { transform: translate(var(--shift), -100%) scale(1); }
-  88% { opacity: 1; transform: translate(var(--shift), -100%) scale(1); }
-  100% { opacity: 0; transform: translate(var(--shift), -110%) scale(0.96); }
+@keyframes yard-say {
+  0% { opacity: 0; transform: translateY(4px) scale(0.3); }
+  8% { opacity: 1; transform: scale(1.06); }
+  12% { transform: scale(1); }
+  90% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: translateY(-3px) scale(0.96); }
 }
 
 /* On the battle stage: a bubble over whoever shouts, popped in when it's new. */
@@ -3236,15 +3201,15 @@ li:nth-child(even) .pinned {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .yard-bubble {
-    animation-name: yard-bubble-still;
+  .yard .yard-say {
+    animation-name: yard-say-still !important;
   }
 
   .battle-stage .bt-say.is-new {
     animation: none;
   }
 
-  @keyframes yard-bubble-still {
+  @keyframes yard-say-still {
     0%, 100% { opacity: 0; }
     5%, 95% { opacity: 1; }
   }
@@ -3742,7 +3707,8 @@ li:nth-child(even) .pinned {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .yard * {
+  /* Nothing moves; a bubble only fades in and out, over them where they stand. */
+  .yard *:not(.yard-say) {
     animation: none !important;
   }
 }

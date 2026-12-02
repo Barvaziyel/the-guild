@@ -5,9 +5,10 @@
  */
 import type { AnimalKind, BuildingId, ProjectId } from '../engine/types.ts';
 import { BUILDING_BASE, BUILDING_DRAWINGS, bulbs, flame, stationHouse } from './buildings.ts';
-import { C, circle, hash, hit, ink, line, mix, pathEl, rect, tappable } from './draw.ts';
-import { figure, trader, type Work } from './figures.ts';
-import { errandFor, errandMotion, gatherMotion, gateTimes, roadLife, skyLife, tripMotion, type Motion } from './life.ts';
+import { C, INK, circle, hash, hit, ink, line, mix, pathEl, rect, tappable } from './draw.ts';
+import { figure, headTop, trader, type Work } from './figures.ts';
+import { errandFor, errandMotion, errandTrack, gatherMotion, gateTimes, roadLife, skyLife, trackKeyframes, tripMotion, type Motion, type Track } from './life.ts';
+import { bubbleLines } from './battle.ts';
 import { BUILDING_AREAS, CHILD_SPOTS, GATE, GATE_SPOTS, H, IDLE_SPOTS, PARKING_X, POST_SPOTS, PROJECT_SPOTS, RADIO_SPOTS, REST_SPOTS, W, Y, type Spot } from './layout.ts';
 import { PROJECT_BASE, PROJECT_DRAWINGS, wallRun, wallShare, type ProjectLook } from './projects.ts';
 import type { DayPhase, YardModel, YardPerson } from './model.ts';
@@ -306,9 +307,55 @@ function radioOnCrate(): string {
   );
 }
 
+/** How a line is drawn in a bubble in the yard: its size, and how many letters fit on a line. */
+const SAY_FONT = 11;
+const SAY_WRAP = 20;
+/** The tail, from the top of their head up to the bubble. */
+const SAY_TAIL = 7;
+/** The paper of a bubble: the stage's, and the UI's `--paper`. */
+const SAY_PAPER = '#eadfc8';
+
+/**
+ * A bubble with a line in it over someone's head (3.19.0; Aviel: "if someone walks around, the speech bubble should
+ * follow them around"). The outer group goes where their head goes (`track`, in step with their errand), the middle
+ * one pops it in and out at its time, and the box inside slides to stay within the drawing near its edges while the
+ * tail keeps pointing at them. With reduced motion, it stays over them at home and only fades.
+ */
+function sayBubble(k: string, say: { text: string; from: number; for: number }, home: { x: number; y: number }, clock: number, track?: Track): { svg: string; css: string } {
+  const lines = bubbleLines(say.text, SAY_WRAP);
+  const w = Math.max(...lines.map((l) => l.length)) * SAY_FONT * 0.56 + 14;
+  const h = lines.length * (SAY_FONT + 2) + 9;
+  // The box's left edge from their head: centred, kept 3 in from either side, and never so far the tail misses it.
+  const shift = (x: number): number => Math.max(-(w - 10), Math.min(-10, Math.max(3 - x, Math.min(W - 3 - w - x, -w / 2))));
+  const n = (v: number): string => `${+v.toFixed(2)}`;
+  let css = '';
+  if (track) {
+    css =
+      trackKeyframes(`${k}-p`, track, (p) => `transform:translate(${n(p.x)}px,${n(p.y)}px)`) +
+      trackKeyframes(`${k}-x`, track, (p) => `transform:translate(${n(shift(p.x))}px,0px)`) +
+      `.yard .${k}-p{animation:${k}-p ${track.total}s linear ${track.delay.toFixed(2)}s infinite}` +
+      `.yard .${k}-x{animation:${k}-x ${track.total}s linear ${track.delay.toFixed(2)}s infinite}`;
+  }
+  const top = -SAY_TAIL - h;
+  const text = lines
+    .map((l, i) => `<text x="${n(w / 2)}" y="${n(top + 12 + i * (SAY_FONT + 2))}" font-size="${SAY_FONT}" text-anchor="middle" class="yard-say-text">${escapeXml(l)}</text>`)
+    .join('');
+  const box = `<g${track ? ` class="${k}-x"` : ''} transform="translate(${n(shift(home.x))} 0)"><rect y="${n(top)}" width="${n(w)}" height="${n(h)}" rx="5" fill="${SAY_PAPER}" stroke="${INK}" stroke-width="1.1"/>${text}</g>`;
+  const tail = `<path d="M -3.5 ${-SAY_TAIL - 0.6} L 0 0 L 3.5 ${-SAY_TAIL - 0.6} Z" fill="${SAY_PAPER}" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/><rect x="-2.9" y="${-SAY_TAIL - 2}" width="5.8" height="2.4" fill="${SAY_PAPER}"/>`;
+  const delay = ((say.from - clock) / 1000).toFixed(2);
+  const svg =
+    `<g${track ? ` class="${k}-p"` : ''} transform="translate(${n(home.x)} ${n(home.y)})" pointer-events="none" aria-hidden="true">` +
+    `<g class="yard-say" style="animation-delay:${delay}s;animation-duration:${say.for}s">${box}${tail}</g></g>`;
+  return { svg, css };
+}
+
+const escapeXml = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
 export function yardSvg(model: YardModel, clock = 0): string {
   const items: { y: number; svg: string }[] = [];
   const motions: Motion[] = [];
+  // Bubbles over people, drawn over everything so they can be read (3.19.0).
+  const said: string[] = [];
   // Who is coming home through the gate right now, so their own figure waits for them.
   const arriving = new Map<string, string>();
   for (const trip of model.trips ?? []) {
@@ -364,6 +411,16 @@ export function yardSvg(model: YardModel, clock = 0): string {
     }
     const body = hit(spot.x - wide / 2, spot.y - tall, wide, tall + 2) + hideUntil(p.id, drawn);
     items.push({ y, svg: tappable(`s:${p.id}`, p.go, p.label, body) });
+    // Saying something (3.19.0): a bubble over their head, wherever they walk to. Not while coming in through the gate.
+    const say = model.says?.find((s) => s.id === p.id && clock < s.from + s.for * 1000);
+    if (say && !arriving.has(p.id)) {
+      const head = headTop(spot.pose, p.look, spot.facing);
+      const home = { x: spot.x + head.dx, y: spot.y + head.dy - 2 };
+      const track = errand ? errandTrack(p, spot, errand, clock, home) : undefined;
+      const bubble = sayBubble(`ys${hash(p.id).toString(36)}`, say, home, clock, track);
+      if (bubble.css) motions.push({ css: bubble.css, items: [] });
+      said.push(bubble.svg);
+    }
   }
 
   model.vehicles.forEach((v, i) => {
@@ -413,6 +470,7 @@ export function yardSvg(model: YardModel, clock = 0): string {
     (model.omen === 'vultures' ? feathersOnTheFence() : '') +
     (shade.opacity > 0 ? `<rect class="yard-shade" width="${W}" height="${H}" fill="${shade.color}" opacity="${shade.opacity}" pointer-events="none"/>` : '') +
     (dark ? `<g class="yard-lights" pointer-events="none">${lights(model)}</g>` : '') +
+    said.join('') +
     '</svg>'
   );
 }
