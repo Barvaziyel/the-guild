@@ -8988,3 +8988,111 @@ p.is-bad {
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------- what kind of Depot (3.22.0, §9.14) */
+
+.character-card {
+  animation: watch-line-in 420ms ease-out both;
+}
+
+.character-line {
+  margin: 0 0 0.5rem;
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.character-line.is-quiet {
+  margin: 0;
+  color: var(--bone-3);
+}
+
+.character-end + .character-end {
+  margin-top: 0.6rem;
+}
+
+/* Newly known for it: the name is stamped down, the tags drop in after. */
+.character-end.is-new .character-name {
+  display: inline-block;
+  opacity: 0;
+}
+
+.character-card.is-shown .character-end.is-new .character-name {
+  animation: character-stamp 520ms cubic-bezier(0.2, 1.6, 0.4, 1) 200ms both;
+}
+
+.character-end.is-new .tags {
+  opacity: 0;
+}
+
+.character-card.is-shown .character-end.is-new .tags {
+  animation: watch-line-in 420ms ease-out 660ms both;
+}
+
+.character-card.is-shown .character-end.is-new + .character-end.is-new .character-name {
+  animation-delay: 900ms;
+}
+
+.character-card.is-shown .character-end.is-new + .character-end.is-new .tags {
+  animation-delay: 1360ms;
+}
+
+@keyframes character-stamp {
+  0% { opacity: 0; transform: scale(2.4) rotate(-6deg); }
+  60% { opacity: 1; transform: scale(0.92) rotate(-1deg); }
+  100% { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .character-end.is-new .character-name,
+  .character-end.is-new .tags,
+  .character-card.is-shown .character-end.is-new .character-name,
+  .character-card.is-shown .character-end.is-new .tags {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+.character-name {
+  margin: 0 0 0.3rem;
+  font-family: var(--stencil);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.character-end.is-welcoming .character-name,
+.character-end.is-merciful .character-name {
+  color: #9fc27a;
+}
+
+.character-end.is-wary .character-name,
+.character-end.is-ruthless .character-name {
+  color: var(--rust-hi);
+}
+
+/* At the gate: a banner that waves, lanterns that glow. */
+.yard .yard-banner {
+  animation: yard-banner 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes yard-banner {
+  from { transform: skewY(-3deg) scaleX(0.96); }
+  to { transform: skewY(3deg) scaleX(1); }
+}
+
+.yard .yard-lantern-glow {
+  animation: yard-lantern 2.6s ease-in-out infinite alternate;
+}
+
+.yard .yard-lantern {
+  animation: yard-lantern-sway 3.4s ease-in-out infinite alternate;
+}
+
+@keyframes yard-lantern-sway {
+  from { transform: rotate(-5deg); }
+  to { transform: rotate(5deg); }
+}
+
+@keyframes yard-lantern {
+  from { opacity: 0.75; }
+  to { opacity: 1; }
+}

@@ -258,6 +258,8 @@ const MIGRATIONS: Record<number, (save: Record<string, unknown>) => void> = {
   37: () => {},
   // 3.21.0: a beat's marks and a report's best moment are new and optional; older reports open on the haul as before.
   38: () => {},
+  // 3.22.0: what kind of Depot it is (`character`) is new and optional; an old Depot starts in the middle.
+  39: () => {},
 };
 
 export function serialize(state: GameState): string {

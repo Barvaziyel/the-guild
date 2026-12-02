@@ -395,6 +395,26 @@ describe('the road east (§9.12)', () => {
     assert.equal(lost.headline, 'Haven goes on');
     assert.equal(havenReport(state, { summary: {} as never }), undefined, 'any other run');
   });
+
+  test('the report remembers what kind of Depot went east (§9.14)', () => {
+    const state = ready('report-kind');
+    state.haven!.end = { day: 40, won: true, freed: 0, withVultures: 0, leaning: ['welcoming', 'ruthless'] };
+    const won = havenReport(state, { summary: { havenEnd: { won: true, vultures: false } } as never })!;
+    assert.deepEqual(won.lines.map((l) => l.text).slice(-3), [
+      'The Depot’s gate stays open, to whoever comes next.',
+      'The Depot took Haven apart, and the Reach will say so too.',
+      'Haven is finished. The game goes on.',
+    ]);
+    state.haven!.end = { day: 40, won: false, freed: 0, withVultures: 0, leaning: ['wary', 'merciful'] };
+    const lost = havenReport(state, { summary: { havenEnd: { won: false, vultures: false } } as never })!;
+    assert.deepEqual(lost.lines.map((l) => l.text), [
+      'The gate is barred. Whatever Haven sends next will find it shut.',
+      'Haven goes on. The Depot is still there, and so are they.',
+    ], 'mercy at a gate that was never opened says nothing');
+    state.haven!.end = { day: 40, won: true, freed: 0, withVultures: 0 };
+    const none = havenReport(state, { summary: { havenEnd: { won: true, vultures: false } } as never })!;
+    assert.deepEqual(none.lines.map((l) => l.text), ['Haven is finished. The game goes on.'], 'known for nothing: no line');
+  });
 });
 
 function capitalized(n: number): string {

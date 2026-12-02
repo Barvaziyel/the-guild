@@ -6,6 +6,7 @@
  *
  * Content is data in `content/dilemmas.ts`; this file casts, plays and settles.
  */
+import { leanTowards } from './character.ts';
 import { addChronicle, addGuildLog } from './chronicle.ts';
 import { DILEMMA_DAYS, DILEMMA_GAP, VULTURES_BOSS_STRENGTH, VULTURES_ENVOY_GAP, VULTURES_LIEUTENANT_STRENGTH, VULTURES_RAID_DC } from './constants.ts';
 import { DILEMMAS, getDilemma, getLocation, type DilemmaDef, type DilemmaEffect, type DilemmaOutcome, type DilemmaTest, type DilemmaWho } from './content/index.ts';
@@ -192,6 +193,8 @@ export function decideDilemma(state: GameState, choice: number, now: number): Di
   if (problem) throw new Error(problem);
   const day = dayAt(state, now);
   const def = getDilemma(state.dilemmas.active!.defId);
+  // What the answer says about the Depot (§9.14), whatever comes of it.
+  leanTowards(state, def.choices[choice]!.lean, day);
   return withRng(state, (rng) => resolve(state, def.choices[choice]!.outcomes, def.choices[choice]!.label, day, rng));
 }
 

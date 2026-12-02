@@ -12,6 +12,7 @@ import {
 } from '../../engine/index.ts';
 import { DilemmaCard } from '../components/DilemmaCard.tsx';
 import { WantsCard } from '../components/WantsCard.tsx';
+import { CharacterCard } from '../components/CharacterCard.tsx';
 import { RadioCalls } from '../components/RadioCard.tsx';
 import { FightCalls } from '../components/FightCard.tsx';
 import { RaidCard } from '../components/RaidCard.tsx';
@@ -101,6 +102,7 @@ export function Depot({ state, now, tab, away, onDismissAway }: Props) {
             {away && away.days > 0 && <AwayNote state={state} summary={away} onDismiss={onDismissAway} />}
             <StoryCard state={state} />
             <Yard state={state} now={now} />
+            <CharacterCard state={state} />
             <Corners state={state} now={now} />
           </>
         )}

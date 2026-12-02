@@ -1,6 +1,7 @@
 /**
  * Time passing: Depot days and returning crews, in the order they happen.
  */
+import { playCharacterDay } from '../character.ts';
 import { playCaptivesDay } from '../captives.ts';
 import { finishSearch } from '../corners.ts';
 import { DAY_MS, MAX_CATCHUP_DAYS } from '../constants.ts';
@@ -78,6 +79,8 @@ export function advanceTime(state: GameState, now: number): AdvanceResult {
     // The storyteller (§9.13) and Haven (§9.11) roll their own dice, so the day's others come out the same.
     playStorytellerDay(state, day);
     playWantsDay(state, day);
+    // What kind of Depot it is (§9.14): it fades back, and its people take it as they take it.
+    playCharacterDay(state, day);
     playStoryDay(state, day);
     playHavenDay(state, day);
     state.depot.lastDay = day;

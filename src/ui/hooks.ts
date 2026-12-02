@@ -182,6 +182,29 @@ export function useKeepInView<T extends HTMLElement>(key: unknown): RefObject<T 
 }
 
 /** Back to the top when `key` changes: a screen that turns into another (raiders on the road, then at the gate, then the fight). */
+/** Whether an element has come into sight yet (3.22.0): something below the fold plays its entrance when it's scrolled to. */
+export function useSeenOnScreen<T extends HTMLElement>(): [RefObject<T | null>, boolean] {
+  const ref = useRef<T | null>(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || shown) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setShown(true);
+      return;
+    }
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) {
+        setShown(true);
+        io.disconnect();
+      }
+    }, { threshold: 0.3 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [shown]);
+  return [ref, shown];
+}
+
 export function useTopOnChange(key: unknown): void {
   const first = useRef(true);
   useLayoutEffect(() => {

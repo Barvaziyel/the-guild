@@ -3,7 +3,8 @@
  * log while they're away, and applying the outcome when they come home.
  */
 import { addChronicle, addGuildLog } from '../chronicle.ts';
-import { BLAME_CHANCE, DEPTHS, LEAD_ID_BLOCK, LEAD_WAIT, MAX_REPORTS, PARTNER_GRIEF_EXTRA_DAYS, PARTNER_LOSS_STRESS, PRESS_ON_SAMPLES, RADIO_WAIT, REL_BLAME, STRESS_MAX } from '../constants.ts';
+import { leanTowards } from '../character.ts';
+import { BLAME_CHANCE, DEPTHS, LEAN_HIT_CAMP, LEAN_RESCUE, LEAN_TRADE, LEAD_ID_BLOCK, LEAD_WAIT, MAX_REPORTS, PARTNER_GRIEF_EXTRA_DAYS, PARTNER_LOSS_STRESS, PRESS_ON_SAMPLES, RADIO_WAIT, REL_BLAME, STRESS_MAX } from '../constants.ts';
 import { buildingName, trimPosts } from '../depot/buildings.ts';
 import { ENEMIES, HAVEN_JOURNEY, getLocation } from '../content/index.ts';
 import { dayAt, withRng } from '../game.ts';
@@ -53,6 +54,13 @@ export function startRun(state: GameState, given: RunPlan, now: number): Run {
   const plan: RunPlan = deeper ? { ...fresh, pressOn: deeper } : fresh;
   // Sent out unhappily (§4.8, 3.19.0): a feud in the crew, or someone Haunted sent back there. They go, as they are.
   grumbleAtDeparture(state, plan, dayAt(state, now));
+  // What going says about the Depot (§9.14): going for someone, going for the Vultures' camp, going to trade.
+  const leans: Partial<Record<RunPlan['job'], { open?: number; mercy?: number }>> = {
+    rescue: { open: LEAN_RESCUE, mercy: LEAN_RESCUE / 2 },
+    assault: { mercy: -LEAN_HIT_CAMP },
+    trade: { open: LEAN_TRADE },
+  };
+  leanTowards(state, leans[plan.job], dayAt(state, now));
 
   const seed = String(withRng(state, (rng) => rng.seed32()));
   const sim = simulateRun(state, plan, seed, now, { film: true });

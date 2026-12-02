@@ -194,6 +194,7 @@ function lights(model: YardModel): string {
   else if (b.infirmary >= 1) out += glow(350, Y.middle - 10, 14);
   if (b.firepit >= 3) out += glow(212, 340, 40) + bulbs();
   if (b.radio_tower >= 1) out += `<circle class="yard-blink" cx="348" cy="${80 - 14 - b.radio_tower * 12}" r="2" fill="#ff6a5a"/>`;
+  if (model.character?.gate === 'welcoming') out += gateLanterns(26);
   return out + flame();
 }
 
@@ -283,6 +284,60 @@ function smokeOnTheHorizon(omen: 'smoke' | 'vultures', phase: DayPhase): string 
     puffs += `<ellipse class="yard-omen-puff" cx="${x + dx}" cy="${base}" rx="10" ry="7" fill="${color}" style="animation-delay:-${(i * 1.0).toFixed(1)}s"/>`;
   }
   return `<g class="yard-omen" pointer-events="none" aria-hidden="true">${puffs}</g>`;
+}
+
+/**
+ * What kind of Depot it is, at its gate (§9.14): lanterns hung on the posts, lit, for one that's welcoming; a row of
+ * sharpened stakes along the fence on both sides for one that's wary; a banner on a pole by the gate, waving, pale with
+ * a green sprig for merciful, dark red with crossed blades for ruthless.
+ */
+/** A lantern hung out from each gate post on a bracket, for a welcoming Depot: lit day and night. */
+function gateLanterns(glow: number): string {
+  let out = '';
+  const top = Y.fence - 24;
+  for (const [post, side] of [[GATE.x, -1], [GATE.x + GATE.w, 1]] as const) {
+    const x = post + side * 7;
+    out +=
+      `<circle cx="${x}" cy="${top + 6}" r="${glow}" fill="url(#yard-glow)" class="yard-lantern-glow"/>` +
+      line(post, top - 4, x, top - 4, 1.2, C.steelDark) +
+      line(x, top - 4, x, top - 1, 0.8) +
+      `<g class="yard-lantern" style="transform-origin:${x}px ${top - 4}px">` +
+      `<path d="M ${x - 2.5} ${top} q 2.5 -3 5 0" fill="none" stroke="${INK}" stroke-width="0.8"/>` +
+      `<rect x="${x - 4}" y="${top}" width="8" height="2" rx="0.6" fill="${C.steelDark}" stroke="${INK}" stroke-width="0.7"/>` +
+      `<rect x="${x - 3.4}" y="${top + 2}" width="6.8" height="8" rx="1" fill="${C.lit}" stroke="${INK}" stroke-width="0.8"/>` +
+      line(x, top + 2, x, top + 10, 0.6) +
+      `<rect x="${x - 4}" y="${top + 10}" width="8" height="1.8" rx="0.6" fill="${C.steelDark}" stroke="${INK}" stroke-width="0.7"/>` +
+      `</g>`;
+  }
+  return out;
+}
+
+function characterAtTheGate(c: NonNullable<YardModel['character']>, dark: boolean): string {
+  let out = '';
+  const top = Y.fence - 26;
+  // In the dark the lanterns are drawn again over the shade, with the other lights.
+  if (c.gate === 'welcoming' && !dark) out += gateLanterns(10);
+  if (c.gate === 'wary') {
+    for (const side of [-1, 1]) {
+      for (let k = 0; k < 6; k++) {
+        const x = side < 0 ? GATE.x - 10 - k * 9 : GATE.x + GATE.w + 10 + k * 9;
+        const lean = side * 4;
+        out += `<path d="M ${x - 1.6} ${Y.fence - 2} L ${x + lean} ${Y.fence - 21} L ${x + 1.6} ${Y.fence - 2} Z" fill="#8a6b45" stroke="${INK}" stroke-width="0.8" stroke-linejoin="round"/>`;
+      }
+    }
+  }
+  if (c.banner) {
+    const px = GATE.x + GATE.w + 16;
+    const cloth = c.banner === 'merciful' ? '#e8e0c8' : '#7a2a1e';
+    const mark =
+      c.banner === 'merciful'
+        ? `<path d="M ${px + 9} ${top - 6} q 0 -8 0 -14 M ${px + 9} ${top - 11} q -4 -2 -5 -6 q 4 1 5 5 M ${px + 9} ${top - 15} q 4 -2 5 -6 q -4 1 -5 5" fill="#6f8c4c" stroke="#4d6b33" stroke-width="1" stroke-linecap="round"/>`
+        : `<path d="M ${px + 4} ${top - 22} L ${px + 14} ${top - 6} M ${px + 14} ${top - 22} L ${px + 4} ${top - 6}" stroke="#1a1512" stroke-width="2.2" stroke-linecap="round"/>`;
+    out +=
+      line(px, Y.fence + 2, px, top - 34, 1.6, C.steelDark) +
+      `<g class="yard-banner" style="transform-origin:${px}px ${top - 30}px"><path d="M ${px} ${top - 30} L ${px + 18} ${top - 28} L ${px + 18} ${top - 2} L ${px + 9} ${top - 5} L ${px} ${top - 2} Z" fill="${cloth}" stroke="${INK}" stroke-width="1" stroke-linejoin="round"/>${mark}</g>`;
+  }
+  return `<g class="yard-character" pointer-events="none" aria-hidden="true">${out}</g>`;
 }
 
 /** Black feathers tied along the fence by the gate in the night: the Vultures have been looking. */
@@ -468,6 +523,7 @@ export function yardSvg(model: YardModel, clock = 0): string {
     ground() +
     items.map((i) => i.svg).join('') +
     (model.omen === 'vultures' ? feathersOnTheFence() : '') +
+    (model.character ? characterAtTheGate(model.character, dark) : '') +
     (shade.opacity > 0 ? `<rect class="yard-shade" width="${W}" height="${H}" fill="${shade.color}" opacity="${shade.opacity}" pointer-events="none"/>` : '') +
     (dark ? `<g class="yard-lights" pointer-events="none">${lights(model)}</g>` : '') +
     said.join('') +

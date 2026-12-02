@@ -1,6 +1,6 @@
 /**
- * The Depot's buildings, each drawn by level. Level 0 is an empty lot with a
- * peg and a string. The water tower and the signal gantry are always there:
+ * The Depot's buildings, each drawn by level. Level 0 is bare ground (Aviel,
+ * 3.22.0: no outlines of what isn't built), still tappable. The water tower and the signal gantry are always there:
  * the Radio Tower and the Watchtower are what the guild adds to them.
  */
 import type { BuildingId } from '../engine/types.ts';
@@ -8,19 +8,6 @@ import { C, INK, circle, ellipse, ink, line, pathEl, poly, rect } from './draw.t
 import { BUILDING_AREAS, Y } from './layout.ts';
 
 const FINE = ink(0.9);
-
-/** An empty lot: pegs and string marking where it would go. */
-function emptyLot(id: BuildingId, base: number, depth = 14): string {
-  const a = BUILDING_AREAS[id];
-  const x1 = a.x + 8;
-  const x2 = a.x + a.w - 8;
-  const y1 = base - depth;
-  const dash = `stroke="${INK}" stroke-width="0.8" stroke-dasharray="3 3" fill="none"`;
-  return (
-    `<rect x="${x1}" y="${y1}" width="${x2 - x1}" height="${depth}" ${dash}/>` +
-    [x1, x2].flatMap((x) => [line(x, y1 - 3, x, y1 + 1, 1.2), line(x, base - 3, x, base + 1, 1.2)]).join('')
-  );
-}
 
 // ---------------------------------------------------------------- the back row
 
@@ -100,7 +87,7 @@ export function bunks(level: number): string {
 /** The Scrapyard (3.4.0): the sidings behind the station, stripped for scrap. */
 export function scrapyard(level: number): string {
   const b = 334;
-  if (level === 0) return emptyLot('scrapyard', b, 16);
+  if (level === 0) return '';
   const rust = '#7d5a43';
   const rustDark = '#5f4434';
   let out = '';
@@ -139,7 +126,7 @@ export function scrapyard(level: number): string {
 
 export function workshop(level: number): string {
   const base = Y.middle;
-  if (level === 0) return emptyLot('workshop', base, 18);
+  if (level === 0) return '';
   let out = '';
   if (level >= 3) out += rect(204, 278, 18, base - 278, '#7d8382') + rect(207, 284, 10, 8, C.window, `class="yard-window" ${FINE}`);
   out += rect(220, 268, 74, base - 268, '#8b9190');
@@ -156,7 +143,7 @@ export function workshop(level: number): string {
 
 export function infirmary(level: number): string {
   const base = Y.middle;
-  if (level === 0) return emptyLot('infirmary', base, 18);
+  if (level === 0) return '';
   let out = '';
   if (level >= 3) {
     out += rect(312, 270, 76, base - 270, '#d8cfba') + poly([[308, 272], [350, 252], [392, 272]], C.roof);
@@ -251,7 +238,7 @@ export function firepit(level: number): string {
 
 export function trainingYard(level: number): string {
   const base = Y.front;
-  if (level === 0) return emptyLot('training_yard', base, 22);
+  if (level === 0) return '';
   let out = '';
   // A target on a stand.
   out += line(368, base - 4, 376, base - 34, 1.2) + line(388, base - 4, 380, base - 34, 1.2);

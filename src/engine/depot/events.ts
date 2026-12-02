@@ -48,6 +48,7 @@ import { atDepot, buildingLevel, canWork, workingLevel, canAfford, costText, pay
 import { addWanderer } from './recruits.ts';
 import { wallDefense } from '../projects.ts';
 import { dogDefense, strayArrives } from '../animals.ts';
+import { characterMods } from '../character.ts';
 import { RAIDERS, type Raiders } from '../outposts.ts';
 import { openRaid, scheduleRaid } from './raids.ts';
 import { changeStanding, freeLieutenants, noteMember, tradeCut, vultureBand, vultureBoss, vulturesActive } from '../vultures.ts';
@@ -85,7 +86,10 @@ export function rollDepotEvents(state: GameState, day: number, rng: Rng): EventK
     if (k === 'stray') return home.length > 0;
     return vultureWeight(state, k) > 0;
   });
-  const weight = (k: EventKind): number => EVENT_WEIGHTS[k] * vultureWeight(state, k);
+  // What kind of Depot it is (§9.14): more strangers and traders at a welcoming gate, fewer at a wary or ruthless one.
+  const mods = characterMods(state);
+  const known = (k: EventKind): number => (k === 'wanderer' ? mods.wanderers : k === 'trader' || k === 'vultureTrader' ? mods.traders : 1);
+  const weight = (k: EventKind): number => EVENT_WEIGHTS[k] * vultureWeight(state, k) * known(k);
   const kind = rng.weightedBy(options, weight);
   HANDLERS[kind](state, day, rng, home);
   happened.push(kind);

@@ -4,6 +4,8 @@
  * the call lasts; brought home alive, the person joins the guild owing their
  * rescuer a life. The run itself is played in `expedition/rescue.ts`.
  */
+import { characterMods, leanTowards } from './character.ts';
+import { LEAN_RESCUE_LAPSED } from './constants.ts';
 import { addChronicle, addGuildLog } from './chronicle.ts';
 import {
   REL_FOUND,
@@ -69,7 +71,8 @@ export function playRescueDay(state: GameState, day: number, rng: Rng): RescueCa
       if (vulturesGet(state, rng)) vulturesTake(state, r.call.person, day, `The voice from ${place} has gone quiet. The Vultures got to {name} first.`);
       else addGuildLog(state, day, `The voice from ${place} has gone quiet. Nobody went for ${fullName(r.call.person)}.`, ['rescue']);
       delete r.call;
-      r.nextDay = day + rng.int(RESCUE_GAP[0], RESCUE_GAP[1]);
+      leanTowards(state, { open: -LEAN_RESCUE_LAPSED }, day);
+      r.nextDay = day + rescueGap(state, rng);
     }
     return undefined;
   }
@@ -80,6 +83,11 @@ export function playRescueDay(state: GameState, day: number, rng: Rng): RescueCa
   }
   if (day < r.nextDay) return undefined;
   return startCall(state, day, rng);
+}
+
+/** Days until the next call for help: sooner to a Depot known to come (§9.14), later to one known not to. */
+function rescueGap(state: GameState, rng: Rng): number {
+  return Math.round(rng.int(RESCUE_GAP[0], RESCUE_GAP[1]) / characterMods(state).rescues);
 }
 
 /** Someone calls for help from a known place. Returns the call. */
@@ -127,7 +135,7 @@ export function applyRescue(state: GameState, run: Run, news: RescueNews, day: n
   const call = state.rescue.call;
   if (call?.runId === run.id) {
     delete state.rescue.call;
-    state.rescue.nextDay = day + rng.int(RESCUE_GAP[0], RESCUE_GAP[1]);
+    state.rescue.nextDay = day + rescueGap(state, rng);
   }
   const place = getLocation(run.plan.locationId).name;
   const person = news.person;

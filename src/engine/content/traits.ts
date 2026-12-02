@@ -32,7 +32,7 @@ export const TRAITS: readonly TraitDef[] = [
     description: 'Might bolt when things go wrong, leaving the others to cover the gap.',
     opposite: 'brave',
     affinity: { brave: -1 },
-    hooks: { fleeChance: 0.3, attentionWeight: 0.7 },
+    hooks: { character: { open: -0.5 }, fleeChance: 0.3, attentionWeight: 0.7 },
     startWeight: 5,
   },
   {
@@ -42,7 +42,7 @@ export const TRAITS: readonly TraitDef[] = [
     description: "Won't leave a friend behind. Tries to drag downed allies to safety.",
     sociability: 1,
     affinity: { loyal: 1, greedy: -1 },
-    hooks: { moves: ['guard'], rescuesAllies: true, allyWoundBonus: 5 },
+    hooks: { character: { mercy: 0.5 }, moves: ['guard'], rescuesAllies: true, allyWoundBonus: 5 },
     startWeight: 6,
   },
   {
@@ -51,7 +51,7 @@ export const TRAITS: readonly TraitDef[] = [
     kind: 'personality',
     description: 'Works best alone. Gets edgy in big crews and warms to people slowly.',
     sociability: -1,
-    hooks: { soloBonus: 1, crowdStress: 2, relGainMult: 0.5 },
+    hooks: { character: { open: -1 }, soloBonus: 1, crowdStress: 2, relGainMult: 0.5 },
     startWeight: 4,
   },
   {
@@ -61,7 +61,7 @@ export const TRAITS: readonly TraitDef[] = [
     description: 'Has a nose for valuables, and sticky fingers to match.',
     opposite: 'generous',
     affinity: { generous: -1, greedy: -1, loyal: -1 },
-    hooks: { lootBonus: 0.25, pocketChance: 0.15, lootArgueChance: 0.25 },
+    hooks: { character: { open: -0.5, mercy: -0.5 }, lootBonus: 0.25, pocketChance: 0.15, lootArgueChance: 0.25 },
     startWeight: 5,
   },
   {
@@ -72,7 +72,7 @@ export const TRAITS: readonly TraitDef[] = [
     opposite: 'greedy',
     sociability: 1,
     affinity: { greedy: -1 },
-    hooks: { crewStressRelief: 1 },
+    hooks: { character: { open: 1, mercy: 1 }, crewStressRelief: 1 },
     startWeight: 5,
   },
   {
@@ -82,7 +82,7 @@ export const TRAITS: readonly TraitDef[] = [
     description: 'Quick to swing, quick to argue. Clashes with other hotheads.',
     opposite: 'calm',
     affinity: { hothead: -2, calm: 1 },
-    hooks: { moves: ['charge'], argueChance: 0.2, lootArgueChance: 0.15, checkMods: [{ stat: 'brawn', context: 'combat', mod: 1 }] },
+    hooks: { character: { mercy: -1 }, moves: ['charge'], argueChance: 0.2, lootArgueChance: 0.15, checkMods: [{ stat: 'brawn', context: 'combat', mod: 1 }] },
     startWeight: 5,
   },
   {
@@ -93,7 +93,7 @@ export const TRAITS: readonly TraitDef[] = [
     opposite: 'hothead',
     sociability: 1,
     affinity: { hothead: 1 },
-    hooks: { crewStressRelief: 1, stressGainMult: 0.85 },
+    hooks: { character: { mercy: 0.5 }, crewStressRelief: 1, stressGainMult: 0.85 },
     startWeight: 5,
   },
   {
@@ -102,7 +102,7 @@ export const TRAITS: readonly TraitDef[] = [
     kind: 'personality',
     description: 'Pokes into every corner. Finds things, and trouble.',
     opposite: 'cautious',
-    hooks: { discoveryBonus: 0.1, hazardBonus: 0.05 },
+    hooks: { character: { open: 1 }, discoveryBonus: 0.1, hazardBonus: 0.05 },
     startWeight: 5,
   },
   {
@@ -111,7 +111,7 @@ export const TRAITS: readonly TraitDef[] = [
     kind: 'personality',
     description: 'Checks every shadow twice. Fewer ambushes, slower runs, a little less loot.',
     opposite: 'curious',
-    hooks: { ambushBonus: 2, durationMult: 1.1, lootBonus: -0.1, needCover: ['traps'] },
+    hooks: { character: { open: -1 }, ambushBonus: 2, durationMult: 1.1, lootBonus: -0.1, needCover: ['traps'] },
     startWeight: 5,
   },
   {
@@ -122,7 +122,7 @@ export const TRAITS: readonly TraitDef[] = [
     opposite: 'cynic',
     sociability: 1,
     affinity: { cynic: -1 },
-    hooks: { stressReliefMult: 1.5 },
+    hooks: { character: { open: 0.5, mercy: 0.5 }, stressReliefMult: 1.5 },
     startWeight: 4,
   },
   {
@@ -133,7 +133,7 @@ export const TRAITS: readonly TraitDef[] = [
     opposite: 'optimist',
     sociability: -1,
     affinity: { optimist: -1, cynic: 1 },
-    hooks: { stressGainMult: 0.9, relGainMult: 0.8 },
+    hooks: { character: { open: -1, mercy: -0.5 }, stressGainMult: 0.9, relGainMult: 0.8 },
     startWeight: 4,
   },
   {
@@ -194,7 +194,7 @@ export const TRAITS: readonly TraitDef[] = [
     name: 'Animal Lover',
     kind: 'personality',
     description: 'Animals sense a friend. Ferals sometimes back off.',
-    hooks: { moves: ['soothe'], checkMods: [{ stat: 'nerve', context: 'enemy:feral', mod: 2 }], likesAnimals: true, needCover: ['animals'] },
+    hooks: { character: { mercy: 0.5 }, moves: ['soothe'], checkMods: [{ stat: 'nerve', context: 'enemy:feral', mod: 2 }], likesAnimals: true, needCover: ['animals'] },
     startWeight: 3,
   },
 
@@ -256,7 +256,7 @@ export const TRAITS: readonly TraitDef[] = [
     name: 'Hardened',
     kind: 'earned',
     description: "Has seen the worst. It doesn't get in anymore.",
-    hooks: { stressGainMult: 0.75 },
+    hooks: { character: { mercy: -1 }, stressGainMult: 0.75 },
   },
   {
     id: 'vengeful',
@@ -264,7 +264,7 @@ export const TRAITS: readonly TraitDef[] = [
     kind: 'earned',
     description: "Lost someone to them. Fights them harder and won't retreat while they're near.",
     needsTarget: true,
-    hooks: { ignoresRetreat: true, checkMods: [{ context: 'vengeance', mod: 2 }] },
+    hooks: { character: { mercy: -1 }, ignoresRetreat: true, checkMods: [{ context: 'vengeance', mod: 2 }] },
   },
   {
     id: 'beast_friend',
@@ -289,7 +289,7 @@ export const TRAITS: readonly TraitDef[] = [
     kind: 'stress',
     description: 'Trusts no one. Never surprised, rarely warm.',
     sociability: -1,
-    hooks: { ambushBonus: 2, relGainMult: 0.5 },
+    hooks: { character: { open: -1 }, ambushBonus: 2, relGainMult: 0.5 },
   },
   {
     id: 'drinker',
