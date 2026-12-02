@@ -9,7 +9,7 @@ import { EliteSight } from './components/EliteSight.tsx';
 import { OpenedCard } from './components/OpenedCard.tsx';
 import { Opening } from './components/Opening.tsx';
 import { openingCard, openingFits } from './opened-view.ts';
-import { navigate, savedScroll, useHash, useNow, useOwnedUnlock, usePrefs, useRoute, useMarkSeen, useSeen, useServices, useSnapshot } from './hooks.ts';
+import { navigate, savedScroll, useHash, useCloudSync, useNow, useOwnedUnlock, usePrefs, useRoute, useMarkSeen, useSeen, useServices, useSnapshot } from './hooks.ts';
 import { tabFor, type Route, type TabScreen } from './route.ts';
 import { joinNames, noticesFor, reportFirstNames } from './runs-view.ts';
 import { dilemmaNoticeKey, dilemmaNotices } from './dilemma-view.ts';
@@ -61,6 +61,7 @@ export function App() {
   useNotices(state);
   useSound(state, route, now);
   useOwnedUnlock(state);
+  useCloudSync();
   const { tour } = usePrefs();
 
   // Each screen opens at the top, or where it was left when coming back to it.

@@ -1,0 +1,11 @@
+# Cloud saves (DESIGN §16, 3.27.0). Deployed from Aviel's machine: `npm run cloud:deploy` (scripts/cloud.ts) makes
+# the database the first time, writes its id here, deploys, and writes the address into src/ui/cloud-url.ts.
+name = "the-depot"
+main = "worker.ts"
+compatibility_date = "2026-09-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "the-depot-saves"
+database_id = "not-made-yet"

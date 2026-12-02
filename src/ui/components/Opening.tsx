@@ -4,6 +4,7 @@ import { useAction, useServices } from '../hooks.ts';
 import { openingShots } from '../opening-view.ts';
 import { difficultyChoices } from '../difficulty-view.ts';
 import { Segmented } from './Choices.tsx';
+import { BringHere } from './Cloud.tsx';
 import { ScenePlayer } from './ScenePlayer.tsx';
 import { GAME_NAME, chapterLine, logoMarkSvg } from '../../scene/index.ts';
 
@@ -17,7 +18,9 @@ const MARK = logoMarkSvg();
  */
 export function Opening({ state }: { state: GameState }) {
   const { act } = useAction();
-  const { sound } = useServices();
+  const { sound, cloud } = useServices();
+  // A player moving to a new phone brings their Depot here from the title (3.27.0).
+  const [bring, setBring] = useState(false);
   // Drawn once: the founders and the yard as they were when it began.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const shots = useMemo(() => openingShots(state), [state.seed]);
@@ -53,8 +56,19 @@ export function Opening({ state }: { state: GameState }) {
           Begin
         </button>
       </div>
+      {bring && (
+        <div className="opening-bring" role="group" aria-label="Bring a Depot here">
+          <BringHere />
+        </div>
+      )}
       <div className="opening-controls">
-        <span />
+        {cloud ? (
+          <button type="button" className="btn btn-quiet btn-small" onClick={() => setBring(!bring)}>
+            {bring ? 'Back' : 'I have a code'}
+          </button>
+        ) : (
+          <span />
+        )}
         <button type="button" className="btn btn-quiet btn-small" onClick={finish}>
           Skip
         </button>
