@@ -3,8 +3,8 @@ import { describe, test } from 'node:test';
 import { Rng, becomePartners, birth, build, createVehicle, expecting, getRelationship, addRadioRecruit, startRun, postBuilding } from '../engine/index.ts';
 import { T0, openGame, testGame, testPlan } from '../engine/test-utils.ts';
 import type { Survivor } from '../engine/index.ts';
-import { awayLines, BIG_PACK_MS, buildingCaption, childSize, figureLook, yardBubbles, yardModel, yardTrips, TRIP_WINDOW_MS } from './yard-view.ts';
-import { errandFor, spotFor } from '../scene/index.ts';
+import { awayLines, BIG_PACK_MS, BUBBLE_AT, BUBBLE_SECONDS, buildingCaption, childSize, figureLook, yardBubbles, yardModel, yardTrips, TRIP_WINDOW_MS } from './yard-view.ts';
+import { errandFor, spotFor, yardSvg } from '../scene/index.ts';
 import { walker } from '../scene/figures.ts';
 import { vehicle } from '../scene/vehicles.ts';
 
@@ -183,32 +183,55 @@ describe('crews through the gate (3.2.0)', () => {
 });
 
 describe('a bubble or two a visit (3.19.0)', () => {
-  test('one or two people standing still say something, over their heads, the same for the same visit', () => {
+  test('one or two people in the yard say something, one after the other, the same for the same visit', () => {
     let twos = 0;
     for (let k = 0; k < 40; k++) {
       const state = testGame(`say-${k % 4}`);
       const model = yardModel(state, 12);
-      const bubbles = yardBubbles(state, model, `visit-${k}`);
-      assert.ok(bubbles.length >= 1 && bubbles.length <= 2, `${bubbles.length}`);
-      if (bubbles.length === 2) twos++;
-      assert.deepEqual(yardBubbles(state, model, `visit-${k}`), bubbles, 'the same visit says the same');
-      assert.equal(new Set(bubbles.map((b) => b.id)).size, bubbles.length);
-      for (const b of bubbles) {
-        const p = model.people.find((x) => x.id === b.id)!;
-        const spot = spotFor(p)!;
-        assert.equal(errandFor(p, spot), undefined, 'not someone off on an errand');
-        assert.ok(b.x > 0 && b.x < 100 && b.y > 0 && b.y < 100);
-        assert.ok(b.y < (spot.y / 600) * 100, 'over them');
+      const says = yardBubbles(state, model, `visit-${k}`, T0);
+      assert.ok(says.length >= 1 && says.length <= 2, `${says.length}`);
+      if (says.length === 2) twos++;
+      assert.deepEqual(yardBubbles(state, model, `visit-${k}`, T0), says, 'the same visit says the same');
+      assert.equal(new Set(says.map((b) => b.id)).size, says.length);
+      for (const [i, b] of says.entries()) {
+        assert.ok(model.people.some((p) => p.id === b.id && p.place.kind !== 'gate' && p.place.kind !== 'child'));
+        assert.equal(b.from, T0 + BUBBLE_AT[i]! * 1000);
+        assert.equal(b.for, BUBBLE_SECONDS);
         assert.ok(b.text.split(' ').length <= 8, b.text);
       }
-      assert.ok(bubbles.every((b, i) => i === 0 || b.at > bubbles[i - 1]!.at), 'one after the other');
     }
     assert.ok(twos > 0, 'sometimes two');
   });
 
-  test('nobody in the yard, nothing said', () => {
+  test('nobody in the yard, or only someone coming in through the gate, nothing said', () => {
     const state = testGame('say-empty');
-    const model = { ...yardModel(state, 12), people: [] };
-    assert.deepEqual(yardBubbles(state, model, 'v'), []);
+    const model = yardModel(state, 12);
+    assert.deepEqual(yardBubbles(state, { ...model, people: [] }, 'v', T0), []);
+    const one = model.people[0]!;
+    const coming = { ...model, people: [one], trips: [{ id: one.id, way: 'in' as const, at: T0, order: 0, look: one.look }] };
+    assert.deepEqual(yardBubbles(state, coming, 'v', T0), []);
+  });
+
+  test('drawn in the yard over their head, going where they go, and gone once said', () => {
+    const state = testGame('say-drawn');
+    const model = yardModel(state, 12);
+    // Someone who wanders off now and then, and someone who doesn't.
+    const walker = model.people.find((p) => { const s = spotFor(p); return s && errandFor(p, s); });
+    const still = model.people.find((p) => { const s = spotFor(p); return s && !errandFor(p, s); });
+    assert.ok(walker && still, 'a walker and someone who stays put');
+    const says = [walker!, still!].map((p, i) => ({ id: p.id, text: i === 0 ? 'Who took my <good> wrench?' : 'Quiet day.', from: T0 + 1000, for: 5 }));
+    const svg = yardSvg({ ...model, says }, T0);
+    assert.equal(svg.match(/class="yard-say"/g)?.length, 2);
+    assert.match(svg, /&lt;good&gt;/);
+    const at = (p: typeof walker): string => { const s = spotFor(p!)!; return `transform="translate(${s.x} `; };
+    assert.ok(svg.includes(at(still)), 'over them where they stand');
+    // The walker's bubble has a track in step with the walk, and the box slides with it.
+    const k = svg.match(/class="(ys[a-z0-9]+)-p"/)?.[1];
+    assert.ok(k, 'a track for the walker');
+    assert.match(svg, new RegExp(`@keyframes ${k}-p\\{`));
+    assert.match(svg, new RegExp(`\\.yard \\.${k}-x\\{animation:`));
+    assert.match(svg, /animation-delay:1\.00s;animation-duration:5s/);
+    // Once said, it's not drawn again.
+    assert.doesNotMatch(yardSvg({ ...model, says }, T0 + 7000), /yard-say/);
   });
 });

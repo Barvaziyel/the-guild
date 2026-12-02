@@ -36,9 +36,8 @@ import {
   yardLine,
 } from '../engine/index.ts';
 import { HAIR_STYLES, portraitLook } from '../portrait/index.ts';
-import { errandFor, spotFor } from '../scene/index.ts';
 import { CHILD_SPOTS, GATE_SPOTS, IDLE_SPOTS, PARKING_X, REST_SPOTS } from '../scene/layout.ts';
-import { dayPhase, type FigureLook, type YardModel, type YardPerson, type YardTrip } from '../scene/model.ts';
+import { dayPhase, type FigureLook, type YardModel, type YardPerson, type YardSay, type YardTrip } from '../scene/model.ts';
 import { routeHash } from './route.ts';
 import { ageText } from './family-view.ts';
 import { joinNames } from './runs-view.ts';
@@ -262,39 +261,28 @@ export function awayLines(state: GameState, now = 0): string[] {
   return [...runs, ...outposts];
 }
 
-/** Someone saying something in the yard (§4.7, 3.19.0): over them, as a share of the drawing, from so many seconds in. */
-export interface YardBubble {
-  id: string;
-  text: string;
-  x: number;
-  y: number;
-  at: number;
-}
-
 /** How long a bubble stays up, in seconds. */
 export const BUBBLE_SECONDS = 5;
+/** When each bubble of a visit comes, in seconds after the yard opens. */
+export const BUBBLE_AT: readonly number[] = [1.2, 7.5];
 
 /**
- * A bubble or two a visit to the yard (Aviel, 2026-12-01): one person says something soon after it opens, and now and
- * then a second a little later. Whoever is in the yard to be seen, not strangers at the gate or the children.
- * Seeded by the visit, so the same visit says the same thing however often the drawing changes.
+ * A bubble or two a visit to the yard (§4.7, 3.19.0; Aviel, 2026-12-01): one person says something soon after it
+ * opens, and now and then, with three or more about, a second a little later. Whoever is in the yard, at home or
+ * off on an errand (the bubble goes with them), but not strangers at the gate, the children, anyone at the radio,
+ * or anyone coming in through the gate. Seeded by the visit, so it says the same however often the drawing changes.
  */
-export function yardBubbles(state: GameState, model: YardModel, seed: string): YardBubble[] {
+export function yardBubbles(state: GameState, model: YardModel, seed: string, opened: number): YardSay[] {
   const rng = new Rng(`yard-say:${seed}`);
-  // Someone standing or lying where they are, not walking an errand (the bubble would hang where they'd left).
-  const people = model.people.filter((p) => {
-    const spot = p.place.kind !== 'gate' && p.place.kind !== 'child' ? spotFor(p) : undefined;
-    return spot !== undefined && !errandFor(p, spot);
-  });
+  const moving = new Set((model.trips ?? []).map((t) => t.id));
+  const people = model.people.filter((p) => p.place.kind !== 'gate' && p.place.kind !== 'child' && p.place.kind !== 'radio' && !moving.has(p.id));
   const who = rng.shuffle([...people]).slice(0, people.length >= 3 && rng.chance(0.5) ? 2 : 1);
-  const out: YardBubble[] = [];
-  for (const [k, p] of who.entries()) {
+  const out: YardSay[] = [];
+  for (const p of who) {
     const s = state.survivors.find((x) => x.id === p.id);
-    const spot = spotFor(p);
     const text = s ? yardLine(state, s, rng) : undefined;
-    if (!s || !spot || !text) continue;
-    const head = spot.pose === 'lie' ? 8 : spot.pose === 'sit' ? 16 : 24;
-    out.push({ id: s.id, text, x: (spot.x / 400) * 100, y: ((spot.y - head) / 600) * 100, at: k === 0 ? 1.2 : 7.5 });
+    if (!s || !text) continue;
+    out.push({ id: s.id, text, from: opened + BUBBLE_AT[out.length]! * 1000, for: BUBBLE_SECONDS });
   }
   return out;
 }
