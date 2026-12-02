@@ -33,7 +33,7 @@ if 'sfx' in what:
 
 dest = os.path.join(REPO, 'public', 'audio')
 os.makedirs(dest, exist_ok=True)
-names = [f'{m}.ogg' for m in MUSIC + STINGS] + ['sfx.ogg'] + [f'amb-{a}.ogg' for a in ['wind', 'fire', 'crickets', 'birds']]
+names = [f'{m}.ogg' for m in MUSIC + STINGS] + ['sfx.ogg'] + [f'amb-{a}.ogg' for a in ['wind', 'fire', 'crickets', 'birds', 'rain']]
 for n in names:
     shutil.copy(os.path.join('out', n), os.path.join(dest, n))
 

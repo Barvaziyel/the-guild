@@ -1,5 +1,6 @@
 import { EliteCard } from '../components/EliteCard.tsx';
 import { eliteCard, eliteTag } from '../elites-view.ts';
+import { floodTag } from '../season-view.ts';
 import { useState } from 'react';
 import {
   bringHome,
@@ -85,6 +86,7 @@ export function Reach({ state, selected, tab = 'about' }: { state: GameState; se
                         {vultureTag(state, loc.id) && <span className="place-tag is-vultures">{vultureTag(state, loc.id)}</span>}
                         {leads.has(loc.id) && <span className="place-tag is-haven">Lead for Haven</span>}
                         {eliteTag(state, loc.id) && <span className="place-tag is-elite">{eliteTag(state, loc.id)}</span>}
+                        {floodTag(state, loc.id) && <span className="place-tag is-flooded">{floodTag(state, loc.id)}</span>}
                       </span>
                       <span className="place-facts">
                         {dangerText(loc.danger)}, {radiationText(loc.radiation).toLowerCase()}, {formatDuration(loc.durationMin * 60_000)}

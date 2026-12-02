@@ -40,6 +40,8 @@ export interface LocationDef {
    * no levels, no outpost, no calls for help from it.
    */
   market?: true;
+  /** Low-lying (§9.15, 3.23.0): its road floods now and then in spring, and nobody gets there till the water goes down. */
+  floods?: true;
 }
 
 export const LOCATIONS: readonly LocationDef[] = [
@@ -119,6 +121,7 @@ export const LOCATIONS: readonly LocationDef[] = [
   },
   {
     id: 'old_metro',
+    floods: true,
     name: 'The Old Metro',
     biome: 'Tunnels',
     description: 'Flooded subway tunnels under the city. Dark, close, and full of things that hate light.',
@@ -142,6 +145,7 @@ export const LOCATIONS: readonly LocationDef[] = [
   },
   {
     id: 'drowned_mall',
+    floods: true,
     name: 'The Drowned Mall',
     biome: 'Drowned Mall',
     description: 'A shopping mall with a lake where the food court was. The upper floors are still dry.',
@@ -210,6 +214,7 @@ export const LOCATIONS: readonly LocationDef[] = [
   },
   {
     id: 'water_plant',
+    floods: true,
     name: 'The Water Plant',
     biome: 'Water Plant',
     description: 'A treatment plant whose machines never got the order to stop guarding it.',
@@ -233,6 +238,7 @@ export const LOCATIONS: readonly LocationDef[] = [
   },
   {
     id: 'blackwater',
+    floods: true,
     name: 'Blackwater Swamp',
     biome: 'Irradiated Swamp',
     description: 'A drowned forest where the water glows faintly at night. Good hunting, for both sides.',

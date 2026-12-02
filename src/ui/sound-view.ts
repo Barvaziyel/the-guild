@@ -4,6 +4,7 @@
  * fight makes, and when the phone gives a short buzz. Plain TypeScript, so it
  * can be tested; `audio.ts` plays it.
  */
+import { yardSeason } from './season-view.ts';
 import { FORKS, PRESS_ON, openRaid, radioWaiting, raidAtGate, raidSeen, type FightAct, type FightView, type GameState, type PressOnTeaser, type RadioCall, type RadioMood, type Run } from '../engine/index.ts';
 import { dayPhase } from '../scene/model.ts';
 import { anyoneFighting } from './fight-view.ts';
@@ -44,7 +45,8 @@ export interface StingCue {
 export type Buzz = 'light' | 'heavy';
 
 /** How loud each layer is, 0–1, before the player's own volumes. */
-export type AmbienceMix = Record<AmbienceId, number>;
+/** How loud each ambience layer is; spring's rain (3.23.0) is left out by scenes that don't want it. */
+export type AmbienceMix = Record<Exclude<AmbienceId, 'rain'>, number> & { rain?: number };
 
 // ---------------------------------------------------------------- music and ambience
 
@@ -77,6 +79,10 @@ export function ambienceFor(route: Route, state: GameState, hour: number): Ambie
   // Watching a crew out there (3.20.0): the place's air, no fire.
   const out = route.screen === 'run' && state.runs.some((r) => r.id === route.id);
   const fire = out ? 0 : (yard ? 0.75 : 0.4) * (phase === 'night' ? 1.2 : 1);
+  return inSeason(hourMix(phase, fire), state);
+}
+
+function hourMix(phase: ReturnType<typeof dayPhase>, fire: number): AmbienceMix {
   switch (phase) {
     case 'dawn':
       return { wind: 0.45, fire, birds: 0.9, crickets: 0.2 };
@@ -86,6 +92,25 @@ export function ambienceFor(route: Route, state: GameState, hour: number): Ambie
       return { wind: 0.5, fire, birds: 0.25, crickets: 0.55 };
     case 'night':
       return { wind: 0.4, fire, birds: 0, crickets: 0.85 };
+  }
+}
+
+/**
+ * The season in the air (§9.15): winter is wind and nothing singing; spring more birds, and rain while a creek is
+ * over a road; summer's insects even by day; autumn windier, the birds thinning out.
+ */
+function inSeason(mix: AmbienceMix, state: GameState): AmbienceMix {
+  const { season, rain } = yardSeason(state);
+  const clamp = (v: number): number => Math.min(1, +v.toFixed(3));
+  switch (season) {
+    case 'winter':
+      return { ...mix, wind: clamp(mix.wind * 1.5 + 0.1), birds: 0, crickets: 0 };
+    case 'spring':
+      return rain ? { ...mix, birds: clamp(mix.birds * 0.3), crickets: clamp(mix.crickets * 0.4), rain: 0.8 } : { ...mix, birds: clamp(mix.birds * 1.35), crickets: clamp(mix.crickets * 0.7) };
+    case 'summer':
+      return { ...mix, wind: clamp(mix.wind * 0.6), crickets: clamp(Math.max(mix.crickets * 1.15, 0.45)) };
+    case 'autumn':
+      return { ...mix, wind: clamp(mix.wind * 1.25), birds: clamp(mix.birds * 0.5), crickets: clamp(mix.crickets * 0.6) };
   }
 }
 

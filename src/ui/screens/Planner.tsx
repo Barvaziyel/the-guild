@@ -1,4 +1,5 @@
 import { EliteCard } from '../components/EliteCard.tsx';
+import { floodLine } from '../season-view.ts';
 import { PartCard } from '../components/PartCard.tsx';
 import { coverChips, partCard, perkChips } from '../needs-view.ts';
 import { ELITE_CHOICES, eliteChoice, withElite, withJobElite } from '../elites-view.ts';
@@ -127,6 +128,8 @@ function PlannerForm({ state, locationId, step }: { state: GameState; locationId
   };
 
   const problems = plan.crew.length === 0 ? [] : validatePlan(state, plan);
+  // Spring's floods (§9.15): nobody goes till the water's down, so it's said up top, with till when.
+  const flooded = floodLine(state, locationId, Date.now());
   const warnings = plan.crew.length === 0 ? [] : planWarnings(state, plan);
   // As the guild can run it (3.14.0): a new guild's first trip is short.
   const duration = runDuration(state, planAsOpened(state, plan));
@@ -156,6 +159,12 @@ function PlannerForm({ state, locationId, step }: { state: GameState; locationId
       <p className="place-facts">
         {dangerText(loc.danger)}, {radiationText(loc.radiation).toLowerCase()}, {tripLine(state, plan, loc.durationMin * 60_000, duration)}.
       </p>
+      {flooded && (
+        <p className="plan-flooded">
+          <Glyph name="water" />
+          {flooded}
+        </p>
+      )}
       <ol className="plan-steps" aria-label="Steps">
         <li aria-current={step === 'crew' ? 'step' : undefined}>
           <button type="button" onClick={() => step === 'orders' && goBack({ screen: 'plan', locationId })}>

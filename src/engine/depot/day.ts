@@ -2,6 +2,7 @@
  * One day at the Depot: people eat, work, heal, rest and get on (or don't).
  * Played for every game day that passes, in order, by advanceTime.
  */
+import { coldOn, gardenSeason } from '../seasons.ts';
 import { pantryIn, pantryOut, spoilRations } from './pantry.ts';
 import { animalsDay, goatMilk } from '../animals.ts';
 import { childGarden, childRations, childRelief } from '../family.ts';
@@ -87,13 +88,14 @@ export function roundChance(rng: Rng, x: number): number {
 
 const sum = (xs: readonly number[]): number => xs.reduce((a, b) => a + b, 0);
 
-/** Rations the Garden grows today. */
-export function gardenYield(state: GameState): number {
+/** Rations the Garden grows on `day` (today by default): half in winter, half as much again in autumn (§9.15). */
+export function gardenYield(state: GameState, day = state.depot.lastDay): number {
   const level = buildingLevel(state, 'garden');
   if (level === 0) return 0;
   const gardeners = workingAt(state, 'garden');
   // Children of 12 and over help out (§5.3).
-  return level * (GARDEN_BASE + sum(gardeners.map((s) => GARDEN_PER_WORKER + effectiveStat(s, 'wits') * GARDEN_PER_WITS))) + childGarden(state);
+  const grown = level * (GARDEN_BASE + sum(gardeners.map((s) => GARDEN_PER_WORKER + effectiveStat(s, 'wits') * GARDEN_PER_WITS))) + childGarden(state);
+  return grown * gardenSeason(state, day);
 }
 
 /** Rations the Depot hands out in a day: to everyone at home, and to the people at the outposts. */
@@ -161,7 +163,8 @@ export function playDepotDay(state: GameState, day: number, rng: Rng, summary: D
   for (const s of home) fasterHealing(state, s, day);
 
   // Nerves.
-  const fire = firepitRelief(state) + memorialRelief(state) + childRelief(state);
+  // Winter's cold takes some of it back, less the bigger the Firepit (§9.15).
+  const fire = firepitRelief(state) + memorialRelief(state) + childRelief(state) - coldOn(state, day);
   const onTheFloor = floorSleepers(state, home, day, rng, summary);
   for (const s of home) {
     if (hungry) {
@@ -235,7 +238,7 @@ function payUpkeep(state: GameState, rng: Rng, summary: DepotSummary): void {
 
 function growFood(state: GameState, day: number, rng: Rng, summary: DepotSummary): void {
   // The goat's milk counts with what the Garden grows (§9.7).
-  const grown = roundChance(rng, gardenYield(state)) + goatMilk(state);
+  const grown = roundChance(rng, gardenYield(state, day)) + goatMilk(state);
   state.resources.rations += grown;
   pantryIn(state, day, grown);
   summary.grown += grown;

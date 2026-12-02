@@ -1,3 +1,4 @@
+import { seasonOffsetFor } from './seasons.ts';
 import { DAY_MS, RESCUE_FIRST_GAP, SAVE_VERSION, STORY_OLD_SAVE_DAYS, VULTURES_ARRIVE_DAY, VULTURES_LATE_ARRIVAL, YEAR_DAYS } from './constants.ts';
 
 /** A small stable number from a string, for spreading birthdays over the year. */
@@ -260,6 +261,12 @@ const MIGRATIONS: Record<number, (save: Record<string, unknown>) => void> = {
   38: () => {},
   // 3.22.0: what kind of Depot it is (`character`) is new and optional; an old Depot starts in the middle.
   39: () => {},
+  40: (save) => {
+    // 3.23.0: the seasons (§9.15) come to an older Depot a little way into spring, as to a new one, so its first
+    // winter is as far off.
+    const depot = save.depot as { lastDay?: number } | undefined;
+    save.seasons = { offset: seasonOffsetFor(depot?.lastDay ?? 1), last: 'spring' };
+  },
 };
 
 export function serialize(state: GameState): string {

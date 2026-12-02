@@ -221,6 +221,15 @@ export const TOUR_STEPS: readonly TourStep[] = [
     text: () =>
       `Rations keep ${RATION_KEEP_DAYS} days, then start to go off. Run out and nobody starves, but hungry people can't rest, heal slowly and grow tense.`,
   },
+  {
+    id: 'seasons',
+    part: 'supplies',
+    title: 'The seasons',
+    route: () => ({ screen: 'depot' }),
+    target: 'season',
+    text: () =>
+      'The year turns every eleven days or so. Winter halves the Garden and brings the cold, so put food by in autumn: from the first frost, nothing goes off. Spring floods the low roads, and summer brings raiders.',
+  },
 
   // ---------------------------------------------------------------- your people
   {

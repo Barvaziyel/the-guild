@@ -11,6 +11,7 @@
  * guild doesn't light up all over.
  */
 import { atDepot, canChangeGear, getLocation, havenNew, itemDef, knownLocations, leanings, locationState, type GameState, type Slot, type Survivor } from '../engine/index.ts';
+import { seasonNow } from './season-view.ts';
 import { strayRows } from './animals-view.ts';
 import { resultCard } from './corners-view.ts';
 import { foodWarning } from './depot-view.ts';
@@ -51,6 +52,8 @@ export interface Seen {
   wants?: string[];
   /** What the Depot was known for when the yard was last looked at (3.22.0): something new it's known for is a dot there, and stamped on the card. */
   leanings?: string[];
+  /** The season when the yard was last looked at (3.23.0): a new one is a dot there, and stamped on its card. */
+  season?: string;
 }
 
 /** A stress at which someone is close to breaking: a dot on them. */
@@ -74,6 +77,7 @@ export function baselineSeen(state: GameState): Seen {
     stores: { ...state.resources },
     wants: (state.wants ?? []).map((w) => w.id),
     leanings: leanings(state),
+    season: seasonNow(state),
   };
 }
 
@@ -127,6 +131,16 @@ export function seeLeanings(state: GameState, seen: Seen): Seen {
   const now = leanings(state);
   const was = seen.leanings;
   return was && now.length === was.length && now.every((l) => was.includes(l)) ? seen : { ...seen, leanings: now };
+}
+
+/** Whether the season has turned since the yard was last looked at (§9.15). Not on marks from before. */
+export function newSeason(state: GameState, seen: Seen): boolean {
+  return seen.season !== undefined && seen.season !== seasonNow(state);
+}
+
+export function seeSeason(state: GameState, seen: Seen): Seen {
+  const now = seasonNow(state);
+  return seen.season === now ? seen : { ...seen, season: now };
 }
 
 /** Buildings put up or improved since the yard was last looked at. */
@@ -268,7 +282,7 @@ export interface Dots {
 /** Every red dot there is now. */
 export function dots(state: GameState, now: number, seen: Seen, opts: { touring?: boolean } = {}): Dots {
   const out: Dots = { tabs: {}, depot: {}, survivors: {}, places: {} };
-  if (yardWaiting(state, opts.touring === true) || newLeanings(state, seen).length > 0) out.depot.yard = true;
+  if (yardWaiting(state, opts.touring === true) || newLeanings(state, seen).length > 0 || newSeason(state, seen)) out.depot.yard = true;
   if (todayReasons(state, now).length > 0) out.depot.today = true;
   const wanting = newWants(state, seen);
   if (wanting.length > 0) out.depot.today = true;

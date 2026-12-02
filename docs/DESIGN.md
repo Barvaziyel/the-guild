@@ -1448,6 +1448,24 @@ What the Depot chooses makes it one kind of place or another, and the road hears
   The merciful and ruthless effects are on raiders, captives and the Vultures, so they barely show here.
 - **Not done:** which answers a decision offers doesn't change with it yet.
 
+### 9.15 The seasons (3.23.0)
+
+Step 10 of §15, in two: the seasons (10a, this), then things on the map that come and go and a warband on the roads (10b). Aviel's picks (2026-12-02): **no fuel** to burn in winter; winter **a squeeze**; the four things that come and go (a crashed convoy, a nest that spreads, a herd to hunt, a traders' camp, "a second market for a few days with special items"); the warband **one of the storyteller's troubles**.
+
+- **The year:** four seasons of 91 game days, about 11 real days each (`SEASON_DAYS`). A new Depot's first day is 20 days into spring, so its first winter comes about a month in; an older Depot gets the seasons the same way, from the day it's opened in 3.23.0 (save migration 40). `state.seasons.offset` is where day 1 fell in the year.
+- **Spring:** the low places (the Old Metro, the Drowned Mall, the Water Plant, Blackwater Swamp: `floods` on a place) flood now and then. Each spring day, each discovered one has a 5% chance; the water stays 3 to 6 game days, and nobody plans a run there till it goes down (the planner says why). The news says when a road goes under and when it clears. Measured: each floods about 4 times a spring, cut off about a fifth of it.
+- **Summer:** raiders like the long days: the storyteller's quiet between troubles is 0.8 as long, and raiders are 1.5 times as likely to be the trouble.
+- **Autumn:** the Garden gives half as much again (×1.5), and traders come 1.5 times as often. From the **first frost**, 61 days in, nothing put by goes off till spring: what's put by in late autumn is what winter eats.
+- **Winter:** the Garden grows half (×0.5). The cold takes 3 off each day's rest at the Depot, a point less for each Firepit level (a level 3 Firepit keeps it off). Every stretch of a run is a point more stress: no fire out there. A fever is 1.5 times as likely to be the trouble that comes. No fuel to burn.
+- **Measured** (idle Depots, 3.23.0): four people with a level 1 Garden from the start of autumn put about 200 rations by before winter, then go hungry about 9 days of the 91, in 6 Depots out of 20, and lose nobody; with nothing put by, they'd go hungry two thirds of the winter. Eight with a level 2 Garden and three gardeners never do. A Depot that sends crews out, hunts or trades gets through: that's the squeeze.
+- **On screen:**
+  - the yard: snow lying and falling, on the station house's roof and along the fence (winter); leaves on the ground and falling (autumn); green and puddles, and rain while a road is flooded (spring); a big sun and heat shimmering off the ruins (summer); the sky with it;
+  - a card under the yard: the season, when the next comes ("Winter comes in 3 days, at 9:40 AM."), and what it does as tags; a little of it falling across the card. A season that has turned since the last look is a dot on the yard and is stamped down when the card comes into sight;
+  - the season's picture by the day in the header, and on the Reach's map in the corner, snow or leaves falling over the page;
+  - a flooded place: waves under it on the map, *Flooded* in the Reach's list;
+  - the air: winter's wind and nothing singing, spring's birds (rain while a road's flooded: a new loop, `amb-rain`), summer's insects by day, autumn windier.
+- **Its dice are its own** (`season:`).
+
 ## 10. Recruitment
 
 - **Where new people come from** (Aviel, 2026-11-12: fewer turning up at random, more from rescues and events). Most come from out in the Reach.
@@ -1847,8 +1865,9 @@ From the design review of 3.8.0 (the project doc `claude/design-review-3.8.md`; 
 | 7 | 3.19.0 | People who speak, in bubbles in the yard and on the fight stage (§4.7), and want things: a place, a keepsake, a foe dead, a day off, a post, to be kept apart; done or let lapse, no saying no; sent where they don't want to go, they grumble but go (§4.8) | done (#94, #95) |
 | 8a | 3.20.0 | Watching a run live (§7.17): the crew on their way across the place with little things on the way, and what happens while you watch plays out, a fight blow by blow | done (#96) |
 | 8b | 3.21.0 | The report opens on the run's biggest moment (§7.17): a death, a kill, a clue, a save..., the blows up to it on the stage and its word stamped down, skippable, then the haul | done (#97) |
-| 9 | 3.22.0 | What kind of Depot (§9.14): welcoming or wary, merciful or ruthless, from what it chooses lately, with real trade-offs at each end, shown at the gate and in what the road says | **this PR** |
-| 10 | 3.23.0 | A Reach that changes: seasons, things that show up and go away, threats that move | planned |
+| 9 | 3.22.0 | What kind of Depot (§9.14): welcoming or wary, merciful or ruthless, from what it chooses lately, with real trade-offs at each end, shown at the gate and in what the road says | done (#98) |
+| 10a | 3.23.0 | The seasons (§9.15): winter a squeeze (the Garden halved, the cold, food that keeps from the first frost), spring's floods closing the low roads, summer's raiders, autumn's harvest and traders; in the yard, the header, the map and the air | **this PR** |
+| 10b | 3.24.0 | Things on the map that come and go (a crashed convoy, a nest that spreads, a herd to hunt, a traders' camp with special items) and a warband walking the roads, one of the storyteller's troubles | planned |
 | 11 | **4.0.0** | Store-ready: the $1 unlock (Play Billing), cloud saves, the store page, phones | planned |
 | 12 | 4.1.0+ | Chapters with a time skip: Chapter 2 and the second depot (Chapter one is *Haven*) | planned |
 

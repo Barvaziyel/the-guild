@@ -2,6 +2,7 @@
  * Things that happen at the Depot: visitors, raids, fights, parties, fevers
  * and strays. At most one event a day, plus fights between feuding survivors.
  */
+import { seasonMods } from '../seasons.ts';
 import { addChronicle, addGuildLog } from '../chronicle.ts';
 import {
   DEPOT_EVENT_CHANCE,
@@ -88,7 +89,9 @@ export function rollDepotEvents(state: GameState, day: number, rng: Rng): EventK
   });
   // What kind of Depot it is (§9.14): more strangers and traders at a welcoming gate, fewer at a wary or ruthless one.
   const mods = characterMods(state);
-  const known = (k: EventKind): number => (k === 'wanderer' ? mods.wanderers : k === 'trader' || k === 'vultureTrader' ? mods.traders : 1);
+  // Autumn's traders are out before the snow (§9.15).
+  const autumn = seasonMods(state, day).traders;
+  const known = (k: EventKind): number => (k === 'wanderer' ? mods.wanderers : k === 'trader' || k === 'vultureTrader' ? mods.traders * autumn : 1);
   const weight = (k: EventKind): number => EVENT_WEIGHTS[k] * vultureWeight(state, k) * known(k);
   const kind = rng.weightedBy(options, weight);
   HANDLERS[kind](state, day, rng, home);

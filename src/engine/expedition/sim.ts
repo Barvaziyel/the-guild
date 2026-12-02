@@ -2,6 +2,7 @@
  * Simulates a whole run at the moment of departure. The result is fixed from
  * then on; the UI only reveals it as time passes. See docs/DESIGN.md section 7.
  */
+import { roadColdOn } from '../seasons.ts';
 import { addChronicle } from '../chronicle.ts';
 import {
   CARRY_COST_DOWNED,
@@ -398,6 +399,8 @@ function endBeat(sim: Sim, kind: MidKind): void {
       return label === 'rival' || label === 'feud';
     });
     delta += (sim.loc.danger - 1) * STRESS_PER_DANGER_BEAT;
+    // No fire out there in winter (§9.15).
+    delta += roadColdOn(sim.state, simDay(sim));
     if (hasRival) delta += STRESS_RIVAL_PER_BEAT;
     if (crew.length >= 3) delta += sumTraitHook(m.s, 'crowdStress');
     for (const o of others) delta -= sumTraitHook(o.s, 'crewStressRelief');

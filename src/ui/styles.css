@@ -9069,6 +9069,54 @@ p.is-bad {
   color: var(--rust-hi);
 }
 
+/* The seasons (§9.15): snow and leaves falling, spring's rain, summer's haze over the horizon. */
+.yard .yard-flake {
+  animation: yard-fall linear infinite;
+}
+
+@keyframes yard-fall {
+  from { transform: translate(0, 0); }
+  to { transform: translate(var(--drift, 0px), 620px); }
+}
+
+.yard .yard-leaf {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: yard-leaf-fall linear infinite;
+}
+
+@keyframes yard-leaf-fall {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(calc(var(--drift, 0px) * 0.45), 155px) rotate(120deg); }
+  50% { transform: translate(calc(var(--drift, 0px) * 0.1), 310px) rotate(200deg); }
+  75% { transform: translate(calc(var(--drift, 0px) * 0.7), 465px) rotate(300deg); }
+  100% { transform: translate(var(--drift, 0px), 620px) rotate(400deg); }
+}
+
+.yard .yard-rain {
+  animation: yard-rain linear infinite;
+  opacity: 0.7;
+}
+
+@keyframes yard-rain {
+  from { transform: translate(0, 0); }
+  to { transform: translate(-62px, 620px); }
+}
+
+.yard .yard-haze {
+  animation: yard-haze 3.6s ease-in-out infinite alternate;
+  opacity: 0.06;
+}
+
+@keyframes yard-haze {
+  from { opacity: 0.03; transform: translateY(1px) scaleY(0.9); }
+  to { opacity: 0.16; transform: translateY(-1px) scaleY(1.15); }
+}
+
+.yard .yard-sun-glare {
+  animation: yard-lantern 4s ease-in-out infinite alternate;
+}
+
 /* At the gate: a banner that waves, lanterns that glow. */
 .yard .yard-banner {
   animation: yard-banner 3.2s ease-in-out infinite alternate;
@@ -9095,4 +9143,194 @@ p.is-bad {
 @keyframes yard-lantern {
   from { opacity: 0.75; }
   to { opacity: 1; }
+}
+
+/* ---------------------------------------------------------------- the seasons (§9.15, 3.23.0) */
+
+.day-season {
+  display: inline-flex;
+  vertical-align: -0.12em;
+  margin-left: 0.3rem;
+}
+
+.day-season .glyph {
+  width: 0.95em;
+  height: 0.95em;
+}
+
+.day-season.is-spring { color: #9fc27a; }
+.day-season.is-summer { color: #f0c45a; }
+.day-season.is-autumn { color: #d98a45; }
+.day-season.is-winter { color: #dfe8ee; }
+
+.place-tag.is-flooded {
+  border-color: #8fb2c6;
+  color: #a9c7d8;
+}
+
+.season-card {
+  position: relative;
+  overflow: hidden;
+  animation: watch-line-in 420ms ease-out both;
+}
+
+.season-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.season-glyph {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.season-name {
+  margin: 0;
+  font-family: var(--stencil);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.season-card.is-spring .season-glyph,
+.season-card.is-spring .season-name { color: #9fc27a; }
+.season-card.is-summer .season-glyph,
+.season-card.is-summer .season-name { color: #f0c45a; }
+.season-card.is-autumn .season-glyph,
+.season-card.is-autumn .season-name { color: #d98a45; }
+.season-card.is-winter .season-glyph,
+.season-card.is-winter .season-name { color: #dfe8ee; }
+
+.season-next {
+  margin: 0.15rem 0 0.5rem;
+  color: var(--bone-2);
+}
+
+.season-card .tags,
+.season-head,
+.season-next {
+  position: relative;
+}
+
+/* A little of the season falls across the card: snow, leaves, rain; summer's motes rise. */
+.season-falling {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.season-falling i {
+  position: absolute;
+  top: -0.6rem;
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 50%;
+  opacity: 0.5;
+  animation: season-fall linear infinite;
+}
+
+.season-card.is-winter .season-falling i { background: #f2f5f6; }
+.season-card.is-autumn .season-falling i { background: #c4662e; border-radius: 60% 0; width: 0.45rem; height: 0.3rem; }
+.season-card.is-spring .season-falling i { background: #a9c7d8; width: 0.08rem; height: 0.55rem; border-radius: 0; animation-duration: 1.1s !important; }
+.season-card.is-summer .season-falling i { background: #f0c45a; top: auto; bottom: -0.4rem; width: 0.2rem; height: 0.2rem; animation-name: season-rise; opacity: 0.35; }
+
+@keyframes season-fall {
+  from { transform: translate(0, 0) rotate(0deg); }
+  to { transform: translate(1.2rem, 12rem) rotate(260deg); }
+}
+
+@keyframes season-rise {
+  from { transform: translate(0, 0); opacity: 0; }
+  30% { opacity: 0.4; }
+  to { transform: translate(0.8rem, -10rem); opacity: 0; }
+}
+
+/* A season that has turned since the last look: its name stamped down, its tags after. */
+.season-card.is-new .season-name,
+.season-card.is-new .season-glyph {
+  opacity: 0;
+}
+
+.season-card.is-new.is-shown .season-name {
+  display: inline-block;
+  animation: character-stamp 520ms cubic-bezier(0.2, 1.6, 0.4, 1) 250ms both;
+}
+
+.season-card.is-new.is-shown .season-glyph {
+  animation: season-glyph-in 700ms cubic-bezier(0.2, 1.4, 0.4, 1) 150ms both;
+}
+
+.season-card.is-new .tags {
+  opacity: 0;
+}
+
+.season-card.is-new.is-shown .tags {
+  animation: watch-line-in 420ms ease-out 760ms both;
+}
+
+@keyframes season-glyph-in {
+  from { opacity: 0; transform: rotate(-120deg) scale(0.3); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .season-falling {
+    display: none;
+  }
+
+  .season-card.is-new .season-name,
+  .season-card.is-new .season-glyph,
+  .season-card.is-new .tags {
+    opacity: 1;
+    animation: none !important;
+  }
+}
+
+.map-flood-wave {
+  animation: map-flood 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes map-flood {
+  from { transform: translateX(-0.6px); }
+  to { transform: translateX(0.6px); }
+}
+
+.map-season-fall {
+  pointer-events: none;
+  animation: map-season-fall linear infinite;
+}
+
+@keyframes map-season-fall {
+  from { transform: translate(0, 0); }
+  to { transform: translate(4px, 106px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-flood-wave,
+  .map-season-fall {
+    animation: none;
+  }
+
+  .map-season-fall {
+    display: none;
+  }
+}
+
+.plan-flooded {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0.2rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #8fb2c6;
+  border-radius: 0.5rem;
+  color: #a9c7d8;
+  animation: watch-line-in 420ms ease-out both;
+}
+
+.plan-flooded .glyph {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  animation: map-flood 1.6s ease-in-out infinite alternate;
 }

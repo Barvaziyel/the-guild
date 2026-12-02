@@ -1324,7 +1324,38 @@ def a_birds(d=40.0):
     return loop_xfade(out, 2.0)
 
 
-AMB = {'wind': a_wind, 'fire': a_fire, 'crickets': a_crickets, 'birds': a_birds}
+def a_rain(d=26.0):
+    """Spring rain (3.23.0), for the days a creek is over a road: a steady hiss, drops ticking on tin and roofs all
+    round, and now and then a fat one in a puddle, as a loop. On random numbers of its own, so nothing above changes."""
+    r = np.random.default_rng(323)
+    n = int(d * SR)
+    out = np.zeros((n, 2))
+    for c in range(2):
+        hiss = bp(r.normal(0, 1, n), 1200, 7500) * 0.16
+        body = lp(r.normal(0, 1, n), 500) * 0.35
+        # The rain comes in slow waves, a little heavier, a little lighter.
+        swell = 0.85 + 0.15 * np.sin(2 * np.pi * np.arange(n) / SR / 9.1 + c * 1.7)
+        out[:, c] = (hiss + body) * swell
+    for _ in range(int(d * 70)):
+        p = int(r.uniform(0, d - 0.02) * SR)
+        k = int(r.uniform(0.0015, 0.005) * SR)
+        a = min(r.pareto(3.0) * 0.06, 0.35)
+        tick = hp(r.normal(0, 1, k), 2800) * np.exp(-np.linspace(0, 6, k)) * a
+        pan = r.uniform(-0.95, 0.95)
+        out[p:p + k, 0] += tick * (1 - pan) / 2
+        out[p:p + k, 1] += tick * (1 + pan) / 2
+    for _ in range(int(d * 3)):
+        p = int(r.uniform(0, d - 0.2) * SR)
+        f = r.uniform(900, 1500)
+        dd = r.uniform(0.04, 0.07)
+        plip = sweep(f, f * 0.55, dd) * np.sin(np.pi * t_(dd) / dd) ** 2 * r.uniform(0.04, 0.09)
+        pan = r.uniform(-0.7, 0.7)
+        out[p:p + len(plip), 0] += plip * (1 - pan) / 2
+        out[p:p + len(plip), 1] += plip * (1 + pan) / 2
+    return loop_xfade(hp(out, 60), 1.5)
+
+
+AMB = {'wind': a_wind, 'fire': a_fire, 'crickets': a_crickets, 'birds': a_birds, 'rain': a_rain}
 
 if __name__ == '__main__':
     import sys
@@ -1388,7 +1419,7 @@ if __name__ == '__main__':
     json.dump(index, open('out/sfx.json', 'w'), indent=1)
     print(len(SOUNDS), 'sounds,', round(len(sprite) / SR, 1), 's')
     if '--amb' in sys.argv:
-        levels = {'wind': -27, 'fire': -26, 'crickets': -30, 'birds': -30}
+        levels = {'wind': -27, 'fire': -26, 'crickets': -30, 'birds': -30, 'rain': -29}
         lengths = {}
         for name, fn in AMB.items():
             x = fn()

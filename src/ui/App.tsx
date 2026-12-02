@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { SEASON_GLYPHS, SEASON_NAMES, seasonNow } from './season-view.ts';
 import { advanceTime, dayAt, dueRuns, getLocation, nextDayAt, nextEliteSight, returnUnsure, searchDue, type AdvanceResult, type DepotSummary, type GameState } from '../engine/index.ts';
 import { mergeSummaries, nextDayView } from './depot-view.ts';
 import { TourCard } from './components/TourCard.tsx';
@@ -277,7 +278,13 @@ function TopBar({ state, day, now }: { state: GameState; day: number; now: numbe
               <circle className="day-dial-fill" cx="15" cy="15" r={DIAL_R} strokeDasharray={DIAL_C} strokeDashoffset={DIAL_C * (1 - next.progress)} transform="rotate(-90 15 15)" />
             </svg>
             <span className="day-text">
-              <span className="day">Day {day}</span>
+              <span className="day">
+                Day {day}
+                {/* The season (§9.15): its picture by the day. */}
+                <span className={`day-season is-${seasonNow(state)}`} role="img" aria-label={SEASON_NAMES[seasonNow(state)]}>
+                  <Glyph name={SEASON_GLYPHS[seasonNow(state)]} />
+                </span>
+              </span>
               <span className="day-next" aria-label={next.label}>
                 {next.line}
               </span>

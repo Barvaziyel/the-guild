@@ -1514,6 +1514,19 @@ export interface GameState {
   wants?: Want[];
   /** What kind of Depot it is (§9.14, 3.22.0), from what it has chosen lately. Missing: neither way yet. */
   character?: DepotCharacter;
+  /** The seasons (§9.15, 3.23.0): where in the year the Depot's first day fell, and spring's floods. */
+  seasons?: SeasonsState;
+}
+
+export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
+
+export interface SeasonsState {
+  /** How far into the year (from the first day of spring, in game days) the Depot's day 1 was. */
+  offset: number;
+  /** The season the news last said had come. */
+  last?: Season;
+  /** Low places with their road under water, and the first game day it's clear again. */
+  floods?: Record<string, number>;
 }
 
 /**
