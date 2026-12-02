@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { buyCaravan, havenNew, sawHavenRoad, seenHaven, setOutForHaven, workOutClue, type GameState } from '../../engine/index.ts';
+import { buyCaravan, havenNew, havenWaits, sawHavenRoad, seenHaven, setOutForHaven, workOutClue, type GameState } from '../../engine/index.ts';
+import { aheadSketchSvg } from '../../scene/index.ts';
+import { journalAhead } from '../broadcast-view.ts';
+import { FollowSignal } from '../components/FollowSignal.tsx';
 import { HavenFindNote } from '../components/HavenFind.tsx';
 import { Sheet } from '../components/Sheet.tsx';
 import { HEARD_SHOWN, havenView, roadEastView, roadPoints, roadView, smoothPath, type HavenLeadView, type RoadEastView, type RoadView } from '../haven-view.ts';
@@ -42,6 +45,7 @@ export function Haven({ state, tab }: { state: GameState; tab: HavenTab }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [first]);
   if (!view || !road) return <p className="empty">Nobody here has heard of Haven yet.</p>;
+  const waits = havenWaits(state);
   const newFound = view.found.filter((f) => f.isNew).length;
   const newHeard = view.heard.filter((h) => h.isNew).length;
   const counts: Record<HavenTab, number> = { leads: view.leads.length, found: view.found.length, heard: view.heard.length };
@@ -79,108 +83,114 @@ export function Haven({ state, tab }: { state: GameState; tab: HavenTab }) {
         />
       )}
 
-      <div className="sheet-tabs" role="tablist" aria-label="Haven">
-        {HAVEN_TABS.map((t) => {
-          const isNew = (t === 'found' && newFound > 0) || (t === 'heard' && newHeard > 0);
-          return (
-            <button
-              key={t}
-              type="button"
-              role="tab"
-              id={`haven-tab-${t}`}
-              aria-selected={t === tab}
-              aria-controls="haven-panel"
-              className="sheet-tab"
-              onClick={() => navigate(t === 'leads' ? { screen: 'haven' } : { screen: 'haven', tab: t }, { replace: true, keepScroll: true })}
-            >
-              {TAB_LABELS[t]} <span className="haven-count">{counts[t]}</span>
-              {isNew && <span className="haven-dot" aria-label=", something new" />}
-            </button>
-          );
-        })}
-      </div>
+      {waits ? (
+        <HavenWaits state={state} />
+      ) : (
+        <>
+          <div className="sheet-tabs" role="tablist" aria-label="Haven">
+            {HAVEN_TABS.map((t) => {
+              const isNew = (t === 'found' && newFound > 0) || (t === 'heard' && newHeard > 0);
+              return (
+                <button
+                  key={t}
+                  type="button"
+                  role="tab"
+                  id={`haven-tab-${t}`}
+                  aria-selected={t === tab}
+                  aria-controls="haven-panel"
+                  className="sheet-tab"
+                  onClick={() => navigate(t === 'leads' ? { screen: 'haven' } : { screen: 'haven', tab: t }, { replace: true, keepScroll: true })}
+                >
+                  {TAB_LABELS[t]} <span className="haven-count">{counts[t]}</span>
+                  {isNew && <span className="haven-dot" aria-label=", something new" />}
+                </button>
+              );
+            })}
+          </div>
 
-      <div id="haven-panel" role="tabpanel" aria-labelledby={`haven-tab-${tab}`}>
-        {tab === 'leads' && (
-          <>
-            <section className="haven-page" aria-labelledby="haven-known">
-              <h3 id="haven-known" className="haven-hand-title">
-                What we know
-              </h3>
-              {view.known.length === 0 ? (
-                <p className="haven-hand">Only the broadcast so far. The leads are where to start.</p>
+          <div id="haven-panel" role="tabpanel" aria-labelledby={`haven-tab-${tab}`}>
+            {tab === 'leads' && (
+              <>
+                <section className="haven-page" aria-labelledby="haven-known">
+                  <h3 id="haven-known" className="haven-hand-title">
+                    What we know
+                  </h3>
+                  {view.known.length === 0 ? (
+                    <p className="haven-hand">Only the broadcast so far. The leads are where to start.</p>
+                  ) : (
+                    <ul className="haven-known">
+                      {view.known.map((k) => (
+                        <li key={k}>{k}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {view.road && <p className="haven-road-open">{view.road}</p>}
+                </section>
+                {view.leads.length === 0 ? (
+                  <p className="empty">Every lead has been followed.</p>
+                ) : (
+                  <ul className="haven-cards" aria-label="Leads">
+                    {view.leads.map((l) => (
+                      <Lead
+                        key={l.id}
+                        lead={l}
+                        onWorkOut={() => {
+                          // Show what it was right away, the way a run's report does (2.9.1).
+                          act((s) => void workOutClue(s, l.id, Date.now()));
+                          setReadingId(l.id);
+                        }}
+                      />
+                    ))}
+                  </ul>
+                )}
+                {view.hidden && <p className="haven-hidden">{view.hidden}</p>}
+                {error && <p className="field-error">{error}</p>}
+              </>
+            )}
+
+            {tab === 'found' &&
+              (view.found.length === 0 ? (
+                <p className="empty">Nothing found yet. Follow a lead: any run there might turn it up.</p>
               ) : (
-                <ul className="haven-known">
-                  {view.known.map((k) => (
-                    <li key={k}>{k}</li>
+                <ul className="haven-scraps">
+                  {view.found.map((f) => (
+                    <li key={f.id}>
+                      <button type="button" className="haven-scrap" onClick={() => setReadingId(f.id)}>
+                        {f.isNew && <span className="haven-scrap-new">new</span>}
+                        <span className="haven-scrap-title">{f.title}</span>
+                        <span className="haven-scrap-line">{f.line}</span>
+                      </button>
+                    </li>
                   ))}
                 </ul>
-              )}
-              {view.road && <p className="haven-road-open">{view.road}</p>}
-            </section>
-            {view.leads.length === 0 ? (
-              <p className="empty">Every lead has been followed.</p>
-            ) : (
-              <ul className="haven-cards" aria-label="Leads">
-                {view.leads.map((l) => (
-                  <Lead
-                    key={l.id}
-                    lead={l}
-                    onWorkOut={() => {
-                      // Show what it was right away, the way a run's report does (2.9.1).
-                      act((s) => void workOutClue(s, l.id, Date.now()));
-                      setReadingId(l.id);
-                    }}
-                  />
-                ))}
-              </ul>
-            )}
-            {view.hidden && <p className="haven-hidden">{view.hidden}</p>}
-            {error && <p className="field-error">{error}</p>}
-          </>
-        )}
-
-        {tab === 'found' &&
-          (view.found.length === 0 ? (
-            <p className="empty">Nothing found yet. Follow a lead: any run there might turn it up.</p>
-          ) : (
-            <ul className="haven-scraps">
-              {view.found.map((f) => (
-                <li key={f.id}>
-                  <button type="button" className="haven-scrap" onClick={() => setReadingId(f.id)}>
-                    {f.isNew && <span className="haven-scrap-new">new</span>}
-                    <span className="haven-scrap-title">{f.title}</span>
-                    <span className="haven-scrap-line">{f.line}</span>
-                  </button>
-                </li>
               ))}
-            </ul>
-          ))}
 
-        {tab === 'heard' &&
-          (view.heard.length === 0 ? (
-            <p className="empty">Nothing heard yet. Word comes from all over: crews on the road, people at the gate, traders, the radio.</p>
-          ) : (
-            <section className="haven-page" aria-label="Heard">
-              <ul className="haven-heard-list">
-                {heard.map((h, k) => (
-                  <li key={k} className="haven-heard">
-                    <p className="haven-hand">{h.text}</p>
-                    <p className="haven-heard-line">
-                      {h.isNew && <span className="haven-new">New</span>}
-                      {h.line}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-              {view.heard.length > HEARD_SHOWN && (
-                <button type="button" className="btn-paper" onClick={() => setOlder(!older)}>
-                  {older ? 'Fewer' : `Older (${view.heard.length - HEARD_SHOWN})`}
-                </button>
-              )}
-            </section>
-          ))}
-      </div>
+            {tab === 'heard' &&
+              (view.heard.length === 0 ? (
+                <p className="empty">Nothing heard yet. Word comes from all over: crews on the road, people at the gate, traders, the radio.</p>
+              ) : (
+                <section className="haven-page" aria-label="Heard">
+                  <ul className="haven-heard-list">
+                    {heard.map((h, k) => (
+                      <li key={k} className="haven-heard">
+                        <p className="haven-hand">{h.text}</p>
+                        <p className="haven-heard-line">
+                          {h.isNew && <span className="haven-new">New</span>}
+                          {h.line}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                  {view.heard.length > HEARD_SHOWN && (
+                    <button type="button" className="btn-paper" onClick={() => setOlder(!older)}>
+                      {older ? 'Fewer' : `Older (${view.heard.length - HEARD_SHOWN})`}
+                    </button>
+                  )}
+                </section>
+              ))}
+          </div>
+        </>
+      )}
 
       <Sheet open={!!reading} title={reading?.title ?? ''} onClose={() => setReadingId(undefined)}>
         {reading && <HavenFindNote find={reading} />}
@@ -342,5 +352,30 @@ function Lead({ lead, onWorkOut }: { lead: HavenLeadView; onWorkOut: () => void 
         </button>
       ) : null}
     </li>
+  );
+}
+
+/**
+ * Haven waits for the unlock (§16, 3.26.0): what lies ahead, sketched on a scrap of the page, and *Follow the signal*.
+ * Nothing more of Haven comes until then; the Depot and its runs go on.
+ */
+function HavenWaits({ state }: { state: GameState }) {
+  return (
+    <section className="haven-waits" aria-labelledby="haven-waits-title">
+      <h3 id="haven-waits-title" className="haven-hand-title">
+        Nobody has gone after it yet.
+      </h3>
+      <ul className="road-page-ahead haven-waits-ahead" aria-label="What lies ahead">
+        {journalAhead().map((a, k) => (
+          <li key={a.id} className="road-page-ahead-item" style={{ animationDelay: `${0.2 + k * 0.12}s` }}>
+            <span dangerouslySetInnerHTML={{ __html: aheadSketchSvg(a.id) }} />
+            <span className="road-page-ahead-label">{a.label}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="haven-waits-foot">
+        <FollowSignal state={state} onOpen={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
+      </div>
+    </section>
   );
 }

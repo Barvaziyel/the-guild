@@ -17,6 +17,16 @@ import { createPrefsStore } from './prefs.ts';
 import { createGameStore, randomSeed } from './store.ts';
 import { startTour } from './components/TourCard.tsx';
 import { SoundSystem } from './audio.ts';
+import { playShop, standinShop, type Shop } from './purchase.ts';
+
+/** A build for the store sells the unlock through Google Play (`npm run apk -- --play`); any other has the stand-in. */
+const FOR_THE_STORE = (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_STORE === 'play';
+
+async function makeShop(kv: KeyValueStore): Promise<Shop> {
+  if (!FOR_THE_STORE || !isNative()) return standinShop(kv);
+  const { playBilling } = await import('./play-billing.ts');
+  return playShop(playBilling(), kv);
+}
 
 /** localStorage, or memory if the device won't give us any (the game then warns that it can't save). */
 function deviceStorage(): KeyValueStore {
@@ -61,6 +71,8 @@ async function boot(): Promise<void> {
     notifier: isNative() ? nativeNotifier() : webNotifier(),
     sound: new SoundSystem(),
     disk,
+    // On the phone, not in the save: the unlock is the player's, whichever Depot they're playing.
+    shop: await makeShop(device),
   };
 
   setupNative(services.sound, flush);

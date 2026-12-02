@@ -9661,3 +9661,41 @@ button.camp-offer {
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------- Haven waits for the unlock (3.26.0) */
+
+.haven-waits {
+  --hand: 'Caveat Variable', 'Segoe Print', cursive;
+  display: grid;
+  gap: 1rem;
+  margin: 1.25rem 1rem 0;
+  animation: jr-drop 600ms cubic-bezier(0.2, 0.8, 0.3, 1.1) both;
+}
+
+.haven-waits-ahead {
+  animation: none;
+}
+
+.haven-waits .haven-hand-title {
+  margin: 0;
+  color: var(--bone);
+  text-align: center;
+}
+
+.haven-waits-foot {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.follow-note {
+  margin: 0;
+  color: var(--bone-2, var(--bone));
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .haven-waits,
+  .haven-waits .road-page-ahead-item {
+    animation: none;
+  }
+}

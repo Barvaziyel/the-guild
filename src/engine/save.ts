@@ -271,6 +271,8 @@ const MIGRATIONS: Record<number, (save: Record<string, unknown>) => void> = {
   41: () => {},
   // 3.25.0: a warband on the road (`storyteller.warband`) is new and optional.
   42: () => {},
+  // 3.26.0: the unlock (`locked`) is new and optional; a Depot from before it has everything.
+  43: () => {},
 };
 
 export function serialize(state: GameState): string {

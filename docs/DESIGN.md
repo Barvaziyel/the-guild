@@ -1301,7 +1301,7 @@ Step 5 of *Built as if for the store* (§15). Aviel (2026-11-26): "we have to ma
 
 The voice is Aviel's, recorded once and put on the air (§14.1). Alone at the radio, or with the one who lost them out on a run, the lines say so and the names just come over the radio.
 
-**The page for the road east**, after the scene, in the notebook's style: a leaf with the road drawn from the Depot to a red “Haven?”, inked in, then the far end torn off with a rip and gone; what lies ahead as five ink sketches (clues, the Vultures, the Glow, the highway, a red “?” for the truth); and *Follow the signal* ($1) or *Not now*. Both go on in 3.17.0: to the Haven tab, or back to the Depot.
+**The page for the road east**, after the scene, in the notebook's style: a leaf with the road drawn from the Depot to a red “Haven?”, inked in, then the far end torn off with a rip and gone; what lies ahead as five ink sketches (clues, the Vultures, the Glow, the highway, a red “?” for the truth); and *Follow the signal* ($1) or *Not now*. Both go on in 3.17.0: to the Haven tab, or back to the Depot. Since 3.26.0 *Follow the signal* buys the unlock when the Depot waits for it (§16, *The unlock*).
 
 **Find Haven.** The first time the Haven tab is opened after that night (`state.haven.firstLook`), its road inks itself in from the Depot to the far end, each stop coming up as the pen reaches it, and *Find Haven.* is stamped across it.
 
@@ -1898,8 +1898,10 @@ From the design review of 3.8.0 (the project doc `claude/design-review-3.8.md`; 
 | 9 | 3.22.0 | What kind of Depot (§9.14): welcoming or wary, merciful or ruthless, from what it chooses lately, with real trade-offs at each end, shown at the gate and in what the road says | done (#98) |
 | 10a | 3.23.0 | The seasons (§9.15): winter a squeeze (the Garden halved, the cold, food that keeps from the first frost), spring's floods closing the low roads, summer's raiders, autumn's harvest and traders; in the yard, the header, the map and the air | done (#99) |
 | 10b | 3.24.0 | What comes and goes in the Reach (§9.16): a burned convoy, a herd to hunt, a traders' camp with prime goods, a nest of hollows that spreads till a hunt burns it out | done (#100) |
-| 10c | 3.25.0 | The warband (§9.17): walking the roads toward an outpost or the Depot for a day or two, one of the storyteller's troubles: meet it on the road, hold the gate, or pull out | **this PR** |
-| 11 | **4.0.0** | Store-ready: the $1 unlock (Play Billing), cloud saves, the store page, phones | planned |
+| 10c | 3.25.0 | The warband (§9.17): walking the roads toward an outpost or the Depot for a day or two, one of the storyteller's troubles: meet it on the road, hold the gate, or pull out | done (#101) |
+| 11a | 3.26.0 | The $1 unlock (§16, *The unlock*): after the broadcast Haven waits for it, bought through Google Play in a build for the store, free in any other | **this PR** |
+| 11b | 3.27.0 | Cloud saves (§16): a recovery code, a server of its own on Aviel's Cloudflare account (workers.dev), the last 3 days kept | planned |
+| 11c | **4.0.0** | Store-ready: phones (a low-end phone, text size, colors) and the store page (icon, feature graphic, screenshots, description, rating, privacy policy, Data safety) | planned |
 | 12 | 4.1.0+ | Chapters with a time skip: Chapter 2 and the second depot (Chapter one is *Haven*) | planned |
 
 - **Not picked:** laying out the Depot by hand; one market for all trading; one kind of prisoner; a real use for gas.
@@ -1935,5 +1937,17 @@ Decided 2026-11-13:
 Decided 2026-11-26:
 
 - **Built as if for Google Play, not published yet;** free, then a one-time $1 unlock at Haven's broadcast; 4.0.0 is store-ready; no multiplayer for now, just cloud saves (§15, *Built as if for the store*).
+
+Decided 2026-12-02 (step 11):
+
+- **Three PRs:** the unlock first (11a), then cloud saves (11b), then phones and the store page (11c, 4.0.0).
+- **Cloud saves:** a **recovery code**, no account (type it on the new phone; no personal data, so the store's forms stay simple); the server on its **own workers.dev address** on Aviel's Cloudflare account, which can serve the privacy policy page too; **the last 3 days** of copies kept, one a day, as the phone does.
+
+**The unlock** (3.26.0, step 11a). *Follow the signal*, one purchase, once, for $1.
+- **What waits.** From the broadcast on, a player's new Depot waits for it (`GameState.locked`, set by `newGame({ guided: true })`; `havenWaits`): no leads (none on the Reach or in the planner, and runs look for none), no hints from the radio, the fire, captives, the Vultures, newcomers or traders, no clue worked out at a building, and the one who would go east only waits. The first week, its hints and the night of the broadcast are free; so are the Depot, its runs and everything the week opened, which go on as before. Bought, Haven goes on from where it waited (`unlockHaven`), with its lead lines and all. A Depot from before 3.26.0 has no lock, and nor do tests or bots.
+- **Where.** On the page after the broadcast (*Follow the signal* with the price, or *Not now*), and on the Haven tab, which while Haven waits shows the road, the broadcast, the five sketches of what lies ahead and the same button (`components/FollowSignal.tsx`). No reminders anywhere else. Its tip waits too.
+- **Whose.** The player's, not the save's: Google Play keeps it with their account, and the phone remembers it (`the-guild:owned`) for when it's offline. Once bought, every Depot on the phone opens as soon as it waits, a new one included (`useOwnedUnlock`). *Restore purchase* under the button asks Google again.
+- **Google Play** (`purchase.ts`, `play-billing.ts`, through `@capgo/native-purchases`): a one-time product `follow_the_signal`. Each check acknowledges a bought purchase that isn't yet (Google refunds one left three days), a payment still waiting (cash at a shop) opens Haven only once it goes through, backing out says nothing, and a refund closes it again at the next check (a Depot already open stays open).
+- **Only in a build for the store** (`npm run apk -- --play`, `VITE_STORE=play`). Any other build, Aviel's sideloaded APK and the browser included, has a stand-in: the button says *Free* and opens it at once, since without a Play listing there's nothing to buy. Purchases can only be tried for real once the game is on Play (a closed test track and a license tester); until then the stand-in is what's played.
 
 No open questions right now.

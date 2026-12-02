@@ -3,6 +3,7 @@ import { seenBroadcastNight, type GameState } from '../../engine/index.ts';
 import { aheadSketchSvg, journalPageSvg } from '../../scene/index.ts';
 import { broadcastShots, journalAhead } from '../broadcast-view.ts';
 import { navigate, useAction, usePrefs, useServices } from '../hooks.ts';
+import { FollowSignal } from './FollowSignal.tsx';
 import { ScenePlayer } from './ScenePlayer.tsx';
 
 /** Listen was tapped on the week's card: the scene starts at once, its sound woken by that touch. */
@@ -11,7 +12,8 @@ export const listening = { tapped: false };
 /**
  * The night of the broadcast (3.17.0, step 5), full screen once the Radio Tower's step is collected: the scene, then
  * the page for the road east. If the game was closed part way, it starts again with a tap (phones only start sound
- * from a touch). Both buttons go on in 3.17.0; the lock behind the first comes in step 11 (§15).
+ * from a touch). *Follow the signal* buys the unlock when the Depot waits for it (3.26.0, §16); *Not now* plays on, and
+ * the Haven tab offers it again.
  */
 export function BroadcastNight({ state }: { state: GameState }) {
   const { act } = useAction();
@@ -78,9 +80,7 @@ export function BroadcastNight({ state }: { state: GameState }) {
           ))}
         </ul>
         <div className="road-page-foot">
-          <button type="button" className="btn btn-primary road-page-go" onClick={() => done('haven')}>
-            Follow the signal <span className="road-page-price">$1</span>
-          </button>
+          <FollowSignal state={state} onOpen={() => done('haven')} />
           <button type="button" className="btn btn-quiet" onClick={() => done('depot')}>
             Not now
           </button>

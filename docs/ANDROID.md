@@ -37,6 +37,8 @@ Every build gets a higher version code than the last (it is the build time in mi
 
 `npm run apk -- --debug` makes a debug build instead (`out/the-depot-<version>-debug.apk`).
 
+`npm run apk -- --play` makes a build for the store (`out/the-depot-<version>-play.apk`), where *Follow the signal* is sold through Google Play (3.26.0, DESIGN §16). Any other build has the stand-in, where it's free. For it to work, the Play Console needs a one-time in-app product with the id `follow_the_signal` at $1, and the app on a test track; a license tester (Play Console → Settings → License testing) can buy it without being charged. Until then, a `--play` build says the store didn't answer.
+
 ## Putting it on the phone
 
 **Over USB** (quickest for repeat builds):

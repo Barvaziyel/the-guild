@@ -1,12 +1,13 @@
 /** React glue: the game store, preferences, the clock and hash navigation. */
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
-import type { GameState } from '../engine/index.ts';
+import { unlockHaven, type GameState } from '../engine/index.ts';
 import type { SoundSystem } from './audio.ts';
 import type { Notifier } from './notify.ts';
 import type { Prefs, PrefsStore } from './prefs.ts';
 import { seeGear, seenFor, type Seen } from './attention-view.ts';
 import { DEFAULT_ROUTE, parseRoute, routeHash, type Route } from './route.ts';
 import type { GameStore, Snapshot } from './store.ts';
+import type { Shop } from './purchase.ts';
 import type { Disk } from './save-disk.ts';
 
 export interface AppServices {
@@ -16,6 +17,8 @@ export interface AppServices {
   sound: SoundSystem;
   /** The app's data folder, where the save's file and its daily copies are (3.9.1). None in a browser. */
   disk: Disk | null;
+  /** Where the unlock is bought (§16, 3.26.0): Google Play in a build for the store, else the stand-in. */
+  shop: Shop;
 }
 
 export const ServicesContext = createContext<AppServices | null>(null);
@@ -250,4 +253,23 @@ export function useMarkSeen(state: GameState, mark: (state: GameState, seen: See
     if (next !== kept) prefs.set({ seen: next });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
+}
+
+/**
+ * The unlock is the player's, not the save's (§16, 3.26.0): a Depot waiting for it opens as soon as the shop says
+ * it's bought, on opening the game and for a new Depot alike.
+ */
+export function useOwnedUnlock(state: GameState | null): void {
+  const { shop, store } = useServices();
+  const locked = state?.locked === true;
+  useEffect(() => {
+    if (!locked) return;
+    let live = true;
+    void shop.owned().then((owned) => {
+      if (live && owned) store.update((s) => unlockHaven(s));
+    });
+    return () => {
+      live = false;
+    };
+  }, [locked, shop, store]);
 }

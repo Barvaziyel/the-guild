@@ -154,6 +154,10 @@ export function newGame(opts: NewGameOptions): GameState {
   defaultPosts(state);
 
   addGuildLog(state, 1, `${state.guildName} set up camp in the old rail depot.`, ['founding']);
-  if (opts.guided) closeForStory(state);
+  if (opts.guided) {
+    closeForStory(state);
+    // Haven waits for the unlock (§16); the app opens it at once if the game is already bought.
+    state.locked = true;
+  }
   return state;
 }
