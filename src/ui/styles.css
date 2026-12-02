@@ -3162,6 +3162,94 @@ li:nth-child(even) .pinned {
   height: auto;
 }
 
+/* Someone saying something in the yard (3.19.0): a bubble pops up over them, stays a few seconds, and goes. The
+   bubbles sit over the drawing exactly, inside its margins. */
+.yard-stage {
+  position: relative;
+}
+
+.yard-bubbles {
+  position: absolute;
+  inset: 0.75rem 1rem 0;
+  pointer-events: none;
+  container-type: size;
+}
+
+.yard-bubble {
+  position: absolute;
+  max-width: 11rem;
+  width: max-content;
+  margin: 0;
+  padding: 0.3rem 0.6rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 0.6rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  /* Centred over them, but kept inside the drawing near its edges; the tail still points at them. */
+  --shift: clamp(calc(var(--x) * -1cqw + 4px), -50%, calc((100 - var(--x)) * 1cqw - 100% - 4px));
+  transform: translate(var(--shift), -100%);
+  transform-origin: 50% 100%;
+  opacity: 0;
+  animation-name: yard-bubble;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+
+.yard-bubble::after {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--shift));
+  bottom: -0.45rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-right: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  background: var(--paper);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+@keyframes yard-bubble {
+  0% { opacity: 0; transform: translate(var(--shift), -80%) scale(0.4); }
+  8% { opacity: 1; transform: translate(var(--shift), -100%) scale(1.06); }
+  12% { transform: translate(var(--shift), -100%) scale(1); }
+  88% { opacity: 1; transform: translate(var(--shift), -100%) scale(1); }
+  100% { opacity: 0; transform: translate(var(--shift), -110%) scale(0.96); }
+}
+
+/* On the battle stage: a bubble over whoever shouts, popped in when it's new. */
+.battle-stage .bt-say.is-new {
+  animation: bt-say-pop 260ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.battle-stage .bt-say-text {
+  font-family: var(--text);
+  font-weight: 700;
+}
+
+@keyframes bt-say-pop {
+  from { opacity: 0; transform: scale(0.2); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yard-bubble {
+    animation-name: yard-bubble-still;
+  }
+
+  .battle-stage .bt-say.is-new {
+    animation: none;
+  }
+
+  @keyframes yard-bubble-still {
+    0%, 100% { opacity: 0; }
+    5%, 95% { opacity: 1; }
+  }
+}
+
 .yard-caption {
   display: flex;
   align-items: center;
@@ -8552,5 +8640,72 @@ p.is-bad {
 
   .battle .bt-drop {
     display: none;
+  }
+}
+
+/* What people want (3.19.0): a card on the Today tab, and a line on their sheet. */
+.wants-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.wants-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  animation: want-in 360ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.wants-row:nth-child(2) {
+  animation-delay: 90ms;
+}
+
+.wants-row .btn {
+  grid-column: 2;
+  justify-self: start;
+}
+
+.wants-face {
+  grid-row: span 2;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.wants-text p {
+  margin: 0;
+}
+
+.wants-until,
+.sheet-want-until {
+  color: var(--bone-3);
+  font-size: 0.85rem;
+}
+
+.sheet-want {
+  margin: 0.35rem 0 0;
+  font-weight: 600;
+}
+
+.sheet-want-until {
+  display: block;
+  font-weight: 400;
+}
+
+@keyframes want-in {
+  from { opacity: 0; transform: translateY(0.5rem) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wants-row {
+    animation: none;
   }
 }

@@ -3,7 +3,8 @@ import { describe, test } from 'node:test';
 import { Rng, becomePartners, birth, build, createVehicle, expecting, getRelationship, addRadioRecruit, startRun, postBuilding } from '../engine/index.ts';
 import { T0, openGame, testGame, testPlan } from '../engine/test-utils.ts';
 import type { Survivor } from '../engine/index.ts';
-import { awayLines, BIG_PACK_MS, buildingCaption, childSize, figureLook, yardModel, yardTrips, TRIP_WINDOW_MS } from './yard-view.ts';
+import { awayLines, BIG_PACK_MS, buildingCaption, childSize, figureLook, yardBubbles, yardModel, yardTrips, TRIP_WINDOW_MS } from './yard-view.ts';
+import { errandFor, spotFor } from '../scene/index.ts';
 import { walker } from '../scene/figures.ts';
 import { vehicle } from '../scene/vehicles.ts';
 
@@ -178,5 +179,36 @@ describe('crews through the gate (3.2.0)', () => {
     assert.ok(svg.length > vehicle('motorcycle', 'm1', 0, 0, false).length, 'drawn on it');
     const car = vehicle('car', 'v1', 0, 0, false, trips[0]!.vehicle!.riders!);
     assert.ok(car.includes('fill-opacity="0.25"'), 'seen through the glass');
+  });
+});
+
+describe('a bubble or two a visit (3.19.0)', () => {
+  test('one or two people standing still say something, over their heads, the same for the same visit', () => {
+    let twos = 0;
+    for (let k = 0; k < 40; k++) {
+      const state = testGame(`say-${k % 4}`);
+      const model = yardModel(state, 12);
+      const bubbles = yardBubbles(state, model, `visit-${k}`);
+      assert.ok(bubbles.length >= 1 && bubbles.length <= 2, `${bubbles.length}`);
+      if (bubbles.length === 2) twos++;
+      assert.deepEqual(yardBubbles(state, model, `visit-${k}`), bubbles, 'the same visit says the same');
+      assert.equal(new Set(bubbles.map((b) => b.id)).size, bubbles.length);
+      for (const b of bubbles) {
+        const p = model.people.find((x) => x.id === b.id)!;
+        const spot = spotFor(p)!;
+        assert.equal(errandFor(p, spot), undefined, 'not someone off on an errand');
+        assert.ok(b.x > 0 && b.x < 100 && b.y > 0 && b.y < 100);
+        assert.ok(b.y < (spot.y / 600) * 100, 'over them');
+        assert.ok(b.text.split(' ').length <= 8, b.text);
+      }
+      assert.ok(bubbles.every((b, i) => i === 0 || b.at > bubbles[i - 1]!.at), 'one after the other');
+    }
+    assert.ok(twos > 0, 'sometimes two');
+  });
+
+  test('nobody in the yard, nothing said', () => {
+    const state = testGame('say-empty');
+    const model = { ...yardModel(state, 12), people: [] };
+    assert.deepEqual(yardBubbles(state, model, 'v'), []);
   });
 });

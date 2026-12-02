@@ -386,6 +386,15 @@ export const TRAITS: readonly TraitDef[] = [
     durationDays: [3, 7],
   },
   {
+    // Wanted something and nobody saw to it (§4.8, 3.19.0).
+    id: 'resentful',
+    name: 'Resentful',
+    kind: 'condition',
+    description: 'Asked for something, and nobody listened. Everything grates for a while.',
+    hooks: { stressGainMult: 1.2 },
+    durationDays: [4, 8],
+  },
+  {
     // A fever going round the Depot (§9.13, 3.18.0): one of the storyteller's crises.
     id: 'down_with_fever',
     name: 'Down with fever',

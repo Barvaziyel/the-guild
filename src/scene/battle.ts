@@ -118,7 +118,42 @@ export interface StageModel {
   smoke?: { x: number; y: number; scale: number }[];
   /** Water closing over something (4c): a splash at `at` seconds in, then rings spreading out across it. */
   rings?: { x: number; y: number; at: number; scale: number; splash?: boolean }[];
+  /** Someone shouting (3.19.0): a bubble over them, popped in when it's new (`age` 0), held for the frames after. */
+  say?: { key: string; text: string; age: number };
 }
+
+/** A line split for a bubble: two at most, as even as the words allow. */
+export function bubbleLines(text: string, width = 20): string[] {
+  if (text.length <= width) return [text];
+  const words = text.split(' ');
+  let best: [string, string] = [text, ''];
+  let worst = Infinity;
+  for (let i = 1; i < words.length; i++) {
+    const a = words.slice(0, i).join(' ');
+    const b = words.slice(i).join(' ');
+    const m = Math.max(a.length, b.length);
+    if (m < worst) [best, worst] = [[a, b], m];
+  }
+  return best;
+}
+
+/** A speech bubble over a point: paper, ink, a tail down to the speaker. */
+function sayBubble(x: number, y: number, text: string, age: number): string {
+  const lines = bubbleLines(text);
+  const w = Math.max(...lines.map((l) => l.length)) * 5.1 + 14;
+  const h = lines.length * 11 + 8;
+  const left = Math.max(2, Math.min(STAGE_W - w - 2, x - w / 2));
+  const top = Math.max(2, y - h - 7);
+  const tx = Math.max(left + 6, Math.min(left + w - 6, x));
+  const body =
+    `<rect x="${n1(left)}" y="${n1(top)}" width="${n1(w)}" height="${n1(h)}" rx="5" fill="#eadfc8" stroke="#2b2420" stroke-width="1.2"/>` +
+    `<path d="M ${n1(tx - 4)} ${n1(top + h - 0.6)} L ${n1(tx)} ${n1(top + h + 6)} L ${n1(tx + 4)} ${n1(top + h - 0.6)} Z" fill="#eadfc8" stroke="#2b2420" stroke-width="1.2" stroke-linejoin="round"/>` +
+    `<rect x="${n1(tx - 3.4)}" y="${n1(top + h - 2)}" width="6.8" height="2.4" fill="#eadfc8"/>` +
+    lines.map((l, k) => `<text x="${n1(left + w / 2)}" y="${n1(top + 12 + k * 11)}" font-size="9.5" text-anchor="middle" fill="#2b2420" class="bt-say-text">${escapeText(l)}</text>`).join('');
+  return `<g class="bt-say${age === 0 ? ' is-new' : ''}" style="transform-origin:${n1(tx)}px ${n1(top + h + 6)}px" pointer-events="none" aria-hidden="true">${body}</g>`;
+}
+
+const escapeText = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** Someone placed by hand on the stage, outside the ranks. */
 export interface StageExtra {
@@ -801,6 +836,9 @@ export function stageSvg(model: StageModel): string {
       marks += overhead(f, slot, b.height * b.scale, room, model);
     }
   }
+  // Someone shouting, over their head (3.19.0).
+  const said = model.say ? spots.get(model.say.key) : undefined;
+  if (model.say && said) marks += sayBubble(said.slot.x, said.slot.y - said.height * said.slot.scale - 16, model.say.text, model.say.age);
   const sh = model.shot;
   let shot = sh
     ? (sh.to ? `<line x1="${n1(sh.x)}" y1="${n1(sh.y)}" x2="${n1(sh.to.x)}" y2="${n1(sh.to.y)}" stroke="#f7d36b" stroke-width="1.2" stroke-dasharray="6 5" opacity="0.85"/>` : '') +

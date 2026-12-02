@@ -11,13 +11,14 @@ import {
   isOpen,
 } from '../../engine/index.ts';
 import { DilemmaCard } from '../components/DilemmaCard.tsx';
+import { WantsCard } from '../components/WantsCard.tsx';
 import { RadioCalls } from '../components/RadioCard.tsx';
 import { FightCalls } from '../components/FightCard.tsx';
 import { RaidCard } from '../components/RaidCard.tsx';
 import { Projects } from '../components/Projects.tsx';
 import { Portrait } from '../components/Portrait.tsx';
 import { navigate, useAction, useMarkSeen, usePrefs, useSeen } from '../hooks.ts';
-import { dots, latestNews, seeNews, todayReasons } from '../attention-view.ts';
+import { dots, latestNews, seeNews, seeWants, todayReasons } from '../attention-view.ts';
 import { tourStep } from '../tour.ts';
 import { DEPOT_TABS, type DepotTab } from '../route.ts';
 import { Yard } from '../components/Yard.tsx';
@@ -51,6 +52,7 @@ export function Depot({ state, now, tab, away, onDismissAway }: Props) {
   const marks = dots(state, now, seen, { touring }).depot;
   // Opening the News tab reads the news.
   useMarkSeen(state, (st, s) => (tab === 'news' ? seeNews(st, s) : s), [tab, latestNews(state)]);
+  useMarkSeen(state, (st, s) => (tab === 'today' ? seeWants(st, s) : s), [tab, (state.wants ?? []).map((w) => w.id).join()]);
 
   return (
     <section aria-labelledby="depot-title">
@@ -126,6 +128,7 @@ function Today({ state, now, away, onDismissAway }: Omit<Props, 'tab'>) {
       <RadioCalls state={state} now={now} />
       <DilemmaCard state={state} now={now} />
       <CallForHelp state={state} now={now} />
+      <WantsCard state={state} now={now} />
       {away && away.days > 0 && <AwayNote state={state} summary={away} onDismiss={onDismissAway} />}
 
       {food && (

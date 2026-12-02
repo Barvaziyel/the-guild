@@ -32,8 +32,11 @@ import {
   type GameState,
   type Run,
   type Survivor,
+  Rng,
+  yardLine,
 } from '../engine/index.ts';
 import { HAIR_STYLES, portraitLook } from '../portrait/index.ts';
+import { errandFor, spotFor } from '../scene/index.ts';
 import { CHILD_SPOTS, GATE_SPOTS, IDLE_SPOTS, PARKING_X, REST_SPOTS } from '../scene/layout.ts';
 import { dayPhase, type FigureLook, type YardModel, type YardPerson, type YardTrip } from '../scene/model.ts';
 import { routeHash } from './route.ts';
@@ -257,4 +260,41 @@ export function awayLines(state: GameState, now = 0): string[] {
     return names.length === 0 ? [] : [`${joinNames(names)} ${names.length === 1 ? 'lives' : 'live'} at the outpost at ${getLocation(o.locationId).name}.`];
   });
   return [...runs, ...outposts];
+}
+
+/** Someone saying something in the yard (§4.7, 3.19.0): over them, as a share of the drawing, from so many seconds in. */
+export interface YardBubble {
+  id: string;
+  text: string;
+  x: number;
+  y: number;
+  at: number;
+}
+
+/** How long a bubble stays up, in seconds. */
+export const BUBBLE_SECONDS = 5;
+
+/**
+ * A bubble or two a visit to the yard (Aviel, 2026-12-01): one person says something soon after it opens, and now and
+ * then a second a little later. Whoever is in the yard to be seen, not strangers at the gate or the children.
+ * Seeded by the visit, so the same visit says the same thing however often the drawing changes.
+ */
+export function yardBubbles(state: GameState, model: YardModel, seed: string): YardBubble[] {
+  const rng = new Rng(`yard-say:${seed}`);
+  // Someone standing or lying where they are, not walking an errand (the bubble would hang where they'd left).
+  const people = model.people.filter((p) => {
+    const spot = p.place.kind !== 'gate' && p.place.kind !== 'child' ? spotFor(p) : undefined;
+    return spot !== undefined && !errandFor(p, spot);
+  });
+  const who = rng.shuffle([...people]).slice(0, people.length >= 3 && rng.chance(0.5) ? 2 : 1);
+  const out: YardBubble[] = [];
+  for (const [k, p] of who.entries()) {
+    const s = state.survivors.find((x) => x.id === p.id);
+    const spot = spotFor(p);
+    const text = s ? yardLine(state, s, rng) : undefined;
+    if (!s || !spot || !text) continue;
+    const head = spot.pose === 'lie' ? 8 : spot.pose === 'sit' ? 16 : 24;
+    out.push({ id: s.id, text, x: (spot.x / 400) * 100, y: ((spot.y - head) / 600) * 100, at: k === 0 ? 1.2 : 7.5 });
+  }
+  return out;
 }

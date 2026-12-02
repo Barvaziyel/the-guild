@@ -252,6 +252,8 @@ const MIGRATIONS: Record<number, (save: Record<string, unknown>) => void> = {
     const settings = (save.settings ?? {}) as { mercyMode?: boolean; difficulty?: string };
     save.settings = { difficulty: settings.mercyMode ? 'gentle' : 'standard' };
   },
+  // 3.19.0: what people want (`wants`) is new and optional.
+  36: () => {},
 };
 
 export function serialize(state: GameState): string {

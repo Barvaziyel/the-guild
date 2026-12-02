@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { Rng, commandRound, startRun, takeCommand, type FightMemberView, type FightView, type GameState, type Run } from '../engine/index.ts';
+import { Rng, becomePartners, commandRound, startRun, takeCommand, type FightAct, type FightMemberView, type FightView, type GameState, type Run } from '../engine/index.ts';
+import { bubbleLines, stageSvg } from '../scene/index.ts';
 import { T0, openGame, testPlan } from '../engine/test-utils.ts';
-import { crewKey, enemyKey, roundFrames, shortName, stageModel, stageTargets, tapOnStage } from './battle-view.ts';
+import { crewKey, enemyKey, roundFrames, shortName, stageModel, stageTargets, tapOnStage, voiceFrames, type StageFrame } from './battle-view.ts';
 
 const PLACES = ['kessler_farm', 'old_metro', 'drowned_mall', 'st_judes'];
 
@@ -254,5 +255,75 @@ describe('fights that need thought on the stage (3.8.0)', () => {
     assert.equal(frames[2]!.hp[crewKey('a')], 6);
     assert.equal(frames[3]!.hp[enemyKey(1)], 2);
     assert.equal(frames[4]!.hp[enemyKey(0)], 8);
+  });
+});
+
+describe('the crew shout on the stage (3.19.0)', () => {
+  /** A frame of `act`, with `crew` standing (and whoever's in `down` down). */
+  const frame = (crew: string[], act: Partial<FightAct>, down: string[] = []): StageFrame => ({
+    round: 2,
+    line: act.line ?? 0,
+    effect: { by: 'e:0', motion: 'none', reaction: 'none', tone: 'plain' },
+    hp: Object.fromEntries(crew.map((id) => [crewKey(id), 10])),
+    state: Object.fromEntries(crew.map((id) => [crewKey(id), down.includes(id) ? 'down' : 'up'])),
+    stunned: {},
+    act: { round: 2, line: 0, by: 0, kind: 'miss', ...act },
+  });
+
+  test('someone going down gets a shout from their partner first, and it hangs over them for three frames', () => {
+    const state = openGame('shout');
+    const [a, b, c] = state.survivors;
+    becomePartners(state, a!, b!, 1);
+    const ids = [a!.id, b!.id, c!.id];
+    const frames = voiceFrames(state, [
+      frame(ids, { kind: 'hit', by: 0, at: a!.id, down: true, amount: 8, line: 1 }, [a!.id]),
+      frame(ids, { kind: 'miss', by: 1, line: 2 }, [a!.id]),
+      frame(ids, { kind: 'miss', by: 0, line: 3 }, [a!.id]),
+      frame(ids, { kind: 'miss', by: 1, line: 4 }, [a!.id]),
+    ]);
+    const say = frames[0]!.say!;
+    assert.equal(say.key, crewKey(b!.id), 'the partner shouts');
+    assert.ok(say.text.length > 0 && say.text.split(' ').length <= 8, say.text);
+    assert.deepEqual(frames.slice(1, 3).map((f) => f.say), [{ ...say, age: 1 }, { ...say, age: 2 }]);
+    assert.equal(frames[3]!.say, undefined);
+  });
+
+  test('a first kill is called out, a friend down is avenged, and nobody down says anything', () => {
+    const state = openGame('shout-kill');
+    const [a, b, c] = state.survivors;
+    const ids = [a!.id, b!.id, c!.id];
+    const kill = voiceFrames(state, [frame(ids, { kind: 'kill', by: a!.id, at: 0 })]);
+    assert.equal(kill[0]!.say?.key, crewKey(a!.id));
+    becomePartners(state, a!, b!, 1);
+    const avenged = voiceFrames(state, [frame(ids, { kind: 'kill', by: a!.id, at: 0 }, [b!.id])]);
+    assert.ok(avenged[0]!.say?.text, 'something for the friend down');
+    // Everyone else down: nobody to shout when the last goes down.
+    const alone = voiceFrames(state, [frame(ids, { kind: 'hit', by: 0, at: a!.id, down: true }, ids)]);
+    assert.equal(alone[0]!.say, undefined);
+  });
+
+  test('the same round shouts the same lines every time it plays', () => {
+    const { state, run, view } = commanded('shout-replay');
+    const next = commandRound(state, run.id, { moves: {} }, run.lead!.fights[0]!.at + 5000);
+    if (!next) return;
+    const once = voiceFrames(state, roundFrames(view, next), run.id).map((f) => f.say);
+    const twice = voiceFrames(state, roundFrames(view, next), run.id).map((f) => f.say);
+    assert.deepEqual(once, twice);
+  });
+
+  test('a shout is a bubble over them on the stage, in two lines at most, popped in only when new', () => {
+    assert.deepEqual(bubbleLines('Got one!'), ['Got one!']);
+    const two = bubbleLines('Stay with me, Kai, stay with me');
+    assert.equal(two.length, 2);
+    assert.equal(two.join(' '), 'Stay with me, Kai, stay with me');
+    const at = { place: 'kessler_farm', seed: 'say' };
+    const f = { ...frame(['a', 'b'], { kind: 'miss' }), say: { key: crewKey('a'), text: 'Ha! <Down> you go', age: 0 } };
+    const m = stageModel(openGame('say'), at, VIEW, { picks: {} }, f);
+    assert.deepEqual(m.say, f.say);
+    const svg = stageSvg(m);
+    assert.match(svg, /class="bt-say is-new"/);
+    assert.match(svg, /&lt;Down&gt;/);
+    assert.doesNotMatch(stageSvg({ ...m, say: { ...m.say!, age: 1 } }), /is-new/);
+    assert.doesNotMatch(stageSvg(stageModel(openGame('say'), at, VIEW, { picks: {} })), /bt-say/);
   });
 });
