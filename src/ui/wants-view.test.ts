@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { dayStart, pairKey, type GameState, type Want, type WantKind } from '../engine/index.ts';
 import { T0, openGame, testSurvivor } from '../engine/test-utils.ts';
-import { baselineSeen, dots, newWants, seeWants } from './attention-view.ts';
+import { baselineSeen, dots, newWants, seeWants, seeWantsOf } from './attention-view.ts';
 import { wantFor, wantRows } from './wants-view.ts';
 
 const want = (state: GameState, who: string, kind: WantKind, target: string, extra: Partial<Want> = {}): Want => {
@@ -72,5 +72,19 @@ describe('what people want, on screen (3.19.0)', () => {
     const old = { ...seen };
     delete old.wants;
     assert.deepEqual(newWants(state, old), []);
+  });
+
+  test("opening someone's sheet reads their want, and only theirs (3.34.2)", () => {
+    const state = openGame('wants-sheet');
+    let seen = baselineSeen(state);
+    const [a, b] = state.survivors;
+    const before = dots(state, T0, seen);
+    want(state, a!.id, 'rest', '');
+    want(state, b!.id, 'rest', '');
+    seen = seeWantsOf(state, seen, a!.id);
+    assert.deepEqual(newWants(state, seen), [b!.id]);
+    assert.equal(dots(state, T0, seen).survivors[a!.id], before.survivors[a!.id], 'their dot is back to what it was');
+    assert.equal(dots(state, T0, seen).depot.now, true, 'the Now tab still has the other');
+    assert.equal(seeWantsOf(state, seen, a!.id), seen, 'nothing to mark twice');
   });
 });
