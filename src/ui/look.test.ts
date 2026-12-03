@@ -74,6 +74,13 @@ describe('how it looks on the phone (3.28.0)', () => {
     assert.ok(contrast(c.dot!, c.steel!) >= 3);
   });
 
+  test('safe areas come from the app’s own insets, never env() alone (3.28.1)', () => {
+    // Android's WebView reports env(safe-area-inset-*) as 0; Capacitor injects --safe-area-inset-*, read through --sa-*.
+    const css = readFileSync(new URL('./styles.css', import.meta.url), 'utf8');
+    const raw = css.split('\n').filter((l) => l.includes('env(safe-area-inset') && !/^\s*--sa-/.test(l));
+    assert.deepEqual(raw, []);
+  });
+
   test('lighter graphics still what loops and hide the weather, and the yard stills off screen', () => {
     const css = readFileSync(new URL('./styles.css', import.meta.url), 'utf8');
     assert.match(css, /\.is-lighter \.yard \*,[\s\S]*?\.yard-scene\.is-away \* \{\s*animation-play-state: paused !important;/);

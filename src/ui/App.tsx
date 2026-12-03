@@ -130,10 +130,23 @@ export function App() {
   }
 
   // A new guild opens on how it began (3.14.0); the tour and the Depot come after.
-  if (s.intro) return <Opening state={s} />;
+  // Its tags tell what they mean when tapped, as everywhere (3.28.1).
+  if (s.intro)
+    return (
+      <>
+        <Opening state={s} />
+        <TagTips />
+      </>
+    );
   const touring = tourStep(tour) !== undefined;
   // The night of the broadcast (3.17.0): once the Radio Tower's step is collected, not over the tour, a fight or a raid.
-  if (s.haven?.tonight && !touring && openingFits(route.screen)) return <BroadcastNight state={s} />;
+  if (s.haven?.tonight && !touring && openingFits(route.screen))
+    return (
+      <>
+        <BroadcastNight state={s} />
+        <TagTips />
+      </>
+    );
 
   return (
     <div className={touring ? 'app is-touring' : 'app'}>

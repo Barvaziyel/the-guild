@@ -7513,7 +7513,8 @@ p.is-bad {
 
 .tag-tip {
   position: fixed;
-  z-index: 60;
+  /* Over everything, the full-screen scenes and the opening's title included (3.28.1). */
+  z-index: 100;
   transform: translateY(-100%);
   padding: 0.4rem 0.6rem;
   border-radius: 6px;
@@ -7687,7 +7688,7 @@ p.is-bad {
   z-index: 60;
   display: grid;
   place-items: center;
-  padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+  padding: max(1rem, var(--sa-top)) 1rem max(1rem, var(--sa-bottom));
   background: rgba(10, 14, 12, 0.62);
   animation: opened-dim 260ms ease-out both;
 }
@@ -7849,7 +7850,8 @@ p.is-bad {
   grid-template-rows: 1fr auto auto;
   background: #0b0a0c;
   color: var(--bone);
-  padding: env(safe-area-inset-top) 0 max(0.75rem, env(safe-area-inset-bottom));
+  /* The app's own insets: Android's WebView reports env() as 0, which left Skip under the gesture bar (3.28.1). */
+  padding: var(--sa-top) 0 max(0.75rem, var(--sa-bottom));
 }
 
 .opening-stage {
@@ -8435,7 +8437,7 @@ p.is-bad {
   z-index: 61;
   display: grid;
   place-items: center;
-  padding: max(1rem, env(safe-area-inset-top)) 0.75rem max(1rem, env(safe-area-inset-bottom));
+  padding: max(1rem, var(--sa-top)) 0.75rem max(1rem, var(--sa-bottom));
   background: rgb(9, 11, 10);
   animation: elite-sight-dark 420ms ease-out both;
   overflow-y: auto;
