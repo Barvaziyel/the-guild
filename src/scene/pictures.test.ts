@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { BUILDING_IDS, type BeatKind } from '../engine/types.ts';
-import { GEAR } from '../engine/content/gear.ts';
+import { ALL_GEAR as GEAR } from '../engine/content/index.ts';
 import { LOCATIONS } from '../engine/content/locations.ts';
 import { ITEM_DRAWINGS, itemIconSvg } from './icons.ts';
 import { BEAT_KINDS, BUILDING_ASPECT, beatIconSvg, buildingPictureSvg, hasPlacePicture, placePictureSvg } from './pictures.ts';

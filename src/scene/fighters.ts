@@ -36,7 +36,7 @@ export interface Body {
   boots: string;
   /** A vest, plates or a suit over the clothes. */
   armor?: { kind: 'vest' | 'riot' | 'hazmat' | 'leather' | 'signs' | 'apron' | 'medic' | 'bandolier'; color: string };
-  hat?: 'beanie' | 'bandana' | 'goggles' | 'helmet' | 'hood' | 'mask' | 'mohawk' | 'cap' | 'nurse' | 'cowboy' | 'hardhat' | 'headlamp' | 'gasmask';
+  hat?: 'beanie' | 'bandana' | 'goggles' | 'helmet' | 'hood' | 'mask' | 'mohawk' | 'cap' | 'nurse' | 'cowboy' | 'straw' | 'hardhat' | 'headlamp' | 'gasmask' | 'moto' | 'skullhelm';
   /** The Vultures' crest: this many long black feathers fanned up and back from the head; `tips` gives some of them bone-white ends. */
   crest?: { n: number; tips: boolean };
   /** A shaggy ruff of feathers around the neck and over the shoulders (the Vultures'). */
@@ -209,7 +209,7 @@ function head(b: Body): string {
   if (b.ruff) out += ruff(b.ruff);
   out += circle(cx, cy, r, b.skin, STROKE);
   // Hair: a cap over the back of the head.
-  if (!b.bald && b.hat !== 'hood' && b.hat !== 'helmet' && b.hat !== 'mohawk' && b.hat !== 'hardhat') {
+  if (!b.bald && b.hat !== 'hood' && b.hat !== 'helmet' && b.hat !== 'mohawk' && b.hat !== 'hardhat' && b.hat !== 'moto' && b.hat !== 'skullhelm') {
     out += pathEl(`M ${cx - r} ${cy + 2} A ${r} ${r} 0 0 1 ${cx + r - 0.5} ${cy - 2.5} Q ${cx + 1} ${cy - 5} ${cx - 3} ${cy - 1} Q ${cx - 4} ${cy + 3} ${cx - r} ${cy + 2} Z`, b.hair, THIN);
   }
   // Paint across the eyes, under them.
@@ -240,9 +240,19 @@ function head(b: Body): string {
       break;
     // The head slot (3.31.0).
     case 'cowboy':
-      out += pathEl(`M ${cx - r + 1} ${cy - 3} Q ${cx - r + 1} ${cy - 13} ${cx} ${cy - 12} Q ${cx + r - 1} ${cy - 13} ${cx + r - 1} ${cy - 3} Z`, '#8a5a34', THIN);
-      out += pathEl(`M ${cx - r - 5} ${cy - 2} Q ${cx} ${cy - 5.5} ${cx + r + 5} ${cy - 2} Q ${cx} ${cy - 1} ${cx - r - 5} ${cy - 2} Z`, '#7a4e2c', THIN);
+    case 'straw': {
+      const hat = b.hat === 'straw' ? '#d8b86a' : '#8a5a34';
+      out += pathEl(`M ${cx - r + 1} ${cy - 3} Q ${cx - r + 1} ${cy - 13} ${cx} ${cy - 12} Q ${cx + r - 1} ${cy - 13} ${cx + r - 1} ${cy - 3} Z`, hat, THIN);
+      out += pathEl(`M ${cx - r - 5} ${cy - 2} Q ${cx} ${cy - 5.5} ${cx + r + 5} ${cy - 2} Q ${cx} ${cy - 1} ${cx - r - 5} ${cy - 2} Z`, darken(hat, 0.12), THIN);
       out += rect(cx - r + 1, cy - 5.5, (r - 1) * 2, 1.6, '#3a2a20', NONE);
+      break;
+    }
+    case 'moto':
+    case 'skullhelm':
+      // A full helmet seen side on: the shell over the back of the head and down to the jaw, the face open in front.
+      out += pathEl(`M ${cx - r - 1.2} ${cy + 6} Q ${cx - r - 2} ${cy - r - 2} ${cx + 1} ${cy - r - 1.6} Q ${cx + r + 1.6} ${cy - r - 1} ${cx + r + 1.2} ${cy - 2} L ${cx + 1.5} ${cy - 2.5} L ${cx + 0.5} ${cy + 7} Z`, '#2f3336', STROKE);
+      out += line(cx + 1.5, cy - 2.5, cx + r + 1.2, cy - 2, 1.2, '#9aa2a2');
+      if (b.hat === 'skullhelm') out += pathEl(`M ${cx - 3} ${cy - r - 1} Q ${cx + 2} ${cy - r - 5} ${cx + 6} ${cy - r - 1} Z`, '#e8dcc0', THIN) + pathEl(`M ${cx + 5} ${cy - r - 2} Q ${cx + 11} ${cy - r - 4} ${cx + 13} ${cy - r - 9} Q ${cx + 9} ${cy - r - 3} ${cx + 4} ${cy - r - 0.5} Z`, '#e8dcc0', THIN);
       break;
     case 'hardhat':
       out += pathEl(`M ${cx - r - 1} ${cy - 1} A ${r + 1} ${r + 1.4} 0 0 1 ${cx + r + 1} ${cy - 1} Z`, '#e0b13a', STROKE) + rect(cx - r - 2.5, cy - 2, (r + 3.5) * 2 - 2, 2, '#c99a24', THIN) + line(cx, cy - r - 1, cx, cy - 2, 1, '#b88d24');
@@ -381,6 +391,15 @@ const ARMOR: Record<string, Body['armor']> = {
   scrap_vest: { kind: 'vest', color: '#7d8382' },
   riot_gear: { kind: 'riot', color: '#3f4a52' },
   hazmat_suit: { kind: 'hazmat', color: '#c9a83e' },
+  // The specials (3.32.0).
+  conductors_greatcoat: { kind: 'leather', color: '#2f3a4a' },
+  kevlar_vest: { kind: 'vest', color: '#3a3d3f' },
+  rubber_waders: { kind: 'apron', color: '#3f5a3a' },
+  goalie_pads: { kind: 'vest', color: '#d9d2c0' },
+  lead_apron: { kind: 'apron', color: '#4a6a7a' },
+  gator_coat: { kind: 'leather', color: '#5a6a3a' },
+  plate_carrier: { kind: 'vest', color: '#6b6248' },
+  bomb_suit: { kind: 'riot', color: '#4f5a3f' },
 };
 
 /** One of the crew: their portrait's colors, their armor, and the weapon they carry. */

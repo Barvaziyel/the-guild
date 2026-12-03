@@ -7,9 +7,12 @@
 import { NEEDS, PART_HAUL, getTrait, type NeedDef, type PartDef } from '../content/index.ts';
 import { NEED_CARGO, NEED_FIND, NEED_FIND_PER_DANGER, NEED_TOOL, NEED_TRY_DC, PART_DC } from '../constants.ts';
 import { coverNeed, gearCalled, needBar, partDanger, type NeedCover } from '../needs.ts';
+import { addChronicle } from '../chronicle.ts';
+import { createItem } from '../gear.ts';
+import { fullName } from '../text.ts';
 import { revealTrait } from '../traits.ts';
 import { RESOURCE_IDS, type CheckInfo, type ResourceId } from '../types.ts';
-import { addLoot, findGear, lootMult, lootText, pickResource, resolveFight, richFind } from './beats.ts';
+import { addLoot, lootMult, lootText, pickResource, resolveFight, richFind } from './beats.ts';
 import { buildEncounter, describeGroup } from './combat.ts';
 import { absorbRads, bestBy, capitalize, check, flavor, fmt, hurt, practice, running, say, simBonus, simDay, standing, startBeat, stress, type Member, type Sim } from './context.ts';
 
@@ -155,5 +158,12 @@ function inside(sim: Sim, part: PartDef, finder: Member): void {
     taken[res] = (taken[res] ?? 0) + n;
   }
   say(sim, flavor(sim, PART_HAUL, { a: finder }, { loot: lootText(taken) }), { tone: 'good' });
-  findGear(sim, finder, part.gearFrom, 'prime');
+  // And the prize (3.32.0): one of a kind, with its name and where it was.
+  const day = simDay(sim);
+  const prize = createItem(sim.state, part.prize.item, 'relic');
+  prize.name = part.prize.name;
+  prize.history = [{ day, text: part.prize.story }, { day, text: `Found by ${fullName(finder.s)}.` }];
+  sim.items.push(prize);
+  say(sim, `And the best of it: ${part.prize.name}. ${finder.s.firstName} takes it.`, { tone: 'good' });
+  addChronicle(finder.s, day, `Found ${part.prize.name} in ${part.it} at ${sim.loc.name.replace(/^The /, 'the ')}.`, ['special', part.prize.item]);
 }

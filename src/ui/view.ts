@@ -4,6 +4,8 @@
  */
 import {
   baseItemName,
+  MOVES,
+  NEEDS,
   RESOURCE_IDS,
   STAT_IDS,
   STAT_MAX,
@@ -362,12 +364,21 @@ export function itemStats(item: ItemInstance): string {
   }
   for (const [stat, n] of Object.entries(def.statMods ?? {}) as [StatId, number][]) if (n) parts.push(`${n > 0 ? '+' : ''}${n} ${statName(stat)}`);
   // What headwear does, in a word or two (3.31.0): each does something different.
-  if (def.slot === 'head') {
+  // What headwear and the specials do, in a word or two (3.31.0, 3.32.0): each does something different.
+  if (def.slot === 'head' || def.special) {
     const h = def.hooks ?? {};
     if (h.radMult !== undefined) parts.push(h.radMult <= 0.5 ? 'half the rads' : 'fewer rads');
     if (h.warm) parts.push('warm on winter roads');
     if (h.scavengeBonus) parts.push(`+${h.scavengeBonus} scavenging`);
     if (h.stashBonus) parts.push('finds stashes');
+    if (def.special) {
+      if (h.ambushBonus) parts.push('sees ambushes coming');
+      if (h.stressRelief || h.crewStressRelief) parts.push(h.crewStressRelief ? 'calms the crew' : 'calming');
+      if (h.rerollFails) parts.push('second chances');
+      if (h.silent) parts.push('silent');
+      for (const k of [...(h.needCover ?? []), ...(h.needHelp ?? [])]) parts.push(`${NEEDS[k].name.toLowerCase()}: helps`);
+      for (const m of h.moves ?? []) parts.push(MOVES[m].name);
+    }
   }
   const perk = relicStat(item);
   if (perk) parts.push(`+${RELIC_STAT_BONUS} ${statName(perk)}`);

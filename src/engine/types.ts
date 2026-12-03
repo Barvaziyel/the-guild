@@ -238,6 +238,8 @@ export interface GearDef {
   lootWeight: number;
   /** How a line names it mid-sentence, when its name in lower case would be wrong: "the Geiger counter". */
   called?: string;
+  /** One of a kind (3.32.0): a place's best part's prize, never in loot, the Workshop or a trader's stock (`content/specials.ts`). */
+  special?: true;
 }
 
 export interface ItemInstance {
@@ -579,7 +581,7 @@ export interface BeatMark {
 }
 
 /** What a run's biggest moment was (§7.17, 3.21.0), by what it wrote in a Chronicle. */
-export type MomentKind = 'death' | 'elite' | 'nemesis' | 'clue' | 'rescue' | 'fled' | 'named' | 'trait' | 'wound' | 'nickname' | 'event' | 'held' | 'sighted' | 'bond' | 'fight';
+export type MomentKind = 'death' | 'elite' | 'nemesis' | 'clue' | 'prize' | 'rescue' | 'fled' | 'named' | 'trait' | 'wound' | 'nickname' | 'event' | 'held' | 'sighted' | 'bond' | 'fight';
 
 /**
  * A run's biggest moment (§7.17, 3.21.0; Aviel: the report opens on it, skippable): which beat, what kind, whose and

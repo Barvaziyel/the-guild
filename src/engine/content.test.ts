@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { FIRST_NAMES, GEAR, LAST_NAMES, ORIGINS, TRAITS, findGear, findTrait } from './content/index.ts';
+import { ALL_GEAR, FIRST_NAMES, GEAR, LAST_NAMES, ORIGINS, TRAITS, findGear, findTrait } from './content/index.ts';
 import { STAT_IDS } from './types.ts';
 
 /** Guards against typos in content ids. Keep this passing when adding content. */
 describe('content integrity', () => {
   test('ids are unique', () => {
-    for (const list of [TRAITS, GEAR, ORIGINS] as const) {
+    for (const list of [TRAITS, ALL_GEAR, ORIGINS] as const) {
       const ids = list.map((x) => x.id);
       assert.equal(new Set(ids).size, ids.length);
     }
@@ -48,11 +48,11 @@ describe('content integrity', () => {
   });
 
   test('every trait and gear item has a description', () => {
-    for (const x of [...TRAITS, ...GEAR]) assert.ok(x.description.length > 5, x.id);
+    for (const x of [...TRAITS, ...ALL_GEAR]) assert.ok(x.description.length > 5, x.id);
   });
 
   test('weapons have a type and damage; armor has a value', () => {
-    for (const g of GEAR) {
+    for (const g of ALL_GEAR) {
       if (g.slot === 'weapon') {
         assert.ok(g.weaponType, `${g.id} weaponType`);
         assert.ok((g.damage ?? 0) > 0, `${g.id} damage`);
