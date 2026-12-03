@@ -24,7 +24,9 @@ describe('routes', () => {
       { screen: 'survivor', id: 's3', tab: 'stats' },
       { screen: 'survivor', id: 's3', tab: 'bonds' },
       { screen: 'survivor', id: 's12', tab: 'story' },
-      { screen: 'depot', tab: 'today' },
+      { screen: 'depot', tab: 'animals' },
+      { screen: 'settings', tab: 'save' },
+      { screen: 'settings' },
       { screen: 'plan', locationId: 'rail_yard', step: 'orders' },
     ];
     for (const r of routes) assert.deepEqual(parseRoute(routeHash(r)), r);

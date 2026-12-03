@@ -162,7 +162,7 @@ export function postLink(state: GameState, s: Survivor): { label: string; to: { 
   return undefined;
 }
 
-/** A line for the Depot's Today tab while a project is under way or waiting: "The Wall: stage 2 of 3, 40% done." */
+/** A line for the top of the Depot's yard while a project is under way or waiting: "The Wall: stage 2 of 3, 40% done." */
 export function projectNote(state: GameState): string | undefined {
   const id = projectUnderWay(state);
   if (id) return `${getProject(id).name}: ${projectRow(state, id).status.toLowerCase().replace(/^stage/, 'stage')}.`;

@@ -13,11 +13,11 @@ export function saveFileLabel(): string {
 }
 
 /** Hand the text over as a file. Resolves false if the player backed out of the share sheet. */
-export async function saveTextFile(fileName: string, text: string): Promise<boolean> {
+export async function saveTextFile(fileName: string, text: string, title = 'The Depot save'): Promise<boolean> {
   if (isNative()) {
     const { uri } = await Filesystem.writeFile({ path: fileName, data: text, directory: Directory.Cache, encoding: Encoding.UTF8 });
     try {
-      await Share.share({ title: 'The Depot save', files: [uri] });
+      await Share.share({ title, files: [uri] });
       return true;
     } catch {
       return false;

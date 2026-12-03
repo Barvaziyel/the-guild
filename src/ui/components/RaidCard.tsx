@@ -2,7 +2,7 @@ import { letRaidFight, type GameState } from '../../engine/index.ts';
 import { navigate, useAction } from '../hooks.ts';
 import { raidCard } from '../raid-view.ts';
 
-/** Raiders seen on the road, or at the gate (§9.8), at the top of the Depot's Today tab. */
+/** Raiders seen on the road, or at the gate (§9.8), at the top of the top of the Depot's yard. */
 export function RaidCard({ state, now }: { state: GameState; now: number }) {
   const { act, error } = useAction();
   const card = raidCard(state, now);

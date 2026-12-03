@@ -49,7 +49,7 @@ export function Raid({ state }: { state: GameState }) {
   return (
     <article className="sheet fight-screen">
       <div className="sheet-nav">
-        <button type="button" className="back" onClick={() => goBack({ screen: 'depot', tab: 'today' })}>
+        <button type="button" className="back" onClick={() => goBack({ screen: 'depot' })}>
           <span aria-hidden="true">&lsaquo;</span> Depot
         </button>
       </div>

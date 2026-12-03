@@ -12,7 +12,7 @@
  * Done in time: stress shed and a little closer to everyone at home; back where a friend died, it lays the ghost
  * (Haunted goes). Let lapse: stress, a few sour days (Resentful), and someone already sour or at the end of their rope
  * may walk out. Aviel (2026-12-01): there's no saying no out loud, it's done or it lapses. A want is said in the yard
- * (`lines.ts`), and shows on their sheet and the Depot's Today tab.
+ * (`lines.ts`), and shows on their sheet and the top of the Depot's yard.
  *
  * Also here: refusals that grumble (Aviel: "they grumble but go"). Sent out with someone they're feuding with, or back
  * where a friend died while Haunted, they go, unhappily.

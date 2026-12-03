@@ -14,9 +14,17 @@ export type PlaceTab = (typeof PLACE_TABS)[number];
 export const HAVEN_TABS = ['leads', 'found', 'heard'] as const;
 export type HavenTab = (typeof HAVEN_TABS)[number];
 
-/** The Depot's tabs. 'yard' is the default (Aviel, 2.2.0) and has no part in the hash. */
-export const DEPOT_TABS = ['yard', 'today', 'buildings', 'projects', 'news'] as const;
+/**
+ * The Depot's tabs. 'yard' is the default (Aviel, 2.2.0) and has no part in the hash. Today went into the Yard (3.34.0;
+ * Aviel, 2026-12-03: "Today tab is kind of useless"): what needs dealing with is at the top of it; the old hash opens it.
+ * The animals have a tab of their own ("Animals can get its own tab").
+ */
+export const DEPOT_TABS = ['yard', 'buildings', 'projects', 'animals', 'news'] as const;
 export type DepotTab = (typeof DEPOT_TABS)[number];
+
+/** The Settings tabs (3.34.0; "Settings page can get tabs too"). The first has no part in the hash. */
+export const SETTINGS_TABS = ['game', 'save', 'about'] as const;
+export type SettingsTab = (typeof SETTINGS_TABS)[number];
 
 export type Route =
   /** The Depot: what needs you today, the buildings, or the news. */
@@ -32,7 +40,7 @@ export type Route =
   | { screen: 'roster' }
   | { screen: 'survivor'; id: string; tab: SheetTab }
   | { screen: 'memorial' }
-  | { screen: 'settings' }
+  | { screen: 'settings'; tab?: Exclude<SettingsTab, 'game'> }
   /** The Reach map, optionally with a location picked, and its outpost tab. */
   | { screen: 'reach'; id?: string; tab?: Exclude<PlaceTab, 'about'> }
   | { screen: 'plan'; locationId: string; step?: 'orders' }
@@ -72,8 +80,10 @@ export function parseRoute(hash: string): Route {
       return a ? { screen: 'building', id: a } : DEFAULT_ROUTE;
     case 'memorial':
       return { screen: 'memorial' };
-    case 'settings':
-      return { screen: 'settings' };
+    case 'settings': {
+      const tab = SETTINGS_TABS.find((t) => t === a);
+      return tab && tab !== 'game' ? { screen: 'settings', tab } : { screen: 'settings' };
+    }
     case 'runs':
       return { screen: 'runs' };
     case 'reach': {
@@ -115,13 +125,14 @@ export function routeHash(route: Route): string {
     case 'vehicles':
     case 'roster':
     case 'memorial':
-    case 'settings':
     case 'runs':
     case 'vultures':
     case 'raid':
       return `#/${route.screen}`;
     case 'haven':
       return route.tab ? `#/haven/${route.tab}` : '#/haven';
+    case 'settings':
+      return route.tab ? `#/settings/${route.tab}` : '#/settings';
     case 'building':
       return `#/b/${enc(route.id)}`;
     case 'reach':

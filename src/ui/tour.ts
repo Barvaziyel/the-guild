@@ -75,7 +75,7 @@ export const TOUR_PARTS: readonly TourPart[] = [
   { id: 'runs', title: 'Runs' },
   { id: 'building', title: 'Building' },
 ];
-const depot = (): Route => ({ screen: 'depot', tab: 'today' });
+const depot = (): Route => ({ screen: 'depot' });
 const depotBuildings = (): Route => ({ screen: 'depot', tab: 'buildings' });
 
 const SMALL = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
@@ -182,7 +182,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     id: 'notices',
     part: 'tip',
-    on: (r) => r.screen === 'settings',
+    on: (r) => r.screen === 'settings' && r.tab === undefined,
     title: 'Notices',
     route: () => ({ screen: 'settings' }),
     target: 'notices',
@@ -442,7 +442,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
     id: 'warband',
     when: (state) => isOpen(state, 'raids'),
     part: 'tip',
-    on: (r) => r.screen === 'depot' && r.tab === 'today',
+    on: (r) => r.screen === 'depot' && r.tab === undefined,
     title: 'A warband',
     route: depot,
     target: 'warband',
@@ -453,12 +453,12 @@ export const TOUR_STEPS: readonly TourStep[] = [
     id: 'decisions',
     when: (state) => isOpen(state, 'decisions'),
     part: 'tip',
-    on: (r) => r.screen === 'depot' && r.tab === 'today',
+    on: (r) => r.screen === 'depot' && r.tab === undefined,
     title: 'Decisions',
     route: depot,
     target: 'dilemma',
     text: () =>
-      `About once a real day something needs deciding, on the Today tab. What follows isn't written on the buttons. Leave it ${Math.round((DILEMMA_DAYS * DAY_MS) / 3_600_000)} hours and they settle it themselves, usually badly.`,
+      `About once a real day something needs deciding, at the top of the yard. What follows isn't written on the buttons. Leave it ${Math.round((DILEMMA_DAYS * DAY_MS) / 3_600_000)} hours and they settle it themselves, usually badly.`,
   },
   {
     id: 'character',

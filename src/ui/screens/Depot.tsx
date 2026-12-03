@@ -21,20 +21,17 @@ import { WarbandCard } from '../components/WarbandCard.tsx';
 import { Projects } from '../components/Projects.tsx';
 import { Portrait } from '../components/Portrait.tsx';
 import { navigate, useAction, useMarkSeen, usePrefs, useSeen } from '../hooks.ts';
-import { dots, foodStrait, latestNews, seeFood, seeNews, seeWants, todayReasons } from '../attention-view.ts';
+import { dots, foodStrait, latestNews, seeFood, seeNews, seeWants } from '../attention-view.ts';
 import { tourStep } from '../tour.ts';
 import { DEPOT_TABS, type DepotTab } from '../route.ts';
-import { Yard } from '../components/Yard.tsx';
+import { Animals, Yard } from '../components/Yard.tsx';
 import { Corners } from '../components/Corners.tsx';
 import { StoryCard } from '../components/StoryCard.tsx';
-import { activeRuns, backIn, joinNames, runCrewNames } from '../runs-view.ts';
-import { outpostRows } from '../outposts-view.ts';
-import { projectNote } from '../projects-view.ts';
 import { vulturesShort } from '../vultures-view.ts';
 import { bedsLine, buildingRows, depotNews, foodWarning, homeCounts, offerView, summaryChips, summaryTitle, summaryWarnings, type BuildingRow } from '../depot-view.ts';
 import { EMPTY_DEPOT } from '../haven-view.ts';
 import { callCard } from '../rescue-view.ts';
-import { strayRows } from '../animals-view.ts';
+import { animalsTab, strayRows } from '../animals-view.ts';
 import { ItemIcon } from '../components/Art.tsx';
 import { Chips } from '../components/Glyph.tsx';
 
@@ -46,7 +43,7 @@ interface Props {
   onDismissAway: () => void;
 }
 
-const TAB_LABELS: Record<DepotTab, string> = { yard: 'Yard', today: 'Today', buildings: 'Buildings', projects: 'Projects', news: 'News' };
+const TAB_LABELS: Record<DepotTab, string> = { yard: 'Yard', buildings: 'Buildings', projects: 'Projects', animals: 'Animals', news: 'News' };
 
 export function Depot({ state, now, tab, away, onDismissAway }: Props) {
   const counts = homeCounts(state);
@@ -55,8 +52,9 @@ export function Depot({ state, now, tab, away, onDismissAway }: Props) {
   const marks = dots(state, now, seen, { touring }).depot;
   // Opening the News tab reads the news.
   useMarkSeen(state, (st, s) => (tab === 'news' ? seeNews(st, s) : s), [tab, latestNews(state)]);
-  useMarkSeen(state, (st, s) => (tab === 'today' ? seeWants(st, s) : s), [tab, (state.wants ?? []).map((w) => w.id).join()]);
-  useMarkSeen(state, (st, s) => (tab === 'today' ? seeFood(st, s) : s), [tab, foodStrait(state)]);
+  useMarkSeen(state, (st, s) => (tab === 'yard' ? seeWants(st, s) : s), [tab, (state.wants ?? []).map((w) => w.id).join()]);
+  useMarkSeen(state, (st, s) => (tab === 'yard' ? seeFood(st, s) : s), [tab, foodStrait(state)]);
+  const animals = tab === 'animals' || animalsTab(state, now);
 
   return (
     <section aria-labelledby="depot-title">
@@ -81,7 +79,7 @@ export function Depot({ state, now, tab, away, onDismissAway }: Props) {
       </div>
 
       <div className="sheet-tabs depot-tabs" role="tablist" aria-label="Depot">
-        {DEPOT_TABS.filter((t) => t !== 'projects' || isOpen(state, 'projects')).map((t) => (
+        {DEPOT_TABS.filter((t) => (t !== 'projects' || isOpen(state, 'projects')) && (t !== 'animals' || animals)).map((t) => (
           <button
             key={t}
             type="button"
@@ -99,10 +97,10 @@ export function Depot({ state, now, tab, away, onDismissAway }: Props) {
       </div>
 
       <div id="depot-panel" role="tabpanel" aria-labelledby={`depot-tab-${tab}`}>
-        {tab === 'today' && <Today state={state} now={now} away={away} onDismissAway={onDismissAway} />}
         {tab === 'yard' && (
           <>
             {away && away.days > 0 && <AwayNote state={state} summary={away} onDismiss={onDismissAway} />}
+            <Waiting state={state} now={now} />
             <StoryCard state={state} />
             <Yard state={state} now={now} />
             <SeasonCard state={state} now={now} />
@@ -112,6 +110,17 @@ export function Depot({ state, now, tab, away, onDismissAway }: Props) {
         )}
         {tab === 'buildings' && <Buildings state={state} />}
         {tab === 'projects' && <Projects state={state} />}
+        {tab === 'animals' && (
+          <>
+            {strayRows(state, now).length > 0 && (
+              <div className="panel">
+                <h3 className="panel-title">At the gate</h3>
+                <Strays state={state} now={now} />
+              </div>
+            )}
+            <Animals state={state} />
+          </>
+        )}
         {tab === 'news' && <News state={state} limit={60} />}
       </div>
     </section>
@@ -119,13 +128,15 @@ export function Depot({ state, now, tab, away, onDismissAway }: Props) {
 }
 
 /** What needs a look: the note from while you were away, food, traders, crews out, the gate, the gear. */
-function Today({ state, now, away, onDismissAway }: Omit<Props, 'tab'>) {
+/**
+ * What needs dealing with, at the top of the Yard (3.34.0; it had a tab of its own, Today: "kind of useless", Aviel):
+ * the cards that want an answer, food running short, a trader's offers and people at the gate. Nothing when there's
+ * nothing: the yard below says the rest (who's out, who's home), and the Runs tab has the crews.
+ */
+function Waiting({ state, now }: { state: GameState; now: number }) {
   const counts = homeCounts(state);
-  const out = activeRuns(state);
-  const outposts = outpostRows(state);
   const atGate = state.depot.recruits.length;
   const food = foodWarning(state);
-  const project = projectNote(state);
 
   return (
     <>
@@ -136,7 +147,6 @@ function Today({ state, now, away, onDismissAway }: Omit<Props, 'tab'>) {
       <DilemmaCard state={state} now={now} />
       <CallForHelp state={state} now={now} />
       <WantsCard state={state} now={now} />
-      {away && away.days > 0 && <AwayNote state={state} summary={away} onDismiss={onDismissAway} />}
 
       {food && (
         <div className="panel food-warning" role="status">
@@ -147,50 +157,15 @@ function Today({ state, now, away, onDismissAway }: Omit<Props, 'tab'>) {
 
       {state.depot.offers.length > 0 && <Offers state={state} />}
 
-      {project && (
+      {atGate > 0 && (
         <div className="panel">
-          <h3 className="panel-title">Project</h3>
-          <button type="button" className="link-row" onClick={() => navigate({ screen: 'depot', tab: 'projects' }, { replace: true })}>
-            {project}
+          <h3 className="panel-title">At the gate</h3>
+          <button type="button" className="btn gate-button" onClick={() => navigate({ screen: 'recruits' })}>
+            {atGate === 1 ? 'Someone wants to join' : `${atGate} want to join`}
+            {counts.beds >= counts.cap && <span className="gate-full"> · no bed free</span>}
           </button>
         </div>
       )}
-
-      {(out.length > 0 || outposts.length > 0) && (
-        <div className="panel">
-          <h3 className="panel-title">Out in the Reach</h3>
-          <ul className="out-list">
-            {out.map((run) => (
-              <li key={run.id}>
-                <button type="button" className="link-row" onClick={() => navigate({ screen: 'run', id: run.id })}>
-                  {joinNames(runCrewNames(run))}: {backIn(run, now)}.
-                </button>
-              </li>
-            ))}
-            {outposts.map((o) => (
-              <li key={o.id}>
-                <button type="button" className={`link-row${o.damaged ? ' is-warning' : ''}`} onClick={() => navigate({ screen: 'reach', id: o.id, tab: 'outpost' })}>
-                  {o.text}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {(atGate > 0 || strayRows(state, now).length > 0) && (
-        <div className="panel">
-          <h3 className="panel-title">At the gate</h3>
-          {atGate > 0 && (
-            <button type="button" className="btn gate-button" onClick={() => navigate({ screen: 'recruits' })}>
-              {atGate === 1 ? 'Someone wants to join' : `${atGate} want to join`}
-              {counts.beds >= counts.cap && <span className="gate-full"> · no bed free</span>}
-            </button>
-          )}
-          <Strays state={state} now={now} />
-        </div>
-      )}
-      {todayReasons(state, now).length === 0 && out.length === 0 && outposts.length === 0 && !project && (!away || away.days === 0) && <p className="empty quiet-day">All quiet.</p>}
     </>
   );
 }

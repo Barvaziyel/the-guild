@@ -50,7 +50,7 @@ export interface Seen {
   built?: Record<string, number>;
   /** The supplies when the header last showed them (3.7.0): opening the game, they count to what's there now. */
   stores?: Record<string, number>;
-  /** Wants seen on the Today tab (3.19.0): a new one is a dot there and on whoever wants it. Missing on marks from before. */
+  /** Wants seen at the top of the yard (3.19.0): a new one is a dot there and on whoever wants it. Missing on marks from before. */
   wants?: string[];
   /** What the Depot was known for when the yard was last looked at (3.22.0): something new it's known for is a dot there, and stamped on the card. */
   leanings?: string[];
@@ -58,7 +58,7 @@ export interface Seen {
   season?: string;
   /** What's come and gone in the Reach that the player has seen at its place (3.24.0): something new is a dot on the place. */
   happenings?: string[];
-  /** How short food was when the Today tab last showed it (3.28.2): only worse is a dot again. */
+  /** How short food was when the yard last showed it (3.28.2): only worse is a dot again. */
   food?: FoodStrait;
 }
 
@@ -196,7 +196,7 @@ export function seenFor(state: GameState, seen: Seen | undefined): Seen {
 
 /**
  * How short food is (3.28.2): running short, down to the last few days, gone. A dot comes when it gets worse
- * than the Today tab last showed, not for as long as it lasts (Aviel, 2026-12-03: "it doesn't go away once you
+ * than the yard last showed, not for as long as it lasts (Aviel, 2026-12-03: "it doesn't go away once you
  * read it").
  */
 export type FoodStrait = 'short' | 'last' | 'gone';
@@ -214,13 +214,13 @@ export function foodStrait(state: GameState): FoodStrait | undefined {
 
 const STRAITS: readonly FoodStrait[] = ['short', 'last', 'gone'];
 
-/** Food worse than the Today tab last showed it. */
+/** Food worse than the yard last showed it. */
 export function newFoodStrait(state: GameState, seen: Seen): boolean {
   const now = foodStrait(state);
   return now !== undefined && STRAITS.indexOf(now) > (seen.food ? STRAITS.indexOf(seen.food) : -1);
 }
 
-/** Wants not yet seen on the Today tab (3.19.0); none on marks from before, until the tab is opened. */
+/** Wants not yet seen at the top of the yard (3.19.0); none on marks from before, until the tab is opened. */
 export function newWants(state: GameState, seen: Seen): string[] {
   const was = seen.wants;
   if (!was) return [];
@@ -234,7 +234,7 @@ export function seeWants(state: GameState, seen: Seen): Seen {
   return seen.wants && now.length === seen.wants.length && now.every((id) => seen.wants!.includes(id)) ? seen : { ...seen, wants: now };
 }
 
-/** The Today tab showed how short food is; once there's enough again, the next shortage is new. */
+/** The yard showed how short food is; once there's enough again, the next shortage is new. */
 export function seeFood(state: GameState, seen: Seen): Seen {
   const now = foodStrait(state);
   return seen.food === now ? seen : { ...seen, food: now };
@@ -311,13 +311,12 @@ export function sheetDots(state: GameState, seen: Seen, id: string): Partial<Rec
   return out;
 }
 
-/** What's waiting on the Today tab: anything to decide or deal with at the Depot. */
+/** What's waiting at the top of the Yard (Today's, till 3.34.0): anything to decide or deal with at the Depot. Strays have the Animals tab. */
 export function todayReasons(state: GameState, now: number): string[] {
   const out: string[] = [];
   if (dilemmaCard(state, now)) out.push('decision');
   if (state.depot.recruits.length > 0) out.push('recruits');
   if (state.depot.offers.length > 0) out.push('trader');
-  if (strayRows(state, now).length > 0) out.push('stray');
   const call = callCard(state, now);
   if (call && !call.runId) out.push('call');
   if (foodWarning(state)) out.push('food');
@@ -345,11 +344,12 @@ export function dots(state: GameState, now: number, seen: Seen, opts: { touring?
   const out: Dots = { tabs: {}, depot: {}, survivors: {}, places: {} };
   if (yardWaiting(state, opts.touring === true) || newLeanings(state, seen).length > 0 || newSeason(state, seen)) out.depot.yard = true;
   // Food short is a dot when it gets worse, not for as long as it lasts; the rest stay till they're dealt with.
-  if (todayReasons(state, now).some((r) => r !== 'food') || newFoodStrait(state, seen)) out.depot.today = true;
+  if (todayReasons(state, now).some((r) => r !== 'food') || newFoodStrait(state, seen)) out.depot.yard = true;
   const wanting = newWants(state, seen);
-  if (wanting.length > 0) out.depot.today = true;
+  if (wanting.length > 0) out.depot.yard = true;
+  if (strayRows(state, now).length > 0) out.depot.animals = true;
   if (seen.newsKey !== undefined && latestNews(state) !== seen.newsKey) out.depot.news = true;
-  if (out.depot.yard || out.depot.today || out.depot.news) out.tabs.depot = true;
+  if (out.depot.yard || out.depot.animals || out.depot.news) out.tabs.depot = true;
 
   for (const s of state.survivors) {
     const d = sheetDots(state, seen, s.id);

@@ -99,7 +99,7 @@ export function App() {
       screen = <Memorial state={s} day={day} />;
       break;
     case 'settings':
-      screen = <Settings state={s} now={now} day={day} />;
+      screen = <Settings state={s} now={now} day={day} tab={route.tab ?? 'game'} />;
       break;
     case 'survivor':
       screen = <SurvivorSheet state={s} id={route.id} tab={route.tab} day={day} now={now} />;

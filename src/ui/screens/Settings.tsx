@@ -4,7 +4,9 @@ import { Segmented } from '../components/Choices.tsx';
 import { CloudSettings } from '../components/Cloud.tsx';
 import { ConfirmButton } from '../components/Confirm.tsx';
 import { startTour } from '../components/TourCard.tsx';
-import { usePrefs, useServices } from '../hooks.ts';
+import { navigate, usePrefs, useServices } from '../hooks.ts';
+import { SETTINGS_TABS, type SettingsTab } from '../route.ts';
+import { bugReport, bugReportFileName } from '../bug-report.ts';
 import { fastForward, type FastForwardResult } from '../dev.ts';
 import { difficultyChoices } from '../difficulty-view.ts';
 import { textSizeChoices } from '../look.ts';
@@ -20,7 +22,10 @@ interface Props {
   day: number;
 }
 
-export function Settings({ state, now, day }: Props) {
+const TAB_LABELS: Record<SettingsTab, string> = { game: 'Game', save: 'Save', about: 'About' };
+
+/** Settings, in three tabs (3.34.0): how the game plays and looks, the save, and about (with the developer's shortcuts). */
+export function Settings({ state, now, day, tab }: Props & { tab: SettingsTab }) {
   return (
     <section aria-labelledby="settings-title">
       <div className="screen-head">
@@ -28,14 +33,45 @@ export function Settings({ state, now, day }: Props) {
           Settings
         </h2>
       </div>
-      <GameSettings state={state} />
-      <ScreenSettings />
-      <SoundSettings />
-      <TourSettings state={state} />
-      <SaveSettings state={state} now={now} day={day} />
-      <CloudSettings state={state} />
-      <DeveloperSettings />
-      <About />
+      <div className="sheet-tabs" role="tablist" aria-label="Settings">
+        {SETTINGS_TABS.map((t) => (
+          <button
+            key={t}
+            type="button"
+            role="tab"
+            id={`settings-tab-${t}`}
+            aria-selected={t === tab}
+            aria-controls="settings-panel"
+            className="sheet-tab"
+            onClick={() => navigate(t === 'game' ? { screen: 'settings' } : { screen: 'settings', tab: t }, { replace: true, keepScroll: true })}
+          >
+            {TAB_LABELS[t]}
+          </button>
+        ))}
+      </div>
+      <div id="settings-panel" role="tabpanel" aria-labelledby={`settings-tab-${tab}`}>
+        {tab === 'game' && (
+          <>
+            <GameSettings state={state} />
+            <ScreenSettings />
+            <SoundSettings />
+            <TourSettings state={state} />
+          </>
+        )}
+        {tab === 'save' && (
+          <>
+            <SaveSettings state={state} now={now} day={day} />
+            <CloudSettings state={state} />
+            <BugReport state={state} now={now} day={day} />
+          </>
+        )}
+        {tab === 'about' && (
+          <>
+            <About />
+            <DeveloperSettings />
+          </>
+        )}
+      </div>
     </section>
   );
 }
@@ -450,6 +486,57 @@ function RestoreBackup({ raw }: { raw: string }) {
         confirmLabel="Load the backup"
         onConfirm={() => store.replace(b)}
       />
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- bug report
+
+/**
+ * A bug report (3.34.0): what went wrong in the player's words, and the game as it is now, as one file to send.
+ */
+function BugReport({ state, now, day }: Props) {
+  const prefs = usePrefs();
+  const [note, setNote] = useState('');
+  const [status, setStatus] = useState<'sent' | 'error' | null>(null);
+
+  const send = async (): Promise<void> => {
+    setStatus(null);
+    const report = bugReport({
+      state,
+      prefs,
+      now,
+      note,
+      version: __APP_VERSION__,
+      device: { userAgent: navigator.userAgent, width: window.innerWidth, height: window.innerHeight, native: isNative() },
+    });
+    try {
+      if (await saveTextFile(bugReportFileName(day), JSON.stringify(report, null, 1), 'The Depot bug report')) setStatus('sent');
+    } catch {
+      setStatus('error');
+    }
+  };
+
+  return (
+    <div className="panel">
+      <h3 className="panel-title">Bug report</h3>
+      <label className="field">
+        What happened?
+        <textarea rows={3} value={note} onChange={(e) => setNote(e.currentTarget.value)} placeholder="I have 0 scrap and don't know why." />
+      </label>
+      <button type="button" className="btn" onClick={() => void send()}>
+        {isNative() ? 'Share the report' : 'Download the report'}
+      </button>
+      {status === 'sent' && (
+        <p className="ok-note" role="status">
+          The report has your note and the whole game.
+        </p>
+      )}
+      {status === 'error' && (
+        <p className="field-error" role="status">
+          Couldn&rsquo;t make the file.
+        </p>
+      )}
     </div>
   );
 }

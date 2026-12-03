@@ -5109,6 +5109,7 @@ p.is-bad {
 /* A tab's panel is at least a screen tall, so switching to a shorter tab
    doesn't clamp the scroll and slide the tab row away from your finger. */
 #depot-panel,
+#settings-panel,
 #sheet-panel,
 #place-tabpanel {
   min-height: calc(100svh - var(--tabbar-h) - var(--sa-bottom));
@@ -8880,7 +8881,7 @@ p.is-bad {
   }
 }
 
-/* What people want (3.19.0): a card on the Today tab, and a line on their sheet. */
+/* What people want (3.19.0): a card at the top of the yard, and a line on their sheet. */
 .wants-list {
   list-style: none;
   margin: 0;

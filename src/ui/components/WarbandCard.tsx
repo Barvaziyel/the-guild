@@ -1,5 +1,5 @@
 /**
- * A warband on the road (§9.17, 3.25.0), on the Depot's Today tab: where it's camped, what it's after, its road
+ * A warband on the road (§9.17, 3.25.0), on the top of the Depot's yard: where it's camped, what it's after, its road
  * there marching along, when it gets there, and the three ways to meet it.
  */
 import { pullOut, type GameState } from '../../engine/index.ts';

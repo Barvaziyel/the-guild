@@ -79,7 +79,7 @@ export const POST_LINES: Readonly<Record<BuildingId, readonly string[]>> = {
   training_yard: ['Again. Faster this time.', 'Keep your guard up!', 'My arms are jelly.'],
 };
 
-/** Someone who wants something says so (the want shows on their sheet and the Depot's Today tab too). */
+/** Someone who wants something says so (the want shows on their sheet and the top of the Depot's yard too). */
 export const WANT_LINES: Readonly<Record<WantKind, readonly string[]>> = {
   place: ['There’s something at {place}. For me.', 'Somebody take me to {place}.'],
   trinket: ['If anyone finds {athing}, it’s mine.', 'I’d give a lot for {athing}.', 'Keep an eye out for {athing}.'],
