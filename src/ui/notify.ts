@@ -8,8 +8,6 @@ import { syncNotices } from './notice-sync.ts';
 import { noticeNumber, type PlannedNotice } from './runs-view.ts';
 
 export type NoticePermission = 'granted' | 'denied' | 'default' | 'unsupported';
-/** Whether notices may come exactly on time (Android's "Alarms & reminders"). */
-export type ExactAlarms = 'granted' | 'denied' | 'unsupported';
 
 export interface Notifier {
   permission(): NoticePermission;
@@ -17,12 +15,6 @@ export interface Notifier {
   request(): Promise<boolean>;
   /** Make the scheduled notices exactly these (adds new ones, drops the rest). */
   sync(notices: readonly PlannedNotice[]): void;
-  /** Whether notices may come on the minute, as last read. Without it Android may hold them back a while. */
-  exact(): ExactAlarms;
-  /** Read it again from the system. */
-  checkExact(): Promise<ExactAlarms>;
-  /** Open the system page where the player lets notices come on time. Resolves to whether they may now. */
-  allowExact(): Promise<boolean>;
 }
 
 export function webNotifier(): Notifier {
@@ -42,9 +34,6 @@ export function webNotifier(): Notifier {
   };
 
   return {
-    exact: () => 'unsupported',
-    checkExact: async () => 'unsupported',
-    allowExact: async () => false,
     permission: () => (supported ? Notification.permission : 'unsupported'),
     async request() {
       if (!supported) return false;
@@ -75,75 +64,42 @@ export function webNotifier(): Notifier {
  * closed. Each notice carries its id, so tapping it opens what it's about, and
  * its time, so it can be moved.
  *
- * On time (3.9.1): an exact alarm needs the player's yes since Android 14
- * (`SCHEDULE_EXACT_ALARM`, "Alarms & reminders"). Until 3.9.1 the app had
- * `USE_EXACT_ALARM`, granted on install, but Google Play only allows that one
- * in alarm clock and calendar apps. Without the yes a notice is inexact and
- * may come late; the notices are written for that (clock times, and late ones
- * taken down, 3.7.4). Each notice says which it wants: asking for an exact one
- * without the yes would open the settings page on every sync.
+ * Only the usual notifications permission (Aviel, 2026-12-03: "I'd rather not use that kind of permission and use
+ * the usual notifications permission"): no exact alarms, so Android may hold a notice back a little; the notices
+ * are written for that (clock times, and late ones taken down, 3.7.4). From 3.9.1 to 3.28.0 the player could
+ * allow "Alarms & reminders" for notices on the minute; those set that way are scheduled again, once, without it.
  */
 export function nativeNotifier(): Notifier {
   let permission: NoticePermission = 'default';
-  let exact: ExactAlarms = 'unsupported';
   const toPermission = (display: string): NoticePermission => (display === 'granted' ? 'granted' : display === 'denied' ? 'denied' : 'default');
   void LocalNotifications.checkPermissions().then((p) => (permission = toPermission(p.display)));
 
-  const readExact = async (): Promise<ExactAlarms> => {
-    try {
-      exact = (await LocalNotifications.checkExactNotificationSetting()).exact_alarm === 'granted' ? 'granted' : 'denied';
-    } catch {
-      exact = 'unsupported';
-    }
-    return exact;
-  };
-  void readExact();
-
   // Calls are chained so two syncs never race each other.
   let queue: Promise<void> = Promise.resolve();
-  let last: readonly PlannedNotice[] = [];
-  /**
-   * How the held notices were scheduled; when that changes they're all scheduled again. Kept on the
-   * phone: taking the yes back restarts the app, and Android drops the exact alarms while the
-   * plugin still lists them as pending.
-   */
-  let scheduledExact: boolean | null = readExactMark();
+  // Set as exact alarms by an older version: all scheduled again, once.
+  let again = readExactMark() !== false;
   const run = (notices: readonly PlannedNotice[]): void => {
-    last = notices;
     queue = queue
       .then(async () => {
-        const onTime = (await readExact()) !== 'denied';
-        // Unknown (the first sync since 3.9.1, which took USE_EXACT_ALARM away) counts as changed.
-        await syncNative(notices, onTime, scheduledExact !== onTime);
-        scheduledExact = onTime;
-        writeExactMark(onTime);
+        await syncNative(notices, again);
+        again = false;
+        writeExactMark();
       })
       .catch(() => undefined);
   };
 
   return {
     permission: () => permission,
-    exact: () => exact,
-    checkExact: readExact,
     async request() {
       const p = await LocalNotifications.requestPermissions();
       permission = toPermission(p.display);
       return permission === 'granted';
     },
     sync: run,
-    async allowExact() {
-      try {
-        exact = (await LocalNotifications.changeExactNotificationSetting()).exact_alarm === 'granted' ? 'granted' : 'denied';
-      } catch {
-        await readExact();
-      }
-      // Back from the settings page: the ones already set are scheduled again, on time this time.
-      run(last);
-      return exact === 'granted';
-    },
   };
 }
 
+/** Kept on the phone since 3.9.1: '1' while notices were set on the minute, '0' once they're set the usual way. */
 const EXACT_MARK = 'the-guild:notices:exact';
 
 function readExactMark(): boolean | null {
@@ -155,9 +111,9 @@ function readExactMark(): boolean | null {
   }
 }
 
-function writeExactMark(onTime: boolean): void {
+function writeExactMark(): void {
   try {
-    window.localStorage.setItem(EXACT_MARK, onTime ? '1' : '0');
+    window.localStorage.setItem(EXACT_MARK, '0');
   } catch {
     // Nothing to do: at worst the held notices are scheduled again next time.
   }
@@ -165,9 +121,9 @@ function writeExactMark(onTime: boolean): void {
 
 /**
  * Make the system's pending notices match `notices`: cancel the rest, (re)schedule what's missing or moved.
- * `again`: everything held is scheduled anew (the player let notices come on time, or took that back).
+ * `again`: everything held is scheduled anew (once, for notices an older version set on the minute).
  */
-async function syncNative(notices: readonly PlannedNotice[], onTime: boolean, again: boolean): Promise<void> {
+async function syncNative(notices: readonly PlannedNotice[], again: boolean): Promise<void> {
   const held = (await LocalNotifications.getPending()).notifications;
   const { cancel, schedule } = again ? { cancel: held.map((p) => p.id), schedule: syncNotices([], notices, Date.now()).schedule } : syncNotices(held, notices, Date.now());
   if (cancel.length > 0) await LocalNotifications.cancel({ notifications: cancel.map((id) => ({ id })) });
@@ -181,7 +137,7 @@ async function syncNative(notices: readonly PlannedNotice[], onTime: boolean, ag
       title: n.title,
       body: n.body,
       schedule: { at: new Date(n.at), allowWhileIdle: true },
-      isExactNotification: onTime,
+      isExactNotification: false,
       extra: { runId: n.id, at: n.at, ...(n.until !== undefined ? { until: n.until } : {}) },
     })),
   });

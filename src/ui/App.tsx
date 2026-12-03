@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { SEASON_GLYPHS, SEASON_NAMES, seasonNow } from './season-view.ts';
 import { advanceTime, dayAt, dueRuns, getLocation, nextDayAt, nextEliteSight, returnUnsure, searchDue, type AdvanceResult, type DepotSummary, type GameState } from '../engine/index.ts';
 import { mergeSummaries, nextDayView } from './depot-view.ts';
+import { StartCard } from './components/StartCard.tsx';
 import { TipCard } from './components/TipCard.tsx';
 import { TourCard } from './components/TourCard.tsx';
 import { BroadcastNight } from './components/BroadcastNight.tsx';
@@ -63,7 +64,7 @@ export function App() {
   useOwnedUnlock(state);
   useCloudSync();
   useLook();
-  const { tour } = usePrefs();
+  const { tour, startAsked } = usePrefs();
 
   // Each screen opens at the top, or where it was left when coming back to it.
   useLayoutEffect(() => {
@@ -163,7 +164,8 @@ export function App() {
       </main>
       {/* Not over the report it points to: it's already open (3.7.0). */}
       {time.current && !(route.screen === 'run' && route.id === time.current) && <ReturnToast state={s} reportId={time.current} more={time.more} onClose={time.dismiss} />}
-      {touring && tour && <TourCard state={s} stepId={tour} />}
+      {/* A new Depot asks for notices and a copy online first, once on the phone (3.28.1). */}
+      {touring && tour && (startAsked ? <TourCard state={s} stepId={tour} /> : <StartCard />)}
       {/* An elite seen for the first time (4c), then something the story just opened (3.14.0): not over the tour, a fight or a raid. */}
       {!touring && openingFits(route.screen) && (nextEliteSight(s) ? <EliteSight state={s} /> : <OpenedCard state={s} />)}
       {/* Something met for the first time (3.25.1): once nothing else is over the screen. */}

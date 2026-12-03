@@ -65,10 +65,6 @@ function GameSettings({ state }: { state: GameState }) {
   const { store, prefs, notifier } = useServices();
   const { wobble, notify } = usePrefs();
   const [noticeNote, setNoticeNote] = useState<string | null>(null);
-  const [exact, setExact] = useState(() => notifier.exact());
-  useEffect(() => {
-    void notifier.checkExact().then(setExact);
-  }, [notifier]);
   return (
     <div className="panel">
       <h3 className="panel-title">Game</h3>
@@ -96,24 +92,11 @@ function GameSettings({ state }: { state: GameState }) {
           }
           void notifier.request().then((allowed) => {
             prefs.set({ notify: allowed });
-            setExact(notifier.exact());
             if (!allowed) setNoticeNote("This browser won't show notices. The game still tells you who is back when you open it.");
           });
         }}
       />
       {noticeNote && <p className="field-error">{noticeNote}</p>}
-      {notify && exact === 'denied' && (
-        // Android's "Alarms & reminders" (3.9.1): without it a notice may come late.
-        <div className="toggle">
-          <span className="toggle-text">
-            <span className="toggle-label">On time</span>
-            <span className="toggle-help">Without this, Android may hold a notice back a while.</span>
-          </span>
-          <button type="button" className="btn" onClick={() => void notifier.allowExact().then(() => setExact(notifier.exact()))}>
-            Allow
-          </button>
-        </div>
-      )}
       <Toggle
         label="Hand-drawn lines"
         help="The wobble on portrait lines. Turn it off if lists scroll slowly on this phone."
