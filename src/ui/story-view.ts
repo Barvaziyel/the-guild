@@ -22,8 +22,8 @@ export interface StoryCard {
   listen?: boolean;
   /** The latest of the week's hints of Haven (3.17.0), typed out the first time it's shown, with its sound. */
   hint?: StoryHint;
-  /** Where it's done, until it is: the Gear screen, a building, the planner; or further down this tab (the corners). */
-  go?: { label: string; to: Route } | { label: string; scrollTo: string };
+  /** Where it's done, until it is: the Gear screen, a building, the planner, the corners. */
+  go?: { label: string; to: Route };
 }
 
 export interface StoryHint {
@@ -68,7 +68,7 @@ export function storyCard(state: GameState): StoryCard | undefined {
   };
 }
 
-/** A button to where the goal is worked on. The corners are on the same tab, under the yard. */
+/** A button to where the goal is worked on. */
 function goTo(state: GameState, goal: StoryGoal): { go?: StoryCard['go'] } {
   switch (goal.kind) {
     case 'kitted':
@@ -79,7 +79,7 @@ function goTo(state: GameState, goal: StoryGoal): { go?: StoryCard['go'] } {
       if (goal.at && locationState(state, goal.at).discovered) return { go: { label: `Plan a run to ${getLocation(goal.at).name.replace(/^The /, 'the ')}`, to: { screen: 'plan', locationId: goal.at } } };
       return { go: { label: 'Open the Reach', to: { screen: 'reach' } } };
     case 'corners':
-      return { go: { label: 'Show the corners', scrollTo: 'corners' } };
+      return { go: { label: 'Show the corners', to: { screen: 'depot', tab: 'corners' } } };
   }
 }
 

@@ -27,15 +27,15 @@ describe('the first week on the Yard (2.8.0)', () => {
     assert.deepEqual(storyCard(state)!.go, { label: 'Plan a run to Maple Street', to: { screen: 'plan', locationId: 'maple_street' } });
     at(state, 'first_run');
     assert.deepEqual(storyCard(state)!.go, { label: 'Open the Reach', to: { screen: 'reach' } });
-    // The corners are on the same tab, under the yard.
+    // The corners have a tab of their own (3.34.0).
     at(state, 'corners');
     state.corners.searched.push('ticket_office');
     const corners = storyCard(state)!;
     assert.equal(corners.goal, 'Search three corners of the Depot: 1 of 3.');
-    assert.deepEqual(corners.go, { label: 'Show the corners', scrollTo: 'corners' });
+    assert.deepEqual(corners.go, { label: 'Show the corners', to: { screen: 'depot', tab: 'corners' } });
   });
 
-  test('done: it says so, a dot on the Yard tab says the reward is waiting, and collecting it shows how it went', () => {
+  test('done: it says so, a dot on the Now tab says the reward is waiting, and collecting it shows how it went', () => {
     const state = testGame('met');
     for (const item of [...state.stash]) {
       const s = state.survivors.find((x) => !x.equipment[getGear(item.defId).slot]);
@@ -45,15 +45,15 @@ describe('the first week on the Yard (2.8.0)', () => {
     assert.equal(card.met, true);
     assert.equal(card.goal, 'Done: hand out the gear in the stash.');
     assert.equal(card.go, undefined);
-    assert.equal(dots(state, T0, baselineSeen(state)).depot.yard, true);
+    assert.equal(dots(state, T0, baselineSeen(state)).depot.now, true);
     // While the tour is on, the note is hidden, so no dot points at it (2.8.1).
-    assert.equal(dots(state, T0, baselineSeen(state), { touring: true }).depot.yard, undefined);
+    assert.equal(dots(state, T0, baselineSeen(state), { touring: true }).depot.now, undefined);
 
     claimStory(state, T0);
     // How it went comes first; the next step waits until it's read.
     assert.equal(storyCard(state), undefined);
     assert.deepEqual(storyEnding(state), { title: 'Kit them out', text: FIRST_WEEK[0]!.done, supplies: 'Ammo +6.', last: false });
-    assert.equal(dots(state, T0, baselineSeen(state)).depot.yard, undefined);
+    assert.equal(dots(state, T0, baselineSeen(state)).depot.now, undefined);
     seenStory(state);
     assert.equal(storyEnding(state), undefined);
     assert.equal(storyCard(state)!.title, 'A first run');
@@ -108,7 +108,7 @@ describe('the first week on the Yard (2.8.0)', () => {
     const state = testGame('tour');
     assert.equal(TOUR_STEPS.some((s) => s.target === 'story'), false);
     const done = TOUR_STEPS.at(-1)!;
-    assert.match(done.text(state), /^When you close this, a note above the yard says what to do first/);
+    assert.match(done.text(state), /^When you close this, the Now tab says what to do first/);
     delete state.story;
     assert.match(done.text(state), /^Send your first crew out/);
   });

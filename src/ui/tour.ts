@@ -76,6 +76,7 @@ export const TOUR_PARTS: readonly TourPart[] = [
   { id: 'building', title: 'Building' },
 ];
 const depot = (): Route => ({ screen: 'depot' });
+const depotNow = (): Route => ({ screen: 'depot', tab: 'now' });
 const depotBuildings = (): Route => ({ screen: 'depot', tab: 'buildings' });
 
 const SMALL = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
@@ -157,17 +158,17 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     id: 'corners',
     part: 'tip',
-    on: (r) => r.screen === 'depot' && r.tab === undefined,
+    on: (r) => r.screen === 'depot' && r.tab === 'corners',
     title: 'The Depot’s corners',
-    route: () => ({ screen: 'depot' }),
+    route: () => ({ screen: 'depot', tab: 'corners' }),
     target: 'corners',
     // Says how far the guild has got, for a tour shown again from Settings (2.8.3).
     text: (state) => {
       const minutes = CORNERS.map((c) => c.minutes);
       const left = cornersLeft(state).length;
-      if (left === 0) return 'The old depot had corners nobody had been through, and the Depot has searched them all, so their list under the yard is gone.';
+      if (left === 0) return 'The old depot had corners nobody had been through, and the Depot has searched them all, so their tab is gone.';
       const opening = left === CORNERS.length ? 'Nobody has been through the old depot yet.' : `${countOf(left, 'corner', 'corners')} of the old depot ${left === 1 ? 'is' : 'are'} still to search.`;
-      return `${opening} Under the yard, send someone who’s home to search one: ${Math.min(...minutes)} to ${Math.max(...minutes)} minutes, one at a time, and each holds something.`;
+      return `${opening} Send someone who’s home to search one: ${Math.min(...minutes)} to ${Math.max(...minutes)} minutes, one at a time, and each holds something.`;
     },
   },
   {
@@ -421,7 +422,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
     text: (state) => {
       const ideas = firstBuildSuggestions(state);
       if (ideas.length === 0) return 'Every building can go higher. Tap one to see its next level and what it costs.';
-      const besides = storyStep(state) ? 'Besides what the note above the yard asks for, good' : 'Good';
+      const besides = storyStep(state) ? 'Besides what Getting started asks for, good' : 'Good';
       return `${besides} first goals: ${joinNames(ideas)}. You'll need runs to pay for them.`;
     },
   },
@@ -433,7 +434,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
     part: 'tip',
     on: (r) => r.screen === 'depot' || r.screen === 'raid',
     title: 'Raids',
-    route: depot,
+    route: depotNow,
     target: 'raid',
     text: () =>
       `Every few real days trouble comes, and shows first: smoke on the horizon before raiders, a cough before a fever goes round. A Watchtower may see raiders coming, in time to shore up the fence, hide stores or, with a Radio Tower, call a crew home. At the gate they wait ${Math.round(RAID_WAIT / 3_600_000)} hours for you: pay, talk, or fight.`,
@@ -442,9 +443,9 @@ export const TOUR_STEPS: readonly TourStep[] = [
     id: 'warband',
     when: (state) => isOpen(state, 'raids'),
     part: 'tip',
-    on: (r) => r.screen === 'depot' && r.tab === undefined,
+    on: (r) => r.screen === 'depot' && r.tab === 'now',
     title: 'A warband',
-    route: depot,
+    route: depotNow,
     target: 'warband',
     text: () =>
       'Sometimes the trouble is a warband, walking in from far out for a day or two, on the map for all to see. Send a hunt to where it’s camped to strike first and break it, hold the gate when it comes, or pull everyone out of the outpost it’s after.',
@@ -453,23 +454,23 @@ export const TOUR_STEPS: readonly TourStep[] = [
     id: 'decisions',
     when: (state) => isOpen(state, 'decisions'),
     part: 'tip',
-    on: (r) => r.screen === 'depot' && r.tab === undefined,
+    on: (r) => r.screen === 'depot' && r.tab === 'now',
     title: 'Decisions',
-    route: depot,
+    route: depotNow,
     target: 'dilemma',
     text: () =>
-      `About once a real day something needs deciding, at the top of the yard. What follows isn't written on the buttons. Leave it ${Math.round((DILEMMA_DAYS * DAY_MS) / 3_600_000)} hours and they settle it themselves, usually badly.`,
+      `About once a real day something needs deciding, on the Now tab. What follows isn't written on the buttons. Leave it ${Math.round((DILEMMA_DAYS * DAY_MS) / 3_600_000)} hours and they settle it themselves, usually badly.`,
   },
   {
     id: 'character',
     when: (state) => isOpen(state, 'decisions'),
     part: 'tip',
-    on: (r, state) => r.screen === 'depot' && r.tab === undefined && leanings(state).length > 0,
+    on: (r, state) => r.screen === 'depot' && leanings(state).length > 0,
     title: 'What kind of Depot',
     route: () => ({ screen: 'depot' }),
     target: 'character',
     text: () =>
-      'What you choose, at the gate, with raiders, with captives and in decisions, makes the Depot welcoming or wary, merciful or ruthless, and the road hears of it. Each way has its good and its bad, under the yard. What you did lately counts most.',
+      'What you choose, at the gate, with raiders, with captives and in decisions, makes the Depot welcoming or wary, merciful or ruthless, and the road hears of it. Tap it to see each way’s good and bad. What you did lately counts most.',
   },
 
   // ---------------------------------------------------------------- later on
@@ -570,7 +571,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
     // The first week's note waits until the tour is over (2.8.1), so this step hands over to it.
     text: (state) =>
       storyStep(state)
-        ? 'When you close this, a note above the yard says what to do first, one thing at a time. The first time you meet anything else, a card like this says what it is.'
+        ? 'When you close this, the Now tab says what to do first, one thing at a time, and anything else that needs you. The first time you meet anything new, a card like this says what it is.'
         : "Send your first crew out when you're ready. The first time you meet anything else, a card like this says what it is.",
   },
 ];

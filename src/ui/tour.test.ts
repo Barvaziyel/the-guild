@@ -134,9 +134,9 @@ describe('tour', () => {
     state.corners.searched.push('freight_car', 'cellar', 'coal_bunker', 'stationmaster');
     assert.match(text('corners'), /^One corner of the old depot is still to search\./);
     state.corners.searched.push('engine_shed');
-    assert.match(text('corners'), /searched them all, so their list under the yard is gone\.$/);
+    assert.match(text('corners'), /searched them all, so their tab is gone\.$/);
     assert.doesNotMatch(text('plan'), /tries|trial|went down/, 'the tour says how risky, not how that is worked out');
-    assert.match(text('build-first'), /^Besides what the note above the yard asks for, good first goals: /);
+    assert.match(text('build-first'), /^Besides what Getting started asks for, good first goals: /);
   });
 
   /** A guild that has met everything: every step shows. */
@@ -202,9 +202,11 @@ describe('first-time tips (3.25.1)', () => {
 
   test('a tip shows on its screen once its thing is there, and not once seen', () => {
     const state = openGame('tips');
-    assert.equal(tipNow(state, yard, [], all)?.id, 'corners');
-    assert.equal(tipNow(state, yard, [], (t) => t !== 'corners')?.id !== 'corners', true, 'not while its thing is off screen');
-    assert.notEqual(tipNow(state, yard, ['corners'], all)?.id, 'corners');
+    const corners = { screen: 'depot', tab: 'corners' } as const;
+    assert.equal(tipNow(state, corners, [], all)?.id, 'corners');
+    assert.equal(tipNow(state, corners, [], (t) => t !== 'corners')?.id !== 'corners', true, 'not while its thing is off screen');
+    assert.notEqual(tipNow(state, corners, ['corners'], all)?.id, 'corners');
+    assert.notEqual(tipNow(state, yard, [], all)?.id, 'corners', 'not on the yard: they have a tab');
     assert.equal(tipNow(state, { screen: 'recruits' }, [], all)?.id, 'gate');
     assert.equal(tipNow(state, { screen: 'recruits' }, ['gate'], all), undefined);
     assert.equal(tipNow(state, { screen: 'survivor', id: state.survivors[0]!.id, tab: 'bonds' }, [], all)?.id, 'bonds');
@@ -213,7 +215,7 @@ describe('first-time tips (3.25.1)', () => {
 
   test('the cards a tip is about come up only when they are there', () => {
     const state = openGame('tips-cards');
-    const today = { screen: 'depot' } as const;
+    const today = { screen: 'depot', tab: 'now' } as const;
     assert.equal(tipNow(state, today, [], () => false), undefined, 'no raid, fork, warband or decision on screen');
     assert.equal(tipNow(state, today, [], (t) => t === 'dilemma')?.id, 'decisions');
     assert.equal(tipNow(state, today, [], (t) => t === 'radio')?.id, 'radio');

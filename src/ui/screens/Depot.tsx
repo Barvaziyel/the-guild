@@ -9,6 +9,7 @@ import {
   type DepotSummary,
   type GameState,
   isOpen,
+  storyStep,
 } from '../../engine/index.ts';
 import { DilemmaCard } from '../components/DilemmaCard.tsx';
 import { WantsCard } from '../components/WantsCard.tsx';
@@ -21,7 +22,13 @@ import { WarbandCard } from '../components/WarbandCard.tsx';
 import { Projects } from '../components/Projects.tsx';
 import { Portrait } from '../components/Portrait.tsx';
 import { navigate, useAction, useMarkSeen, usePrefs, useSeen } from '../hooks.ts';
-import { dots, foodStrait, latestNews, seeFood, seeNews, seeWants } from '../attention-view.ts';
+import { dots, foodStrait, latestNews, newLeanings, seeFood, seeNews, seeStory, seeWants } from '../attention-view.ts';
+import { nowRows, nowSheetTitle, type NowKey } from '../now-view.ts';
+import { characterName } from '../character-view.ts';
+import { cornersTab } from '../corners-view.ts';
+import type { GlyphName } from '../glyphs.ts';
+import { Sheet } from '../components/Sheet.tsx';
+import { useEffect, useState } from 'react';
 import { tourStep } from '../tour.ts';
 import { DEPOT_TABS, type DepotTab } from '../route.ts';
 import { Animals, Yard } from '../components/Yard.tsx';
@@ -33,7 +40,7 @@ import { EMPTY_DEPOT } from '../haven-view.ts';
 import { callCard } from '../rescue-view.ts';
 import { animalsTab, strayRows } from '../animals-view.ts';
 import { ItemIcon } from '../components/Art.tsx';
-import { Chips } from '../components/Glyph.tsx';
+import { Chips, Glyph } from '../components/Glyph.tsx';
 
 interface Props {
   state: GameState;
@@ -43,18 +50,34 @@ interface Props {
   onDismissAway: () => void;
 }
 
-const TAB_LABELS: Record<DepotTab, string> = { yard: 'Yard', buildings: 'Buildings', projects: 'Projects', animals: 'Animals', news: 'News' };
+const TAB_LABELS: Record<DepotTab, string> = { yard: 'Yard', now: 'Now', buildings: 'Build', projects: 'Projects', animals: 'Animals', corners: 'Corners', news: 'News' };
+const TAB_GLYPHS: Record<DepotTab, GlyphName> = { yard: 'home', now: 'bell', buildings: 'hammer', projects: 'plan', animals: 'paw', corners: 'search', news: 'news' };
 
+/**
+ * The Depot (3.34.0; Aviel, 2026-12-03: "the yard should only be the yard ... everything needs its own tab ... each tab
+ * minimal"): small tabs, each a picture and a word; the Yard is the drawing and the season; what kind of Depot it is
+ * a tag in the head; and the days that passed come up in a sheet on opening.
+ */
 export function Depot({ state, now, tab, away, onDismissAway }: Props) {
   const counts = homeCounts(state);
   const seen = useSeen(state);
   const touring = tourStep(usePrefs().tour) !== undefined;
   const marks = dots(state, now, seen, { touring }).depot;
-  // Opening the News tab reads the news.
+  const [character, setCharacter] = useState(false);
+  // Opening the News tab reads the news; the Now tab shows the wants, the food and the week's step.
   useMarkSeen(state, (st, s) => (tab === 'news' ? seeNews(st, s) : s), [tab, latestNews(state)]);
-  useMarkSeen(state, (st, s) => (tab === 'yard' ? seeWants(st, s) : s), [tab, (state.wants ?? []).map((w) => w.id).join()]);
-  useMarkSeen(state, (st, s) => (tab === 'yard' ? seeFood(st, s) : s), [tab, foodStrait(state)]);
-  const animals = tab === 'animals' || animalsTab(state, now);
+  useMarkSeen(state, (st, s) => (tab === 'now' ? seeWants(st, s) : s), [tab, (state.wants ?? []).map((w) => w.id).join()]);
+  useMarkSeen(state, (st, s) => (tab === 'now' ? seeFood(st, s) : s), [tab, foodStrait(state)]);
+  useMarkSeen(state, (st, s) => (tab === 'now' && !touring ? seeStory(st, s) : s), [tab, touring, storyStep(state)?.id]);
+  const shown = (t: DepotTab): boolean => {
+    if (t === tab) return true;
+    if (t === 'projects') return isOpen(state, 'projects');
+    if (t === 'animals') return animalsTab(state, now);
+    if (t === 'corners') return cornersTab(state);
+    return true;
+  };
+  const known = characterName(state);
+  const leaning = newLeanings(state, seen).length > 0;
 
   return (
     <section aria-labelledby="depot-title">
@@ -71,15 +94,23 @@ export function Depot({ state, now, tab, away, onDismissAway }: Props) {
             {state.depot.hungry ? ' The rations have run out.' : ''}
           </p>
         )}
-        {state.vultures.arrived && (
-          <button type="button" className="head-link vulture-standing" onClick={() => navigate({ screen: 'vultures' })}>
-            {vulturesShort(state)} <span aria-hidden="true">&rsaquo;</span>
-          </button>
-        )}
+        <div className="head-links">
+          {known && (
+            <button type="button" className="head-link character-tag" data-tour="character" onClick={() => setCharacter(true)}>
+              {known} <span aria-hidden="true">&rsaquo;</span>
+              {leaning && <span className="dot" aria-label=", something new" />}
+            </button>
+          )}
+          {state.vultures.arrived && (
+            <button type="button" className="head-link vulture-standing" onClick={() => navigate({ screen: 'vultures' })}>
+              {vulturesShort(state)} <span aria-hidden="true">&rsaquo;</span>
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="sheet-tabs depot-tabs" role="tablist" aria-label="Depot">
-        {DEPOT_TABS.filter((t) => (t !== 'projects' || isOpen(state, 'projects')) && (t !== 'animals' || animals)).map((t) => (
+        {DEPOT_TABS.filter(shown).map((t) => (
           <button
             key={t}
             type="button"
@@ -87,10 +118,11 @@ export function Depot({ state, now, tab, away, onDismissAway }: Props) {
             id={`depot-tab-${t}`}
             aria-selected={t === tab}
             aria-controls="depot-panel"
-            className="sheet-tab"
+            className="sheet-tab depot-tab"
             onClick={() => navigate(t === 'yard' ? { screen: 'depot' } : { screen: 'depot', tab: t }, { replace: true, keepScroll: true })}
           >
-            {TAB_LABELS[t]}
+            <Glyph name={TAB_GLYPHS[t]} className="depot-tab-glyph" />
+            <span className="depot-tab-label">{TAB_LABELS[t]}</span>
             {marks[t] && t !== tab && <span className="dot" aria-label=", something new" />}
           </button>
         ))}
@@ -99,15 +131,11 @@ export function Depot({ state, now, tab, away, onDismissAway }: Props) {
       <div id="depot-panel" role="tabpanel" aria-labelledby={`depot-tab-${tab}`}>
         {tab === 'yard' && (
           <>
-            {away && away.days > 0 && <AwayNote state={state} summary={away} onDismiss={onDismissAway} />}
-            <Waiting state={state} now={now} />
-            <StoryCard state={state} />
             <Yard state={state} now={now} />
             <SeasonCard state={state} now={now} />
-            <CharacterCard state={state} />
-            <Corners state={state} now={now} />
           </>
         )}
+        {tab === 'now' && <Now state={state} now={now} touring={touring} />}
         {tab === 'buildings' && <Buildings state={state} />}
         {tab === 'projects' && <Projects state={state} />}
         {tab === 'animals' && (
@@ -121,52 +149,115 @@ export function Depot({ state, now, tab, away, onDismissAway }: Props) {
             <Animals state={state} />
           </>
         )}
+        {tab === 'corners' && <Corners state={state} now={now} />}
         {tab === 'news' && <News state={state} limit={60} />}
       </div>
+
+      <Sheet open={character} title="What the road says" onClose={() => setCharacter(false)}>
+        {character && <CharacterCard state={state} />}
+      </Sheet>
+      {away && away.days > 0 && !touring && (
+        <Sheet open title={summaryTitle(away)} onClose={onDismissAway}>
+          <AwayNote state={state} summary={away} onDismiss={onDismissAway} />
+        </Sheet>
+      )}
     </section>
   );
 }
 
-/** What needs a look: the note from while you were away, food, traders, crews out, the gate, the gear. */
+/** Rows whose card shows what came of an answer: the sheet stays open on it after the row has gone. */
+const LINGERS = (key: NowKey): boolean => key === 'dilemma' || key.startsWith('radio:') || key === 'story';
+
 /**
- * What needs dealing with, at the top of the Yard (3.34.0; it had a tab of its own, Today: "kind of useless", Aviel):
- * the cards that want an answer, food running short, a trader's offers and people at the gate. Nothing when there's
- * nothing: the yard below says the rest (who's out, who's home), and the Runs tab has the crews.
+ * What's waiting (3.34.0, Today's until then: "kind of useless", Aviel), a row each; a tap opens its whole card in a
+ * sheet. Nothing waiting is one line.
  */
-function Waiting({ state, now }: { state: GameState; now: number }) {
-  const counts = homeCounts(state);
-  const atGate = state.depot.recruits.length;
-  const food = foodWarning(state);
+function Now({ state, now, touring }: { state: GameState; now: number; touring: boolean }) {
+  const seen = useSeen(state);
+  const rows = nowRows(state, now, seen, { touring });
+  const [open, setOpen] = useState<NowKey | null>(null);
+  const [title, setTitle] = useState('');
+  const gone = open !== null && !rows.some((r) => r.key === open);
+  // A card that's dealt with and has nothing more to say closes its sheet.
+  useEffect(() => {
+    if (gone && open && !LINGERS(open)) setOpen(null);
+  }, [gone, open]);
 
   return (
-    <>
-      <RaidCard state={state} now={now} />
-      <WarbandCard state={state} now={now} />
-      <FightCalls state={state} now={now} />
-      <RadioCalls state={state} now={now} />
-      <DilemmaCard state={state} now={now} />
-      <CallForHelp state={state} now={now} />
-      <WantsCard state={state} now={now} />
-
-      {food && (
-        <div className="panel food-warning" role="status">
-          <h3 className="panel-title">Food</h3>
-          <p>{food}</p>
-        </div>
+    <div className="panel now-panel">
+      {rows.length === 0 ? (
+        <p className="now-quiet">Nothing waiting.</p>
+      ) : (
+        <ul className="now-rows">
+          {rows.map((r) => (
+            <li key={r.key}>
+              <button
+                type="button"
+                className={`now-row${r.urgent ? ' is-urgent' : ''}`}
+                {...(r.tour ? { 'data-tour': r.tour } : {})}
+                onClick={() => {
+                  if (r.go) return navigate(r.go);
+                  // A fight says where in its title, since its card's kicker is hidden in the sheet.
+                  setTitle(r.key.startsWith('fight:') ? r.title : nowSheetTitle(r.key));
+                  setOpen(r.key);
+                }}
+              >
+                <Glyph name={r.glyph} className="now-glyph" />
+                <span className="now-text">
+                  <span className="now-title">{r.title}</span>
+                  {r.sub && <span className="now-sub">{r.sub}</span>}
+                </span>
+                {r.dot && <span className="dot" aria-label=", waiting" />}
+                <span className="now-chevron" aria-hidden="true">
+                  &rsaquo;
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
+      <Sheet open={open !== null} title={title} onClose={() => setOpen(null)}>
+        {open && <NowCard state={state} now={now} which={open} />}
+      </Sheet>
+    </div>
+  );
+}
 
-      {state.depot.offers.length > 0 && <Offers state={state} />}
+/** The whole card behind a row of the Now tab. */
+function NowCard({ state, now, which }: { state: GameState; now: number; which: NowKey }) {
+  if (which.startsWith('fight:')) return <FightCalls state={state} now={now} runId={which.slice(6)} />;
+  if (which.startsWith('radio:')) return <RadioCalls state={state} now={now} runId={which.slice(6)} />;
+  switch (which) {
+    case 'raid':
+      return <RaidCard state={state} now={now} />;
+    case 'warband':
+      return <WarbandCard state={state} now={now} />;
+    case 'dilemma':
+      return <DilemmaCard state={state} now={now} />;
+    case 'rescue':
+      return <CallForHelp state={state} now={now} />;
+    case 'story':
+      return <StoryCard state={state} />;
+    case 'wants':
+      return <WantsCard state={state} now={now} />;
+    case 'food':
+      return <FoodCard state={state} />;
+    case 'offers':
+      return <Offers state={state} />;
+    default:
+      return <p className="panel-help">Everyone is out or at an outpost: nobody is home if raiders come.</p>;
+  }
+}
 
-      {atGate > 0 && (
-        <div className="panel">
-          <h3 className="panel-title">At the gate</h3>
-          <button type="button" className="btn gate-button" onClick={() => navigate({ screen: 'recruits' })}>
-            {atGate === 1 ? 'Someone wants to join' : `${atGate} want to join`}
-            {counts.beds >= counts.cap && <span className="gate-full"> · no bed free</span>}
-          </button>
-        </div>
-      )}
-    </>
+function FoodCard({ state }: { state: GameState }) {
+  const food = foodWarning(state);
+  return (
+    <div className="panel food-warning" role="status">
+      {food ? <p>{food}</p> : <p>There’s enough again.</p>}
+      <button type="button" className="btn" onClick={() => navigate({ screen: 'building', id: 'garden' })}>
+        The Garden
+      </button>
+    </div>
   );
 }
 
@@ -289,8 +380,7 @@ function BuildingCard({ row: r }: { row: BuildingRow }) {
 function AwayNote({ state, summary, onDismiss }: { state: GameState; summary: DepotSummary; onDismiss: () => void }) {
   const news = summary.news.filter((n) => !n.tags?.includes('run'));
   return (
-    <div className="panel away-note" role="status">
-      <h3 className="panel-title">{summaryTitle(summary)}</h3>
+    <div className="away-note" role="status">
       <Chips chips={summaryChips(summary)} className="away-chips" />
       {summaryWarnings(summary, state).map((line) => (
         <p key={line} className="away-warning">
