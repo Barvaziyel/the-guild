@@ -349,7 +349,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
       const place = easiestPlace(state);
       const first = place ? ` A good first run: three people scavenging ${place.name.replace(/^The /, 'the ')}.` : '';
       // 3.13.0: places that need the right people; 3.30.0: found by going back, got into once.
-      return `Pick a crew of 1 to ${MAX_CREW}, then their orders; the pictures under each order say what it does, and the bottom says how risky the run is. Each level of a place hides a best part, a locked safe or a sealed door, that crews come across by going back. Once it's found, its pictures light up when someone in the crew can get in: it pays well, once.${first}`;
+      return `Pick a crew of 1 to ${MAX_CREW}, then their orders; the pictures under each order say what it does, and the bottom says how risky the run is. Each level of a place hides a best part, a locked safe or a sealed door, found by going back. Its pictures light up when someone in the crew has what it takes: still a gamble, but it pays well, once.${first}`;
     },
   },
   {
