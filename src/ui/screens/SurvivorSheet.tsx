@@ -33,7 +33,7 @@ import { Sheet } from '../components/Sheet.tsx';
 import { scoresToSettle } from '../stories-view.ts';
 import { Portrait } from '../components/Portrait.tsx';
 import { goBack, navigate, useAction, useMarkSeen, useSeeGear, useSeen, useServices } from '../hooks.ts';
-import { seeChronicle, sheetDots } from '../attention-view.ts';
+import { seeChronicle, sheetDots, sheetReasons } from '../attention-view.ts';
 import type { SheetTab } from '../route.ts';
 import { backIn, runOfSurvivor } from '../runs-view.ts';
 import { ItemIcon } from '../components/Art.tsx';
@@ -108,7 +108,8 @@ export function SurvivorSheet({ state, id, tab, day, now }: Props) {
             onClick={() => navigate({ screen: 'survivor', id, tab: t }, { replace: true, keepScroll: true })}
           >
             {t === 'stats' && (dead || child) ? 'Stats' : TAB_LABELS[t]}
-            {marks[t] && t !== current && <span className="dot" aria-label=", something new" />}
+            {/* A Chronicle's dot goes once it's open; what wants dealing with keeps its dot till it's dealt with (3.28.2). */}
+            {marks[t] && (t !== current || t === 'stats') && <span className="dot" aria-label={t === 'stats' ? ', something to see to' : ', something new'} />}
           </button>
         ))}
       </div>
@@ -436,10 +437,12 @@ function TraitsPanel({ survivor: s }: { survivor: Survivor }) {
 function GearPanel({ state, survivor: s }: { state: GameState; survivor: Survivor }) {
   const [open, setOpen] = useState<Slot | null>(null);
   const editable = canChangeGear(s);
+  const wanting = sheetReasons(state, s).gear;
   return (
     <section className="panel" aria-labelledby="gear-title">
       <h3 id="gear-title" className="panel-title">
         Gear
+        {wanting.length > 0 && <span className="dot" aria-label=", something in the stash for an empty slot" />}
       </h3>
       {!editable && <p className="hint">Gear can be changed when {s.firstName} is back at the Depot.</p>}
       <ul className="gear">
@@ -451,6 +454,7 @@ function GearPanel({ state, survivor: s }: { state: GameState; survivor: Survivo
             slot={slot}
             editable={editable}
             open={open === slot}
+            wanting={wanting.includes(slot)}
             onToggle={() => setOpen(open === slot ? null : slot)}
             onDone={() => setOpen(null)}
           />
@@ -472,11 +476,13 @@ interface SlotProps {
   slot: Slot;
   editable: boolean;
   open: boolean;
+  /** Empty, with something in the stash for it: a dot on Equip. */
+  wanting: boolean;
   onToggle: () => void;
   onDone: () => void;
 }
 
-function GearSlot({ state, survivor: s, slot, editable, open, onToggle, onDone }: SlotProps) {
+function GearSlot({ state, survivor: s, slot, editable, open, wanting, onToggle, onDone }: SlotProps) {
   const { store } = useServices();
   const item = s.equipment[slot];
   const view = item ? itemView(item) : undefined;
@@ -515,6 +521,7 @@ function GearSlot({ state, survivor: s, slot, editable, open, onToggle, onDone }
         {editable && (item || options.length > 0) && (
           <button type="button" className="btn btn-small" aria-expanded={open} aria-controls={pickerId} onClick={onToggle}>
             {item ? 'Change' : 'Equip'}
+            {wanting && !open && <span className="dot" aria-label=", something in the stash fits" />}
           </button>
         )}
       </div>

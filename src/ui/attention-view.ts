@@ -258,12 +258,21 @@ export function newChronicle(state: GameState, seen: Seen, id: string): number {
   return Math.max(0, s.chronicle.length - (seen.chronicle[id] ?? s.chronicle.length));
 }
 
+/**
+ * What on someone's Stats and gear tab wants dealing with (3.28.2): the slots going without while the stash has
+ * something for them, and stress close to breaking. Each is dotted where it is, so a dot on their row leads to it.
+ */
+export function sheetReasons(state: GameState, s: Survivor): { gear: Slot[]; breaking: boolean } {
+  return { gear: missingGear(state, s), breaking: s.stress >= NEAR_BREAKING };
+}
+
 /** The tabs of someone's sheet with something on them: gear to take or close to breaking, and new Chronicle lines. */
 export function sheetDots(state: GameState, seen: Seen, id: string): Partial<Record<SheetTab, true>> {
   const s = state.survivors.find((x) => x.id === id);
   if (!s) return {};
   const out: Partial<Record<SheetTab, true>> = {};
-  if (missingGear(state, s).length > 0 || s.stress >= NEAR_BREAKING) out.stats = true;
+  const why = sheetReasons(state, s);
+  if (why.gear.length > 0 || why.breaking) out.stats = true;
   if (newChronicle(state, seen, id) > 0) out.story = true;
   return out;
 }
