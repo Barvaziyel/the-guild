@@ -1,4 +1,5 @@
 import { STRESS_HIGH, STRESS_MAX, maxHp, type Survivor } from '../../engine/index.ts';
+import { NEAR_BREAKING } from '../attention-view.ts';
 
 interface MeterProps {
   label: string;
@@ -9,9 +10,11 @@ interface MeterProps {
   kind: 'hp' | 'stress' | 'practice';
   /** Draw a tick at this value (the stress danger line). */
   mark?: number;
+  /** A red dot by the label: close to breaking (3.28.2). */
+  dot?: boolean;
 }
 
-export function Meter({ label, value, max, reading, kind, mark }: MeterProps) {
+export function Meter({ label, value, max, reading, kind, mark, dot }: MeterProps) {
   const pct = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
   let level = '';
   if (kind === 'hp') level = pct <= 25 ? 'low' : pct <= 50 ? 'mid' : '';
@@ -19,7 +22,10 @@ export function Meter({ label, value, max, reading, kind, mark }: MeterProps) {
   return (
     <span className={`meter meter-${kind} ${level}`}>
       <span className="meter-text">
-        <span className="meter-label">{label}</span>
+        <span className="meter-label">
+          {label}
+          {dot && <span className="dot" aria-label=", close to breaking" />}
+        </span>
         <span className="meter-reading">{reading}</span>
       </span>
       <span className="meter-track" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value}>
@@ -36,7 +42,7 @@ export function Vitals({ survivor }: { survivor: Survivor }) {
   return (
     <span className="vitals">
       <Meter label="HP" value={survivor.hp} max={hpMax} reading={`${survivor.hp} / ${hpMax}`} kind="hp" />
-      <Meter label="Stress" value={survivor.stress} max={STRESS_MAX} reading={String(survivor.stress)} kind="stress" mark={STRESS_HIGH} />
+      <Meter label="Stress" value={survivor.stress} max={STRESS_MAX} reading={String(survivor.stress)} kind="stress" mark={STRESS_HIGH} dot={survivor.stress >= NEAR_BREAKING && survivor.status !== 'dead'} />
     </span>
   );
 }

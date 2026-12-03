@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { MAX_LOG, addChronicle, addGuildLog, createItem, ensureLocationState, equipFromStash, type GameState } from '../engine/index.ts';
 import { T0, testGame } from '../engine/test-utils.ts';
-import { baselineSeen, dots, latestNews, mapNews, missingGear, newChronicle, newLeanings, newlyBuilt, seeBuilt, seeLeanings, seeChronicle, seeGear, seeMap, seeNews, seePlace, seeStash, seeStores, seenFor, sheetDots, storesNews, todayReasons, urgentItems } from './attention-view.ts';
+import { baselineSeen, dots, latestNews, mapNews, missingGear, newChronicle, newLeanings, newlyBuilt, seeBuilt, seeLeanings, seeChronicle, seeGear, seeMap, seeNews, seePlace, seeStash, seeStores, seenFor, sheetDots, sheetReasons, storesNews, todayReasons, urgentItems } from './attention-view.ts';
 import { slotViews } from './gear-view.ts';
 
 function bare(state: GameState): void {
@@ -63,6 +63,11 @@ describe('where to look (3.5.0)', () => {
     assert.deepEqual(missingGear(state, a), ['weapon']);
     assert.equal(dots(state, T0, seen).tabs.gear, true);
     assert.equal(sheetDots(state, seen, a.id).stats, true);
+    // The sheet says where: the empty slot, not just the tab (3.28.2).
+    assert.deepEqual(sheetReasons(state, a), { gear: ['weapon'], breaking: false });
+    a.stress = 85;
+    assert.deepEqual(sheetReasons(state, a), { gear: ['weapon'], breaking: true });
+    a.stress = 0;
     const slots = slotViews(state, a);
     assert.deepEqual(slots.map((s) => [s.slot, s.wanting]), [['weapon', true], ['armor', false], ['tool', false], ['trinket', false]]);
     seen = seeStash(state, seen);
