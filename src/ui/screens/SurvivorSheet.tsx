@@ -33,7 +33,7 @@ import { Sheet } from '../components/Sheet.tsx';
 import { scoresToSettle } from '../stories-view.ts';
 import { Portrait } from '../components/Portrait.tsx';
 import { goBack, navigate, useAction, useMarkSeen, useSeeGear, useSeen, useServices } from '../hooks.ts';
-import { seeChronicle, sheetDots, sheetReasons } from '../attention-view.ts';
+import { seeChronicle, seeWantsOf, sheetDots, sheetReasons } from '../attention-view.ts';
 import type { SheetTab } from '../route.ts';
 import { backIn, runOfSurvivor } from '../runs-view.ts';
 import { ItemIcon } from '../components/Art.tsx';
@@ -75,6 +75,8 @@ export function SurvivorSheet({ state, id, tab, day, now }: Props) {
   // A dot on a tab with something new; opening the Chronicle reads it (3.5.0).
   const marks = sheetDots(state, useSeen(state), id);
   useMarkSeen(state, (st, seen) => (tab === 'story' ? seeChronicle(st, seen, id) : seen), [tab, id, s?.chronicle.length]);
+  // What they want is on the sheet's first lines, whichever tab: opening it reads it.
+  useMarkSeen(state, (st, seen) => seeWantsOf(st, seen, id), [id, (state.wants ?? []).map((w) => w.id).join()]);
   if (!s) {
     return (
       <div className="sheet">

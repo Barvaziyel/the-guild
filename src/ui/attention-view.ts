@@ -237,6 +237,17 @@ export function seeWants(state: GameState, seen: Seen): Seen {
   return seen.wants && now.length === seen.wants.length && now.every((id) => seen.wants!.includes(id)) ? seen : { ...seen, wants: now };
 }
 
+/**
+ * One person's wants, seen on their sheet (3.34.2; Aviel's bug report: "Why Jules Keels has a red dot"): her want
+ * was a dot on her Roster row, and only the Depot's Now tab took it away. Her sheet says what she wants, so opening it
+ * reads it too.
+ */
+export function seeWantsOf(state: GameState, seen: Seen, id: string): Seen {
+  if (!seen.wants) return seen;
+  const fresh = (state.wants ?? []).filter((w) => w.who === id && !seen.wants!.includes(w.id)).map((w) => w.id);
+  return fresh.length === 0 ? seen : { ...seen, wants: [...seen.wants, ...fresh] };
+}
+
 /** The first week's step the Now tab showed (3.34.0). */
 export function seeStory(state: GameState, seen: Seen): Seen {
   const step = storyStep(state)?.id;
