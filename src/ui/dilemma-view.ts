@@ -44,6 +44,22 @@ export function whenText(at: number, now: number): string {
   return `in ${diff} days, at ${time}`;
 }
 
+/**
+ * A moment to follow "by", "till", "until" or "before" (3.34.2; Aviel: "it says until in 2 days, which isn't
+ * grammatically correct"): "9:40 PM", "tomorrow, 9:40 PM", "Saturday, 9:40 PM", and past a week "Dec 12, 9:40 PM".
+ * `whenText` is for after a verb ("comes in 2 days, at 9:40 PM").
+ */
+export function byText(at: number, now: number): string {
+  const day = (t: number): number => Math.floor((t - new Date(t).getTimezoneOffset() * 60_000) / 86_400_000);
+  const diff = day(at) - day(now);
+  const time = clockTime(at);
+  if (diff <= 0) return time;
+  if (diff === 1) return `tomorrow, ${time}`;
+  const date = new Date(at);
+  if (diff < 7) return `${date.toLocaleDateString('en-US', { weekday: 'long' })}, ${time}`;
+  return `${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}, ${time}`;
+}
+
 /** The decision waiting at the Depot, ready to show; undefined when there's none (or it no longer matters). */
 export function dilemmaCard(state: GameState, now: number): DilemmaCard | undefined {
   const d = state.dilemmas.active;
@@ -58,7 +74,7 @@ export function dilemmaCard(state: GameState, now: number): DilemmaCard | undefi
     // The stranger, the Vultures' envoy and a prisoner of theirs get faces too (§7.11).
     people: [...involved, ...[roles.s, roles.v, roles.p].filter((x): x is Survivor => x !== undefined && !involved.includes(x))],
     choices: def.choices.map((c) => fillRoles(c.label, roles)),
-    deadline: `Decide by ${whenText(dilemmaDeadline(state)!, now)}.`,
+    deadline: `Decide by ${byText(dilemmaDeadline(state)!, now)}.`,
     otherwise: `After that, ${joinNames(involved.map((s) => s.firstName))} will settle it ${involved.length === 1 ? 'alone' : 'themselves'}.`,
   };
 }

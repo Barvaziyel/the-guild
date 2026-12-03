@@ -37,6 +37,13 @@ describe('what people want, on screen (3.19.0)', () => {
     // On the sheet it starts the line.
     assert.equal(wantFor(state, b!.id, now)?.text, 'Wants a day off at home, with no post.');
     assert.equal(wantFor(state, 'nobody', now), undefined);
+    // On the sheet (3.34.2): a sentence of its own, what seeing to it and letting it lapse do, and no button to the sheet it's on.
+    const sheet = wantFor(state, b!.id, now)!;
+    assert.match(sheet.until, /^Until .+\.$/);
+    assert.doesNotMatch(sheet.until, /until in /i, 'a moment after "until", not "in 2 days"');
+    assert.deepEqual(sheet.chips.map((c) => c.tone), ['good', 'bad']);
+    assert.equal(sheet.go, undefined, 'a day off is seen to from their own sheet');
+    assert.equal(wantFor(state, a!.id, now)?.go?.to.screen, 'plan');
   });
 
   test('a post is named as it stands, and a want of someone gone isn’t shown', () => {

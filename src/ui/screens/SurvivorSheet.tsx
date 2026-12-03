@@ -206,9 +206,21 @@ function SheetHeader({ state, survivor: s, day, now }: { state: GameState; survi
             </button>
           )}
           {want && (
-            <p className="sheet-want">
-              {want.text} <span className="sheet-want-until">{want.until}</span>
-            </p>
+            <div className="sheet-want" role="note">
+              <Glyph name="heart" className="sheet-want-glyph" />
+              <div className="sheet-want-body">
+                <p className="sheet-want-text">{want.text}</p>
+                <p className="sheet-want-until">
+                  <Glyph name="clock" className="sheet-want-clock" /> {want.until}
+                </p>
+                <Chips chips={want.chips} />
+                {want.go && (
+                  <button type="button" className="btn btn-small sheet-want-go" onClick={() => navigate(want.go!.to)}>
+                    {want.go.label}
+                  </button>
+                )}
+              </div>
+            </div>
           )}
           <Vitals survivor={s} />
           <PostPicker state={state} survivor={s} />

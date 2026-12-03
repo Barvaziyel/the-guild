@@ -18,7 +18,7 @@ import {
   type RunSummary,
   type Survivor,
 } from '../engine/index.ts';
-import { whenText } from './dilemma-view.ts';
+import { byText } from './dilemma-view.ts';
 import { clockTime } from './time.ts';
 import { joinNames, runCrewNames, type Choice, type PlannedNotice } from './runs-view.ts';
 
@@ -43,7 +43,7 @@ export function callCard(state: GameState, now: number): CallCard | undefined {
     const run = state.runs.find((r) => r.id === call.runId);
     return { ...base, runId: call.runId, when: run ? `${joinNames(runCrewNames(run))} ${run.plan.crew.length === 1 ? 'is' : 'are'} on the way.` : 'A crew is on the way.' };
   }
-  return { ...base, when: `Go before ${whenText(dayStart(state, call.expiresDay), now)}, or the voice will go quiet.` };
+  return { ...base, when: `Go before ${byText(dayStart(state, call.expiresDay), now)}, or the voice will go quiet.` };
 }
 
 /** The trouble, without the place: for the planner, which is already at it. */
