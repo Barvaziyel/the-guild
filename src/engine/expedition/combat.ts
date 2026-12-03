@@ -1371,7 +1371,7 @@ function outOfReach(sim: Sim, enemies: readonly Enemy[]): void {
 
 /** A view kept in a fight's film: nothing to order with and no lines, which the beat has. */
 function forFilm(view: FightView): FightView {
-  return { ...view, lines: [], crew: view.crew.map((c) => ({ ...c, moves: [], byRank: { front: [], back: [] } })) };
+  return { ...view, lines: [], crew: view.crew.map(({ stats: _, ...c }) => ({ ...c, moves: [], byRank: { front: [], back: [] } })) };
 }
 
 export function fight(sim: Sim, enemies: Enemy[], start: FightStart): FightResult {
