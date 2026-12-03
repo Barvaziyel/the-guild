@@ -6074,6 +6074,22 @@ p.is-bad {
   cursor: pointer;
 }
 
+.story-aside {
+  margin-top: 1rem;
+  padding-top: 0.625rem;
+  border-top: 1.5px dashed rgb(43 36 32 / 0.3);
+}
+
+.story-aside-kicker {
+  margin: 0;
+  color: #6b6156;
+  font-size: 0.875rem;
+}
+
+.story-aside .story-hint {
+  margin-top: 0.25rem;
+}
+
 .story-hint.is-radio {
   border-left-color: var(--rust);
 }
