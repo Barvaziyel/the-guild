@@ -60,7 +60,6 @@ export function StoryCard({ state }: { state: GameState }) {
       <h3 id="story-title" className="story-title">
         {card!.title}
       </h3>
-      {card!.hint && <Hint hint={card!.hint} />}
       <p>{card!.text}</p>
       <p className="story-goal">{card!.goal}</p>
       <div className="story-foot">
@@ -87,6 +86,13 @@ export function StoryCard({ state }: { state: GameState }) {
         <p className="story-reward">{card!.reward}</p>
       </div>
       {error && <p className="field-error">{error}</p>}
+      {/* The long story, beside the step and not part of it: under its own line, after what the step asks. */}
+      {card!.hint && (
+        <div className="story-aside">
+          <p className="story-aside-kicker">{card!.hint.kicker}</p>
+          <Hint hint={card!.hint} />
+        </div>
+      )}
     </section>
   );
 }

@@ -28,6 +28,12 @@ export interface StoryCard {
 
 export interface StoryHint {
   id: string;
+  /**
+   * Over it, so it doesn't read as part of the step (3.33.0; Aviel, 2026-12-03: "What's the relation between the
+   * stranger coming to the gate ... and someone saw smoke over Maple Street?"): none. It's the long story going on
+   * beside the week's steps.
+   */
+  kicker: string;
   text: string;
   /** Over the radio: static and a word ("…clean water…"), or the dial; else a pen, as it's written down. */
   sound: 'water' | 'dial' | 'pen_scratch';
@@ -39,7 +45,7 @@ export function storyHint(state: GameState): StoryHint | undefined {
   const last = state.story?.seeds?.at(-1);
   if (!last) return undefined;
   const radio = STORY_SEEDS.find((s) => s.id === last.id)?.radio === true;
-  return { id: `${last.id}:${last.day}`, text: last.text, sound: last.id === 'static' ? 'water' : radio ? 'dial' : 'pen_scratch', radio };
+  return { id: `${last.id}:${last.day}`, kicker: 'Meanwhile', text: last.text, sound: last.id === 'static' ? 'water' : radio ? 'dial' : 'pen_scratch', radio };
 }
 
 /** The step under way, or undefined once the week is done (or while the last step's ending waits to be read). */
