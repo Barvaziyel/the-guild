@@ -56,7 +56,7 @@ function goalProgress(state: GameState, goal: StoryGoal): { met: boolean; have?:
       const people = state.survivors.filter((s) => s.outpost === undefined);
       const fits = state.stash.some((i) => {
         const slot = getGear(i.defId).slot;
-        return slot !== 'trinket' && people.some((s) => !s.equipment[slot]);
+        return slot !== 'trinket' && slot !== 'head' && people.some((s) => !s.equipment[slot]);
       });
       return { met: !fits };
     }

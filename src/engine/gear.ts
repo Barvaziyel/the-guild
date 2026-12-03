@@ -56,6 +56,13 @@ export function armorValue(item: ItemInstance): number {
   return Math.max(0, def.armor + qualityMod(item));
 }
 
+/** All the armor someone has on (3.31.0): the body's and the head's together. */
+export function wornArmor(s: Survivor): number {
+  let total = 0;
+  for (const item of equippedItems(s)) total += armorValue(item);
+  return total;
+}
+
 export function equippedItems(s: Survivor): ItemInstance[] {
   const out: ItemInstance[] = [];
   for (const item of Object.values(s.equipment)) if (item) out.push(item);

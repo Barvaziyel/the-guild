@@ -173,7 +173,8 @@ export interface TraitInstance {
 
 // ---------------------------------------------------------------- gear
 
-export const SLOTS = ['weapon', 'armor', 'tool', 'trinket'] as const;
+/** What someone wears and carries. The head (3.31.0): hats, goggles, masks, each with its own use. */
+export const SLOTS = ['weapon', 'armor', 'head', 'tool', 'trinket'] as const;
 export type Slot = (typeof SLOTS)[number];
 
 export const QUALITIES = ['rusty', 'common', 'solid', 'prime', 'relic'] as const;
@@ -210,6 +211,8 @@ export interface GearHooks {
   needCover?: NeedKind[];
   /** Lowers the bar for these needs, for whoever holds it (§7.16): Lockpicks and a lock. */
   needHelp?: NeedKind[];
+  /** Keeps the winter cold off on the road (§9.15): no stress from it for whoever wears it (a Wool Cap, 3.31.0). */
+  warm?: boolean;
   checkMods?: CheckMod[];
 }
 
@@ -225,7 +228,7 @@ export interface GearDef {
   toHit?: number;
   /** Ranged weapons that spend ammo. */
   usesAmmo?: boolean;
-  /** Armor: damage soaked per hit and added to defense. */
+  /** Armor: damage soaked per hit and added to defense. Worn on the body or the head, and the two add up. */
   armor?: number;
   statMods?: Partial<Stats>;
   hooks?: GearHooks;

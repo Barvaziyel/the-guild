@@ -52,7 +52,7 @@ import {
 import { PRESS_ASIDES, PRESS_ON, PRESS_ON_GO, PRESS_ON_HOME, PRESS_ON_PICKS, getEnemy, getLocation, getTrait, getVehicleDef, partAt, type PressOnDef, type PressOnTeaser } from '../content/index.ts';
 import { DEPART_LINES, RETURN_LINES } from '../content/flavor.ts';
 import { applyEvolutions } from '../evolution.ts';
-import { itemDef, itemName, sumGearHook } from '../gear.ts';
+import { gearHooks, itemDef, itemName, sumGearHook } from '../gear.ts';
 import { addFlag, adjustRelationship, getRelationship, labelFor, pairKey, relationshipLabel, traitAffinity } from '../relationships.ts';
 import { Rng } from '../rng.ts';
 import { carryCapacity, maxHp } from '../stats.ts';
@@ -404,8 +404,8 @@ function endBeat(sim: Sim, kind: MidKind): void {
       return label === 'rival' || label === 'feud';
     });
     delta += (sim.loc.danger - 1) * STRESS_PER_DANGER_BEAT;
-    // No fire out there in winter (§9.15).
-    delta += roadColdOn(sim.state, simDay(sim));
+    // No fire out there in winter (§9.15), unless something keeps it off (a Wool Cap).
+    if (!gearHooks(m.s).some((h) => h.warm)) delta += roadColdOn(sim.state, simDay(sim));
     if (hasRival) delta += STRESS_RIVAL_PER_BEAT;
     if (crew.length >= 3) delta += sumTraitHook(m.s, 'crowdStress');
     for (const o of others) delta -= sumTraitHook(o.s, 'crewStressRelief');

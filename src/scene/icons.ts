@@ -109,6 +109,55 @@ export const ITEM_DRAWINGS: Record<string, () => string> = {
     circle(20, 28, 4, '#3a302a', FINE) +
     circle(20, 28, 1.6, METAL, FINE) +
     line(15, 14, 18, 12, 1, '#d9e6e2'),
+  // ---------------------------------------------------------------- the head (3.31.0)
+  bandana: () =>
+    pathEl('M 6 16 Q 20 9 34 16 L 31 25 Q 20 31 9 25 Z', '#9e3b2e', BOLD) +
+    pathEl('M 31 18 L 37 15 L 36 21 L 34 22 Z', '#9e3b2e', FINE) +
+    circle(14, 19, 1, '#efe2c4', 'stroke="none"') +
+    circle(20, 17, 1, '#efe2c4', 'stroke="none"') +
+    circle(26, 19, 1, '#efe2c4', 'stroke="none"') +
+    circle(17, 24, 1, '#efe2c4', 'stroke="none"') +
+    circle(23, 24, 1, '#efe2c4', 'stroke="none"'),
+  goggles: () =>
+    pathEl('M 4 20 Q 20 12 36 20', 'none', `stroke="${INK}" stroke-width="4.4" stroke-linecap="round"`) +
+    pathEl('M 4 20 Q 20 12 36 20', 'none', `stroke="${LEATHER}" stroke-width="2.6" stroke-linecap="round"`) +
+    circle(13, 21, 6.4, '#3a3d3f', BOLD) +
+    circle(27, 21, 6.4, '#3a3d3f', BOLD) +
+    circle(13, 21, 4, '#86aaa3', FINE) +
+    circle(27, 21, 4, '#86aaa3', FINE) +
+    line(11, 19, 13, 18, 1, '#d9e6e2') +
+    line(25, 19, 27, 18, 1, '#d9e6e2'),
+  cowboy_hat: () =>
+    pathEl('M 3 25 Q 20 31 37 25 Q 34 29 20 30 Q 6 29 3 25 Z', '#8a5a34', BOLD) +
+    pathEl('M 11 25 L 12 13 Q 16 9 20 12 Q 24 9 28 13 L 29 25 Q 20 28 11 25 Z', '#8a5a34', BOLD) +
+    pathEl('M 11.5 21 Q 20 24 28.5 21 L 28.8 24 Q 20 27 11.2 24 Z', '#3a2a20', FINE),
+  wool_cap: () =>
+    pathEl('M 8 27 Q 7 9 20 8 Q 33 9 32 27 Z', '#5f7a52', BOLD) +
+    rect(7, 24, 26, 7, '#4a6141', BOLD) +
+    line(12, 25, 12, 30, 1, '#33452c') +
+    line(17, 25, 17, 30, 1, '#33452c') +
+    line(23, 25, 23, 30, 1, '#33452c') +
+    line(28, 25, 28, 30, 1, '#33452c') +
+    circle(20, 7, 3, '#c9a23f', FINE),
+  hard_hat: () =>
+    pathEl('M 9 26 Q 9 10 20 9 Q 31 10 31 26 Z', '#e0b13a', BOLD) +
+    pathEl('M 4 26 L 36 26 L 35 30 L 5 30 Z', '#e0b13a', BOLD) +
+    pathEl('M 17 10 L 17 26 M 23 10 L 23 26', 'none', `stroke="#b88d24" stroke-width="1.2"`) +
+    line(12, 16, 14, 13, 1, '#f5dc96'),
+  headlamp: () =>
+    pathEl('M 4 24 Q 20 15 36 24', 'none', `stroke="${INK}" stroke-width="4.4" stroke-linecap="round"`) +
+    pathEl('M 4 24 Q 20 15 36 24', 'none', `stroke="#3f4a52" stroke-width="2.6" stroke-linecap="round"`) +
+    rect(13, 15, 14, 11, '#3f4a52', BOLD) +
+    circle(20, 20.5, 4, '#f2e6a8', FINE) +
+    pathEl('M 20 9 L 20 5 M 13 10 L 10 7 M 27 10 L 30 7', 'none', `stroke="#c9a23f" stroke-width="1.4" stroke-linecap="round"`),
+  gas_mask: () =>
+    pathEl('M 9 13 Q 20 5 31 13 L 31 23 Q 28 33 20 34 Q 12 33 9 23 Z', '#4f5446', BOLD) +
+    circle(14.5, 17, 4, '#9fb7b0', BOLD) +
+    circle(25.5, 17, 4, '#9fb7b0', BOLD) +
+    circle(20, 29, 4.6, METAL_DARK, BOLD) +
+    circle(20, 29, 2, METAL, FINE) +
+    line(13, 15.5, 14.5, 14.5, 1, '#d9e6e2') +
+    line(24, 15.5, 25.5, 14.5, 1, '#d9e6e2'),
   // ---------------------------------------------------------------- tools
   crowbar: () =>
     pathEl('M 9 33 L 27 10 Q 30 5 34 8 Q 35 11 32 12', 'none', `stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"`) +

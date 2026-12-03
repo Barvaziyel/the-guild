@@ -7,7 +7,7 @@ import { testGame, testSurvivor } from '../engine/test-utils.ts';
 import type { Survivor } from '../engine/types.ts';
 import { FACES } from './face.ts';
 import { HAIR_STYLES } from './hair.ts';
-import { ARMOR_LOOKS, WEAPON_LOOKS } from './outfit.ts';
+import { ARMOR_LOOKS, HEAD_LOOKS, WEAPON_LOOKS } from './outfit.ts';
 import { LAYERS, portraitLayers, portraitLook, portraitSvg } from './portrait.ts';
 
 const item = (defId: string) => ({ uid: `t-${defId}`, defId, quality: 'common' as const });
@@ -128,6 +128,12 @@ describe('what a survivor wears and carries shows', () => {
     for (const g of GEAR) {
       const svg = portraitSvg(person((s) => void (s.equipment[g.slot] = item(g.id))));
       const look = portraitLook(person((s) => void (s.equipment[g.slot] = item(g.id))));
+      if (g.slot === 'head') {
+        // Headwear takes the place of the look's own (3.31.0).
+        assert.equal(look.accessory, HEAD_LOOKS[g.id], g.id);
+        if (portraitLook(person()).accessory !== look.accessory) assert.notEqual(svg, bare, g.id);
+        continue;
+      }
       const visible = look.armor ?? look.weapon ?? look.tool ?? look.trinket;
       if (visible) assert.notEqual(svg, bare, g.id);
       else assert.equal(svg, bare, `${g.id} has no look and changes nothing`);
@@ -138,6 +144,7 @@ describe('what a survivor wears and carries shows', () => {
     for (const g of GEAR) {
       if (g.slot === 'armor') assert.ok(ARMOR_LOOKS[g.id], `armor ${g.id} needs an entry in ARMOR_LOOKS`);
       if (g.slot === 'weapon') assert.ok(WEAPON_LOOKS[g.id], `weapon ${g.id} needs an entry in WEAPON_LOOKS`);
+      if (g.slot === 'head') assert.ok(HEAD_LOOKS[g.id], `headwear ${g.id} needs an entry in HEAD_LOOKS`);
     }
   });
 

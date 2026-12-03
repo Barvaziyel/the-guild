@@ -19,7 +19,8 @@ export interface FigureLook {
   accent: string;
   /** A vest or suit over the clothes, by armor id. */
   armor?: string;
-  hat?: 'beanie' | 'bandana' | 'goggles';
+  /** On the head: the portrait's own look, or what they wear in the head slot (3.31.0). */
+  hat?: 'beanie' | 'bandana' | 'goggles' | 'cowboy' | 'hardhat' | 'headlamp' | 'gasmask';
   /** Bandaged: wounded or badly wounded. */
   hurt: boolean;
   /** How tall they're drawn: 1 for grown-ups, less for children. */

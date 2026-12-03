@@ -2,7 +2,7 @@ import type { GameState, Survivor } from '../../engine/index.ts';
 import { slotViews } from '../gear-view.ts';
 import { ItemIcon } from './Art.tsx';
 
-const SLOT_NAMES = { weapon: 'Weapon', armor: 'Armor', tool: 'Tool', trinket: 'Trinket' } as const;
+import { SLOT_NAMES } from '../view.ts';
 
 /**
  * What someone carries, as four small pictures (3.5.0): an empty slot is a dashed box, and an empty

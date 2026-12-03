@@ -7,7 +7,7 @@ import { supplyChips, type Chip } from './glyphs.ts';
 import { missingGear } from './attention-view.ts';
 import { itemView, stashFor, type ItemView } from './view.ts';
 
-export const SLOT_GROUPS: Record<Slot, string> = { weapon: 'Weapons', armor: 'Armor', tool: 'Tools', trinket: 'Trinkets' };
+export const SLOT_GROUPS: Record<Slot, string> = { weapon: 'Weapons', armor: 'Armor', head: 'Headwear', tool: 'Tools', trinket: 'Trinkets' };
 
 export interface StashGroup {
   slot: Slot;
@@ -51,7 +51,7 @@ export function gearTakers(state: GameState, uid: string): Taker[] {
 
 export interface CarriedRow {
   survivor: Survivor;
-  /** Item names in slot order: weapon, armor, tool, trinket. */
+  /** Item names in slot order: weapon, armor, head, tool, trinket. */
   items: string[];
   away: boolean;
 }
@@ -97,7 +97,7 @@ export function sparesPanel(state: GameState): { text: string; button?: string; 
   };
 }
 
-/** One of someone's four slots, for the row of little pictures on their card (3.5.0). */
+/** One of someone's slots, for the row of little pictures on their card (3.5.0). */
 export interface SlotView {
   slot: Slot;
   item?: { defId: string; quality: ItemInstance['quality']; name: string };

@@ -122,6 +122,65 @@ export const GEAR: readonly GearDef[] = [
     lootWeight: 2,
   },
 
+  // ------------------------------------------------------------ the head (3.31.0): each does something different
+  {
+    id: 'bandana',
+    name: 'Bandana',
+    slot: 'head',
+    description: 'Tied over the mouth and nose against the dust and the ash.',
+    hooks: { radMult: 0.75 },
+    lootWeight: 8,
+  },
+  {
+    id: 'goggles',
+    name: 'Goggles',
+    slot: 'head',
+    statMods: { aim: 1 },
+    description: 'Welding goggles. They keep the grit and the glare out of your eyes.',
+    lootWeight: 5,
+    called: 'the goggles',
+  },
+  {
+    id: 'cowboy_hat',
+    name: 'Cowboy Hat',
+    slot: 'head',
+    statMods: { nerve: 1 },
+    description: 'A wide brim and a sweat-stained band. Whoever wears it stands a little taller.',
+    lootWeight: 3,
+  },
+  {
+    id: 'wool_cap',
+    name: 'Wool Cap',
+    slot: 'head',
+    description: 'Knitted by somebody, once. Winter on the road is kinder in it.',
+    hooks: { warm: true },
+    lootWeight: 6,
+  },
+  {
+    id: 'hard_hat',
+    name: 'Hard Hat',
+    slot: 'head',
+    armor: 1,
+    description: 'Yellow, dented, and still doing its job.',
+    lootWeight: 4,
+  },
+  {
+    id: 'headlamp',
+    name: 'Headlamp',
+    slot: 'head',
+    description: 'Light wherever you look, and both hands free.',
+    hooks: { scavengeBonus: 1, stashBonus: 0.1 },
+    lootWeight: 3,
+  },
+  {
+    id: 'gas_mask',
+    name: 'Gas Mask',
+    slot: 'head',
+    description: 'Army surplus, new filter. The air in it tastes of rubber.',
+    hooks: { radMult: 0.5, needHelp: ['radiation'] },
+    lootWeight: 2,
+  },
+
   // ------------------------------------------------------------ tools
   {
     id: 'crowbar',

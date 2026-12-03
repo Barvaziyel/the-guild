@@ -48,7 +48,7 @@ import { omenOf } from './omen-view.ts';
 import { characterAtGate } from './character-view.ts';
 
 const LONG_HAIR = new Set(['long', 'ponytail', 'braids', 'locks', 'wild']);
-const HATS = new Set(['beanie', 'bandana', 'goggles']);
+const HATS = new Set(['beanie', 'bandana', 'goggles', 'cowboy', 'hardhat', 'headlamp', 'gasmask']);
 
 /** A small figure's colors and shape, from the survivor's portrait so the two agree. */
 export function figureLook(s: Survivor): FigureLook {

@@ -163,6 +163,15 @@ describe('gear', () => {
     assert.equal(itemStats({ uid: 'i', defId: 'hunting_rifle', quality: 'solid' }), '6 damage, ranged, +1 to hit, uses ammo');
     assert.equal(itemStats({ uid: 'i', defId: 'scrap_vest', quality: 'rusty' }), 'armor 1');
     assert.equal(itemStats({ uid: 'i', defId: 'crowbar', quality: 'common' }), '');
+    // Headwear says what it does (3.31.0).
+    const head = (defId: string): string => itemStats({ uid: 'i', defId, quality: 'common' });
+    assert.equal(head('hard_hat'), 'armor 1');
+    assert.equal(head('goggles'), '+1 Aim');
+    assert.equal(head('cowboy_hat'), '+1 Nerve');
+    assert.equal(head('wool_cap'), 'warm on winter roads');
+    assert.equal(head('bandana'), 'fewer rads');
+    assert.equal(head('gas_mask'), 'half the rads');
+    assert.equal(head('headlamp'), '+1 scavenging, finds stashes');
   });
 });
 

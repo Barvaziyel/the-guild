@@ -59,7 +59,7 @@ import {
 } from '../constants.ts';
 import { getEnemy, type EncounterDef, type EnemyDef } from '../content/index.ts';
 import { CLEAN_FIGHT_LINES, ENEMIES_BREAK, FLEE_LINES, STALEMATE_LINES, WITHDRAW_FAIL, WITHDRAW_SUCCESS } from '../content/flavor.ts';
-import { armorValue, itemDef, itemName, qualityMod, weaponDamage } from '../gear.ts';
+import { itemDef, itemName, qualityMod, weaponDamage, wornArmor } from '../gear.ts';
 import { adjustRelationship } from '../relationships.ts';
 import { enemyContexts, situationalMods } from '../stats.ts';
 import { maxHp } from '../stats.ts';
@@ -739,7 +739,7 @@ function enemyRound(sim: Sim, fight: FightState, tactics: Tactics, commanded: bo
       if (drawing.length > 0 && !drawing.includes(target)) target = drawing[0]!;
       const guard = tactics.guards.get(target);
       if (guard && !guard.down && !guard.dead && !guard.fled) target = guard;
-      const armor = target.s.equipment.armor ? armorValue(target.s.equipment.armor) : 0;
+      const armor = wornArmor(target.s);
       const extra =
         (tactics.cover.has(target) ? COVER_DEFENSE : 0) +
         (tactics.drawFire.has(target) ? DRAW_FIRE_DEFENSE : 0) -
@@ -819,7 +819,7 @@ function firebomb(sim: Sim, fight: FightState, enemy: Enemy, rank: Rank, label: 
   }
   say(sim, `${capitalize(label)} throws a firebomb ${rank === 'front' ? 'into the front' : 'over them, into the back'}.`, { tone: 'bad' });
   for (const m of there) {
-    const armor = m.s.equipment.armor ? armorValue(m.s.equipment.armor) : 0;
+    const armor = wornArmor(m.s);
     const covered = tactics.cover.has(m);
     const damage = damageThrough(covered ? Math.max(1, Math.floor(burn / 2)) : burn, armor);
     const wentDown = hurt(sim, m, damage, enemyRef(enemy), enemy.def.type, enemy.nemesis?.id);
@@ -855,7 +855,7 @@ function sweep(sim: Sim, fight: FightState, enemy: Enemy, rank: Rank, label: str
   }
   say(sim, `${capitalize(label)} ${gun ? `rakes ${where} with fire` : `sweeps through ${where}`}.`, { tone: 'bad' });
   for (const m of there) {
-    const armor = m.s.equipment.armor ? armorValue(m.s.equipment.armor) : 0;
+    const armor = wornArmor(m.s);
     const covered = tactics.cover.has(m);
     const damage = damageThrough(covered ? Math.max(1, Math.floor(enemy.damage / 2)) : enemy.damage, armor);
     if (enemy.def.rads) absorbRads(m, enemy.def.rads);
@@ -869,7 +869,7 @@ function sweep(sim: Sim, fight: FightState, enemy: Enemy, rank: Rank, label: str
 
 /** A hollow's teeth in the one it holds (3.8.0): no roll. */
 function bite(sim: Sim, fight: FightState, enemy: Enemy, held: Member, label: string): void {
-  const armor = held.s.equipment.armor ? armorValue(held.s.equipment.armor) : 0;
+  const armor = wornArmor(held.s);
   const damage = damageThrough(enemy.damage, armor);
   if (enemy.def.rads) absorbRads(held, enemy.def.rads);
   const wentDown = hurt(sim, held, damage, enemyRef(enemy), enemy.def.type, enemy.nemesis?.id);
@@ -1312,7 +1312,7 @@ function breakFree(sim: Sim, m: Member): void {
  */
 function blowsWouldDrop(m: Member, enemies: readonly Enemy[]): boolean {
   if (m.heldBy) return false;
-  const armor = m.s.equipment.armor ? armorValue(m.s.equipment.armor) : 0;
+  const armor = wornArmor(m.s);
   const up = living(enemies).filter((e) => !e.stunned && e.intent);
   // Blows and shots at them; a firebomb (3.8.0) at the rank they stand in.
   const coming = up.filter((e) => e.intent!.at === m && (e.intent!.kind === 'strike' || e.intent!.kind === 'heavy' || e.intent!.kind === 'shot' || e.intent!.kind === 'grab' || e.intent!.kind === 'surface'));

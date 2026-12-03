@@ -146,7 +146,7 @@ npm run cloud:deploy  # deploy the cloud saves' server to Cloudflare (needs `npx
 ## Portrait rules
 
 1. **A survivor's face never changes.** It is derived only from `appearance`. Gear, traits, stress and age add layers on top.
-2. **New gear needs a look.** Add armor and weapons to `ARMOR_LOOKS` / `WEAPON_LOOKS` in `outfit.ts` (a test fails otherwise). Tools and trinkets are optional.
+2. **New gear needs a look.** Add armor, weapons and headwear to `ARMOR_LOOKS` / `WEAPON_LOOKS` / `HEAD_LOOKS` in `outfit.ts` (a test fails otherwise). Tools and trinkets are optional. Headwear takes the place of the look's own accessory, and a new kind of it needs a small drawing in `scene/figures.ts`'s `hatOver` and `fighters.ts`'s hats too.
 3. **Hidden traits never show.**
 4. Parts are drawn on a 256 x 256 canvas centered on x = 128, with ink `#2b2420` outlines and flat fills from `palette.ts`.
 5. After changing a part, run `npm run portraits` and look at the gallery. Tests only catch broken markup, not ugly drawings.

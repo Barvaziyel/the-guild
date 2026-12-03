@@ -69,7 +69,7 @@ describe('where to look (3.5.0)', () => {
     assert.deepEqual(sheetReasons(state, a), { gear: ['weapon'], breaking: true });
     a.stress = 0;
     const slots = slotViews(state, a);
-    assert.deepEqual(slots.map((s) => [s.slot, s.wanting]), [['weapon', true], ['armor', false], ['tool', false], ['trinket', false]]);
+    assert.deepEqual(slots.map((s) => [s.slot, s.wanting]), [['weapon', true], ['armor', false], ['head', false], ['tool', false], ['trinket', false]]);
     seen = seeStash(state, seen);
     equipFromStash(state, a, state.stash[0]!.uid);
     assert.equal(slotViews(state, a)[0]!.item?.defId, 'machete');
