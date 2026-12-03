@@ -5,12 +5,14 @@
  */
 import {
   CLEAN_FIGHT_LOOT,
+  CHARGE_BONUS,
   CLEAN_FIGHT_RELIEF,
   HEAVY_HIT_MULT,
   LEAD_WAIT,
   LINED_UP_MULT,
   ledFightNow,
   ledFightPlace,
+  statName,
   waitsForWord,
   type FightMemberView,
   type FightView,
@@ -24,6 +26,7 @@ import {
   type Run,
   type RunPlan,
   type RunReport,
+  type StatId,
   type Survivor,
 } from '../engine/index.ts';
 import { formatDuration, type Choice, type PlannedNotice } from './runs-view.ts';
@@ -242,6 +245,139 @@ export function pickLabel(view: FightView, member: FightMemberView, pick: MoveOr
   const name = choice?.name ?? pick.move;
   if (pick.target === undefined) return name;
   return `${name} ${targetName(view, pick.target)}`;
+}
+
+// ---------------------------------------------------------------- the moves, sorted (3.29.0)
+
+/**
+ * The kinds of move (3.29.0; Aviel, 2026-12-03: "instead of having all the options just spread out, there should
+ * be some subcategories ... attack, defend, action"): going for them, keeping the crew up, and the rest.
+ */
+export type MoveGroup = 'attack' | 'defend' | 'tactics';
+
+export const MOVE_GROUPS: readonly MoveGroup[] = ['attack', 'defend', 'tactics'];
+export const GROUP_NAMES: Record<MoveGroup, string> = { attack: 'Attack', defend: 'Defend', tactics: 'Tactics' };
+
+/** Which kind each move is. A new move has to be put in one (the type says so). */
+export const GROUP_OF: Record<MoveId, MoveGroup> = {
+  attack: 'attack',
+  finish: 'attack',
+  called_shot: 'attack',
+  spray: 'attack',
+  smash: 'attack',
+  stun: 'attack',
+  charge: 'attack',
+  cover: 'defend',
+  guard: 'defend',
+  draw_fire: 'defend',
+  patch: 'defend',
+  break_free: 'defend',
+  aim: 'tactics',
+  spot: 'tactics',
+  shove: 'tactics',
+  intimidate: 'tactics',
+  soothe: 'tactics',
+  short_out: 'tactics',
+  job: 'tactics',
+};
+
+/**
+ * A few words on a move's button (Aviel: "very, very small descriptions ... Called shot, ×2 damage, harder to
+ * hit"). The whole of it is the move's detail, read out with it.
+ */
+const SHORT: Record<MoveId, (name: string) => string> = {
+  attack: (name) => (name === 'Shoot' ? 'A plain shot' : name === 'Punch' ? 'Bare hands' : 'A plain blow'),
+  finish: () => 'Can’t miss: it stays down',
+  called_shot: () => '×2 damage, harder to hit',
+  spray: () => 'Two of them, wilder',
+  smash: () => 'Through armor, harder to land',
+  stun: () => 'A hit costs it its next go',
+  charge: () => `+${CHARGE_BONUS} to hit and damage, open to blows`,
+  cover: () => 'Harder to hit, no attack',
+  guard: () => 'Takes the blows for one',
+  draw_fire: () => 'All go for them, harder to hit',
+  patch: () => 'A med for someone hurt',
+  break_free: () => 'Out of its grip',
+  aim: () => 'Next shot is better',
+  spot: () => 'The others hit it easier',
+  shove: () => 'No harm: spoils its next move',
+  intimidate: () => 'Stare one into running',
+  soothe: () => 'Calm an animal off',
+  short_out: () => 'Shut a machine down',
+  job: () => 'No attack: the job',
+};
+
+/** One stat as the fight screen shows it: "Aim 7", high or low. */
+export interface FighterStat {
+  id: StatId;
+  name: string;
+  value: number;
+  /** 7 and up is good at it, 3 and down poor: worth a second thought before a move that rolls it. */
+  tone?: 'good' | 'bad';
+}
+
+/** What the fight screen shows of someone's stats: the ones fights roll. Grit is their health, on the stage. */
+export const FIGHT_STATS: readonly StatId[] = ['aim', 'brawn', 'wits', 'nerve'];
+export const STAT_GOOD = 7;
+export const STAT_POOR = 3;
+
+function fighterStat(m: FightMemberView, id: StatId): FighterStat | undefined {
+  const value = m.stats?.[id];
+  if (value === undefined) return undefined;
+  const tone = value >= STAT_GOOD ? 'good' : value <= STAT_POOR ? 'bad' : undefined;
+  return { id, name: statName(id), value, ...(tone ? { tone } : {}) };
+}
+
+/** Someone's fighting stats (Aviel: "this character has high aim, so I'll take a chance with him with doing a called shot"). */
+export function fighterStats(m: FightMemberView): FighterStat[] {
+  return FIGHT_STATS.map((id) => fighterStat(m, id)).filter((x): x is FighterStat => x !== undefined);
+}
+
+export interface MoveOption {
+  move: MoveId;
+  name: string;
+  /** A few words on the button. */
+  short: string;
+  /** The whole of it, read out with the button. */
+  detail: string;
+  /** The stat it rolls and how good they are at it. */
+  stat?: FighterStat;
+  /** The job is one person's a round: who has it already. */
+  taken?: string;
+}
+
+export interface MoveGroupView {
+  group: MoveGroup;
+  name: string;
+  options: MoveOption[];
+  /** The order picked is one of these. */
+  picked: boolean;
+}
+
+/** Someone's moves by kind, the kinds with nothing in them left out. */
+export function moveGroups(view: FightView, m: FightMemberView, picks: Picks): MoveGroupView[] {
+  const pick = picks[m.id]?.move;
+  return MOVE_GROUPS.map((group) => {
+    const options = m.moves
+      .filter((c) => GROUP_OF[c.move] === group)
+      .map((c): MoveOption => {
+        const stat = c.stat ? fighterStat(m, c.stat) : undefined;
+        const taken = c.move === 'job' ? jobTakenBy(view, picks, m.id) : undefined;
+        return { move: c.move, name: c.name, short: SHORT[c.move](c.name), detail: c.detail, ...(stat ? { stat } : {}), ...(taken ? { taken } : {}) };
+      });
+    return { group, name: GROUP_NAMES[group], options, picked: pick !== undefined && GROUP_OF[pick] === group };
+  }).filter((g) => g.options.length > 0);
+}
+
+/** The kind open when someone's orders come up: the one their order is in, or Attack, or whatever they have. */
+export function openGroup(groups: readonly MoveGroupView[]): MoveGroup | undefined {
+  return (groups.find((g) => g.picked) ?? groups.find((g) => g.group === 'attack') ?? groups[0])?.group;
+}
+
+/** The stat the move picked rolls, to light it among their stats. */
+export function pickedStat(m: FightMemberView, picks: Picks): StatId | undefined {
+  const pick = picks[m.id];
+  return pick ? m.moves.find((c) => c.move === pick.move)?.stat : undefined;
 }
 
 /** An enemy's name or an ally's, from an order's target. */

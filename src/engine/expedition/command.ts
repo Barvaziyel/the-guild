@@ -6,10 +6,10 @@
 import { MAX_COMBAT_ROUNDS } from '../constants.ts';
 import { MOVES } from '../content/moves.ts';
 import { gearHooks, itemDef } from '../gear.ts';
-import { maxHp } from '../stats.ts';
+import { effectiveStats, maxHp } from '../stats.ts';
 import { visibleTraits } from '../traits.ts';
 import { HAVEN_JOURNEY, getTrait } from '../content/index.ts';
-import type { LogLine, MoveId, Rank } from '../types.ts';
+import type { LogLine, MoveId, Rank, StatId, Stats } from '../types.ts';
 import type { CombatEnd, Enemy, EnemyIntentKind } from './combat.ts';
 import { active, withArticle, type Member, type Sim } from './context.ts';
 import { enemyRank, reaches, type EnemyRank } from './reach.ts';
@@ -24,6 +24,8 @@ export interface MoveChoice {
   target: 'enemy' | 'ally' | 'none';
   /** Enemy places in the fight, or ally survivor ids. Empty when the move needs no target. */
   targets: (number | string)[];
+  /** The stat it rolls, for the fight screen to show beside it (3.29.0); missing for a move that rolls nothing. */
+  stat?: StatId;
 }
 
 export interface FightEnemyView {
@@ -188,6 +190,8 @@ export interface FightMemberView {
   ally?: boolean;
   /** In a hollow's grip (3.8.0): its place in the fight. */
   heldBy?: number;
+  /** What they're like right now, gear and wounds counted, for the fight screen (3.29.0). Missing in a film. */
+  stats?: Stats;
 }
 
 /** A fight stopped for orders: what the player sees on the fight screen. */
@@ -282,7 +286,7 @@ export function defaultRank(_sim: Sim, m: Member): Rank {
 export function movesFor(sim: Sim, m: Member, enemies: readonly Enemy[], rank: Rank = m.rank ?? 'front'): MoveChoice[] {
   if (m.down || m.dead || m.fled) return [];
   // In a hollow's grip (3.8.0), there's one thing to do.
-  if (m.heldBy) return [{ move: 'break_free', name: MOVES.break_free.name, detail: MOVES.break_free.detail, target: 'none', targets: [] }];
+  if (m.heldBy) return [{ move: 'break_free', name: MOVES.break_free.name, detail: MOVES.break_free.detail, target: 'none', targets: [], stat: 'brawn' }];
   const foes = living(enemies);
   const kind = attackKind(sim, m);
   const gun = kind === 'shoot';
@@ -293,10 +297,18 @@ export function movesFor(sim: Sim, m: Member, enemies: readonly Enemy[], rank: R
   const anyFoe = foes.filter((e) => !e.under).map((e) => enemies.indexOf(e));
   const granted = grantedMoves(m);
   const out: MoveChoice[] = [];
+  // What each move rolls (combat.ts): a shot is Aim and a blow Brawn; patching up and shorting out, Wits; staring down, Nerve.
+  const blow: StatId = gun ? 'aim' : 'brawn';
+  const rolls: Partial<Record<MoveId, StatId>> = {
+    attack: blow, called_shot: blow, spray: blow, shove: blow, charge: blow, smash: 'brawn', stun: 'brawn',
+    patch: 'wits', short_out: 'wits', intimidate: 'nerve', soothe: 'nerve', break_free: 'brawn',
+    ...(sim.goal ? { job: sim.goal.def.stat } : {}),
+  };
   const add = (move: MoveId, targets: (number | string)[] = [], name?: string, detail?: string): void => {
     const def = MOVES[move];
     if (def.target !== 'none' && targets.length === 0) return;
-    out.push({ move, name: name ?? def.name, detail: detail ?? def.detail, target: def.target, targets });
+    const stat = rolls[move];
+    out.push({ move, name: name ?? def.name, detail: detail ?? def.detail, target: def.target, targets, ...(stat ? { stat } : {}) });
   };
   // One on the ground that would get back up (2.4.0): anyone who can reach it can finish it.
   add(
@@ -415,6 +427,7 @@ export function fightView(sim: Sim, enemies: readonly Enemy[], round: number, fr
       moves: movesFor(sim, m, enemies),
       rank: m.rank ?? 'front',
       byRank: { front: movesFor(sim, m, enemies, 'front'), back: movesFor(sim, m, enemies, 'back') },
+      stats: effectiveStats(m.s),
       ...(m.perch ? { perch: true } : {}),
       ...(m.ally ? { ally: true } : {}),
       ...(m.heldBy && !over ? { heldBy: enemies.indexOf(m.heldBy) } : {}),

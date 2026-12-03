@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { commandRound, eliteSightShown, fightNow, fightPreview, getEnemy, getLocation, lastFought, ledFightNow, letThemFight, seenEliteSight, takeCommand, waitsForWord, type FightMemberView, type FightView, type GameState, type MoveId, type RoundOrders, type Run } from '../../engine/index.ts';
 import { tapOnStage } from '../battle-view.ts';
 import { Meter } from '../components/Bars.tsx';
@@ -8,7 +8,7 @@ import { eliteFightScene } from '../elite-scene.ts';
 import { gateScene } from '../gate-scene.ts';
 import { Chips } from '../components/Glyph.tsx';
 import { Sheet } from '../components/Sheet.tsx';
-import { cleanChips, crewChips, endFrom, endLines, fightCard, fightStatus, jobPanel, jobTakenBy, livePicks, needsTarget, nerveLine, orderHint, roundOrders, stagePlace, targetName, targetPrompt, theirMoves, tickerLines, whatTheyAre, withRanks, type Picks, type Ranks } from '../fight-view.ts';
+import { cleanChips, crewChips, endFrom, endLines, fightCard, fighterStats, fightStatus, jobPanel, livePicks, moveGroups, needsTarget, openGroup, pickedStat, nerveLine, orderHint, roundOrders, stagePlace, targetName, targetPrompt, theirMoves, tickerLines, whatTheyAre, withRanks, type MoveGroup, type Picks, type Ranks } from '../fight-view.ts';
 import { goBack, navigate, useAction, useNow } from '../hooks.ts';
 
 /** A fight on a led run, under the player's command (§7.13). */
@@ -206,6 +206,11 @@ export function Command({
   const job = jobPanel(view, current);
   const chips = crewChips(view, picks);
   const m = view.crew.find((c) => c.id === open && c.moves.length > 0);
+  // Their moves by kind (3.29.0), one kind open at a time: the one tapped, or where their order is.
+  const groups = m ? moveGroups(view, m, picks) : [];
+  const [kind, setKind] = useState<{ id: string; group: MoveGroup } | undefined>(undefined);
+  const shown = groups.find((g) => kind && m && kind.id === m.id && g.group === kind.group) ?? groups.find((g) => g.group === openGroup(groups));
+  const lit = m ? pickedStat(m, picks) : undefined;
 
   const pick = (who: FightMemberView, move: MoveId | undefined, target?: number | string): void => {
     setPicks((p) => {
@@ -249,6 +254,14 @@ export function Command({
   const raw = m ? picks[m.id] : undefined;
   const choice = m && raw ? m.moves.find((c) => c.move === raw.move) : undefined;
   const choosing = m && choice && choice.target !== 'none' && current[m.id] === undefined ? choice : undefined;
+  // Who to go for comes up under the moves (3.29.0: they take more room now): brought up from under the dock.
+  const targetsRef = useRef<HTMLDivElement>(null);
+  const choosingKey = choosing && m ? `${m.id}:${choosing.move}` : undefined;
+  useEffect(() => {
+    if (!choosingKey) return;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    targetsRef.current?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'nearest' });
+  }, [choosingKey]);
 
   return (
     <div className="fight-one">
@@ -309,34 +322,61 @@ export function Command({
                 ))}
               </div>
             )}
-            {/* The moves stay up while a target is picked, so another can be tapped instead (3.7.1). */}
-            {
-              <div className="fight-grid" role="group" aria-label={`${m.name}'s move`}>
-                {m.moves.map((c) => {
-                  // The job is one person's a round: whoever has it, nobody else.
-                  const taken = c.move === 'job' ? jobTakenBy(view, picks, m.id) : undefined;
+            {/* What they're good at, to weigh a move by (3.29.0): the stat their order rolls is lit. */}
+            <ul key={`stats-${m.id}`} className="fight-stats" aria-label={`${m.name}'s stats`}>
+              {fighterStats(m).map((st) => (
+                <li key={st.id} className={`fight-stat${st.tone ? ` is-${st.tone}` : ''}${lit === st.id ? ' is-lit' : ''}`}>
+                  <span className="fight-stat-name">{st.name}</span>
+                  <span className="fight-stat-value">{st.value}</span>
+                </li>
+              ))}
+            </ul>
+            {/* The kinds of move, then the moves of the one open (3.29.0). They stay up while a target is picked, so another can be tapped instead (3.7.1). */}
+            <div className="fight-kinds" role="tablist" aria-label={`${m.name}'s kinds of move`}>
+              {groups.map((g) => (
+                <button
+                  key={g.group}
+                  type="button"
+                  role="tab"
+                  className={`fight-kind${shown?.group === g.group ? ' is-on' : ''}${g.picked ? ' has-pick' : ''}`}
+                  aria-selected={shown?.group === g.group}
+                  onClick={() => setKind({ id: m.id, group: g.group })}
+                >
+                  {g.name}
+                </button>
+              ))}
+              <button type="button" className={`fight-kind fight-own${raw ? '' : ' has-pick'}`} aria-pressed={!raw} onClick={() => pick(m, undefined)}>
+                On their own
+              </button>
+            </div>
+            {shown && (
+              <div key={`${m.id}-${shown.group}`} className="fight-moves" role="group" aria-label={`${m.name}: ${shown.name}`}>
+                {shown.options.map((o, k) => {
+                  const c = m.moves.find((x) => x.move === o.move)!;
                   return (
                     <button
-                      key={c.move}
+                      key={o.move}
                       type="button"
-                      className={`chip${raw?.move === c.move ? ' is-on' : ''}${taken ? ' chip-taken' : ''}`}
-                      aria-pressed={raw?.move === c.move}
-                      disabled={taken !== undefined}
-                      onClick={() => pick(m, c.move, c.target === 'none' ? undefined : c.targets.length === 1 ? c.targets[0] : undefined)}
+                      className={`fight-move${raw?.move === o.move ? ' is-on' : ''}`}
+                      style={{ '--i': k } as CSSProperties}
+                      aria-pressed={raw?.move === o.move}
+                      aria-label={`${o.name}. ${o.detail}${o.stat ? ` ${o.stat.name} ${o.stat.value}.` : ''}`}
+                      disabled={o.taken !== undefined}
+                      onClick={() => pick(m, o.move, c.target === 'none' ? undefined : c.targets.length === 1 ? c.targets[0] : undefined)}
                     >
-                      {c.name}
-                      {taken && <span className="chip-sub">{taken} is on it</span>}
+                      <span className="fight-move-top">
+                        <span className="fight-move-name">{o.name}</span>
+                        {o.stat && <span className={`fight-move-stat${o.stat.tone ? ` is-${o.stat.tone}` : ''}`}>{o.stat.name} {o.stat.value}</span>}
+                      </span>
+                      <span className="fight-move-short">{o.taken ? `${o.taken} is on it` : o.short}</span>
                     </button>
                   );
                 })}
-                <button type="button" className={`chip${raw ? '' : ' is-on'}`} aria-pressed={!raw} onClick={() => pick(m, undefined)}>
-                  On their own
-                </button>
               </div>
-            }
+            )}
             <p className="fight-hint">{orderHint(view, m, picks, ranks[m.id] !== undefined && ranks[m.id] !== fight.crew.find((c) => c.id === m.id)?.rank)}</p>
             {choosing && (
-              <div className="fight-targets" role="group" aria-label={`${choosing.name}: ${targetPrompt(choosing)}`}>
+              <div ref={targetsRef} className="fight-targets" role="group" aria-label={`${choosing.name}: ${targetPrompt(choosing)}`}>
                 <p className="fight-who">{targetPrompt(choosing)}</p>
                 <div className="fight-grid">
                   {choosing.targets.map((t) => (

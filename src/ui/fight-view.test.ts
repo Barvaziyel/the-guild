@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { Rng, completeRun, letThemFight, startRun, takeCommand, type FightMemberView, type FightView, type GameState, type Run } from '../engine/index.ts';
+import { MOVES, Rng, completeRun, letThemFight, startRun, takeCommand, type FightMemberView, type FightView, type GameState, type Run } from '../engine/index.ts';
 import { T0, openGame, testPlan } from '../engine/test-utils.ts';
 import {
   anyoneFighting,
@@ -38,6 +38,11 @@ import {
   theirMoves,
   whatTheyAre,
   withRanks,
+  GROUP_OF,
+  fighterStats,
+  moveGroups,
+  openGroup,
+  pickedStat,
 } from './fight-view.ts';
 import { clockTime } from './time.ts';
 import { noticeRoute } from './radio-view.ts';
@@ -538,5 +543,67 @@ describe('the first trip’s fight (3.14.0)', () => {
     assert.equal(card.urgency, undefined);
     assert.ok(!card.chips.some((c) => c.text === 'if alone'));
     assert.doesNotMatch(card.line, /trouble/);
+  });
+});
+
+describe('the moves by kind, and what they’re good at (3.29.0)', () => {
+  const MOVES_OF: FightMemberView['moves'] = [
+    { move: 'attack', name: 'Shoot', detail: 'Go for one of them.', target: 'enemy', targets: [0], stat: 'aim' },
+    { move: 'called_shot', name: 'Called shot', detail: 'Harder to hit, double damage.', target: 'enemy', targets: [0], stat: 'aim' },
+    { move: 'cover', name: 'Take cover', detail: '', target: 'none', targets: [] },
+    { move: 'patch', name: 'Patch up', detail: '', target: 'ally', targets: ['b'], stat: 'wits' },
+    { move: 'aim', name: 'Aim', detail: '', target: 'none', targets: [] },
+  ];
+  const mara: FightMemberView = {
+    id: 'a', name: 'Mara', hp: 10, maxHp: 20, state: 'up', aimed: false, moves: MOVES_OF, rank: 'front',
+    byRank: { front: MOVES_OF, back: MOVES_OF }, stats: { grit: 5, brawn: 2, aim: 8, wits: 5, nerve: 3 },
+  };
+  const view = { round: 1, maxRounds: 8, place: 'Kessler Farm', enemies: [], crew: [mara], meds: 1, ammo: 4, lines: [], acts: [] } as FightView;
+
+  test('every move is of a kind', () => {
+    for (const id of Object.keys(MOVES)) assert.ok(GROUP_OF[id as keyof typeof GROUP_OF], id);
+  });
+
+  test('sorted into Attack, Defend and Tactics, each with a few words and the stat it rolls', () => {
+    const groups = moveGroups(view, mara, {});
+    assert.deepEqual(groups.map((g) => [g.name, g.options.map((o) => o.name)]), [
+      ['Attack', ['Shoot', 'Called shot']],
+      ['Defend', ['Take cover', 'Patch up']],
+      ['Tactics', ['Aim']],
+    ]);
+    const called = groups[0]!.options[1]!;
+    assert.equal(called.short, '×2 damage, harder to hit');
+    assert.deepEqual(called.stat, { id: 'aim', name: 'Aim', value: 8, tone: 'good' });
+    assert.equal(groups[0]!.options[0]!.short, 'A plain shot');
+    assert.equal(groups[1]!.options[0]!.stat, undefined, 'taking cover rolls nothing');
+    for (const g of groups) for (const o of g.options) assert.ok(o.short.length <= 34, `${o.name}: a few words, not a sentence`);
+  });
+
+  test('a kind with nothing in it isn’t shown; the one open is where their order is, or Attack', () => {
+    const groups = moveGroups(view, { ...mara, moves: MOVES_OF.filter((c) => c.move !== 'aim') }, {});
+    assert.deepEqual(groups.map((g) => g.group), ['attack', 'defend']);
+    assert.equal(openGroup(groups), 'attack');
+    const picked = moveGroups(view, mara, { a: { move: 'patch', target: 'b' } });
+    assert.equal(openGroup(picked), 'defend');
+    assert.equal(pickedStat(mara, { a: { move: 'patch', target: 'b' } }), 'wits');
+    assert.equal(pickedStat(mara, {}), undefined);
+  });
+
+  test('their fighting stats, good and poor marked', () => {
+    assert.deepEqual(fighterStats(mara).map((s) => `${s.name} ${s.value}${s.tone ? ` ${s.tone}` : ''}`), ['Aim 8 good', 'Brawn 2 bad', 'Wits 5', 'Nerve 3 bad']);
+    assert.deepEqual(fighterStats({ ...mara, stats: undefined }), [], 'a view from before has none');
+  });
+
+  test('in a real fight, each has their stats, and a shot rolls Aim while a blow rolls Brawn', () => {
+    const { state, run } = fighting('kinds');
+    const f = run.lead!.fights[0]!;
+    const fight = takeCommand(state, run.id, f.at + 60_000);
+    assert.ok(fight, 'in command');
+    for (const m of fight.crew) {
+      assert.equal(fighterStats(m).length, 4, m.name);
+      const attack = m.moves.find((c) => c.move === 'attack');
+      if (attack) assert.equal(attack.stat, attack.name === 'Shoot' ? 'aim' : 'brawn', `${m.name}: ${attack.name}`);
+      for (const c of m.moves) if (c.move === 'cover' || c.move === 'aim' || c.move === 'finish') assert.equal(c.stat, undefined, c.move);
+    }
   });
 });
