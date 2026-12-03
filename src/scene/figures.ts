@@ -16,7 +16,7 @@ const ARMOR_COLORS: Record<string, string> = {
 const FINE = ink(0.9);
 
 /** Hats that hide the hair on top. */
-const COVERS_HAIR = new Set<FigureLook['hat']>(['beanie', 'cowboy', 'straw', 'hardhat', 'moto', 'skullhelm']);
+const COVERS_HAIR = new Set<FigureLook['hat']>(['beanie', 'cowboy', 'straw', 'hardhat', 'firehelm', 'moto', 'skullhelm']);
 
 /** Headwear from the head slot (3.31.0), small: a brim, a yellow dome, a lamp, a mask. */
 function hatOver(look: FigureLook, cx: number, cy: number, r: number, facing: number): string {
@@ -33,7 +33,10 @@ function hatOver(look: FigureLook, cx: number, cy: number, r: number, facing: nu
         (look.hat === 'skullhelm' ? rect(cx - 1.6, cy - 5, 3.2, 2.4, '#e8dcc0', FINE) : '')
       );
     case 'hardhat':
-      return pathEl(`M ${cx - r - 0.3} ${cy - 0.8} A ${r + 0.3} ${r + 0.6} 0 0 1 ${cx + r + 0.3} ${cy - 0.8} Z`, '#e0b13a', FINE) + rect(cx - r - 1, cy - 1.2, (r + 1) * 2, 1, '#c99a24', FINE);
+    case 'firehelm': {
+      const hat = look.hat === 'firehelm' ? '#b2453a' : '#e0b13a';
+      return pathEl(`M ${cx - r - 0.3} ${cy - 0.8} A ${r + 0.3} ${r + 0.6} 0 0 1 ${cx + r + 0.3} ${cy - 0.8} Z`, hat, FINE) + rect(cx - r - 1, cy - 1.2, (r + 1) * 2, 1, darken(hat, 0.15), FINE);
+    }
     case 'headlamp':
       return rect(cx - r, cy - 2.6, r * 2, 1, '#3f4a52', 'stroke="none"') + circle(cx + facing * 1.2, cy - 2.1, 1, '#f2e6a8', FINE);
     case 'gasmask':

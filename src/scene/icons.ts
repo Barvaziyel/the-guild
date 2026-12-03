@@ -320,6 +320,82 @@ export const ITEM_DRAWINGS: Record<string, () => string> = {
     rect(11, 10, 18, 9, '#6b7d72', BOLD) +
     rect(12.5, 11.5, 15, 6, '#9fb7b0', FINE) +
     pathEl('M 7 24 L 33 24', 'none', `stroke="#3a4230" stroke-width="2"`),
+  // ---------------------------------------------------------------- the elites' specials (3.33.0)
+  track_bar: () =>
+    line(6, 34, 31, 8, 3.6, INK) + line(6, 34, 31, 8, 2.2, '#5f6a70') +
+    pathEl('M 29 5 L 36 7 L 33 12 Z', '#5f6a70', BOLD) + rect(9, 27, 5, 4, '#9e3b2e', FINE),
+  mothers_tags: () =>
+    pathEl('M 8 4 Q 20 22 32 4', 'none', `stroke="${METAL_DARK}" stroke-width="1.2" stroke-dasharray="1.5 1"`) +
+    rect(11, 16, 11, 16, '#c9cfcf', BOLD).replace('<rect', '<rect rx="3"') +
+    rect(18, 18, 11, 16, '#b8bfbf', BOLD).replace('<rect', '<rect rx="3"') +
+    line(20.5, 23, 26.5, 23, 0.8, INK) + line(20.5, 26, 26.5, 26, 0.8, INK),
+  meat_cleaver: () =>
+    pathEl('M 8 8 L 30 8 L 32 22 L 10 24 Z', '#c9cfcf', BOLD) +
+    pathEl('M 30 8 Q 37 8 36 14', 'none', `stroke="${METAL_DARK}" stroke-width="1.8"`) +
+    line(16, 24, 12, 35, 3.6, INK) + line(16, 24, 12, 35, 2.2, C.wood) + circle(13, 12, 1.4, '#3a3d3f', FINE),
+  subway_token: () =>
+    circle(20, 20, 12, '#c9a23f', BOLD) + circle(20, 20, 8.5, '#d9b85a', FINE) +
+    pathEl('M 16 16 L 24 16 M 20 16 L 20 25', 'none', `stroke="#9a7a2a" stroke-width="2.2"`),
+  shell_vest: () =>
+    pathEl('M 10 6 L 16 6 Q 20 10 24 6 L 30 6 L 32 33 L 8 33 Z', '#6b6a4a', BOLD) +
+    pathEl('M 12 14 L 20 11 L 28 14 L 26 22 L 20 24 L 14 22 Z', '#8a8a5a', FINE) +
+    pathEl('M 14 22 L 20 24 L 26 22 M 20 11 L 20 24', 'none', `stroke="#4f4f38" stroke-width="1"`),
+  long_rifle: () =>
+    pathEl('M 3 27 L 11 23 L 14 25 L 37 12 L 38 14 L 15 27 L 7 31 Z', '#3f4a52', BOLD) +
+    rect(14, 12, 14, 4, '#2f3336', BOLD).replace('<rect', '<rect transform="rotate(-29 21 14)"') +
+    line(25, 22, 22, 31, 1.2, INK) + line(25, 22, 28, 30, 1.2, INK),
+  matrons_bag: () =>
+    pathEl('M 6 15 Q 6 11 10 11 L 30 11 Q 34 11 34 15 L 34 33 L 6 33 Z', '#efe8da', BOLD) +
+    pathEl('M 14 11 Q 14 5 20 5 Q 26 5 26 11', 'none', `stroke="${INK}" stroke-width="2"`) +
+    rect(17.5, 17, 5, 12, '#b2453a', 'stroke="none"') + rect(14, 20.5, 12, 5, '#b2453a', 'stroke="none"'),
+  wardens_plate: () =>
+    pathEl('M 9 6 L 31 6 L 34 14 L 31 34 L 9 34 L 6 14 Z', '#3f4a52', BOLD) +
+    pathEl('M 9 14 L 31 14', 'none', `stroke="#2f3336" stroke-width="1.6"`) +
+    rect(13, 19, 14, 4, '#e0b13a', FINE) + circle(11, 10, 1, '#9aa2a2', FINE) + circle(29, 10, 1, '#9aa2a2', FINE),
+  bog_hide: () =>
+    pathEl('M 12 5 L 28 5 L 34 13 L 31 35 L 9 35 L 6 13 Z', '#3f4a2a', BOLD) +
+    pathEl('M 11 14 q 3 -3 6 0 q 3 -3 6 0 q 3 -3 6 0 M 10 23 q 3 -3 6 0 q 3 -3 6 0 q 3 -3 6 0', 'none', `stroke="#5f6a3a" stroke-width="1.4"`),
+  auto_shotgun: () =>
+    rect(5, 13, 28, 5, '#4f5446', BOLD) + circle(18, 22, 5.5, '#3a3d3f', BOLD) +
+    pathEl('M 9 18 L 6 30 L 11 30 L 13 18', '#4f5446', BOLD) + rect(33, 14, 3, 3, METAL_DARK, FINE),
+  war_maul: () =>
+    line(8, 34, 24, 14, 3.6, INK) + line(8, 34, 24, 14, 2.2, '#9e3b2e') +
+    pathEl('M 18 6 L 33 18 L 28 24 L 13 12 Z', METAL_DARK, BOLD) +
+    pathEl('M 20 5 L 22 2 L 24 7 M 33 15 L 37 14 L 34 19 M 26 11 L 30 8 M 23 19 L 26 22', 'none', `stroke="${METAL}" stroke-width="1.4"`),
+  glass_suit: () =>
+    pathEl('M 8 35 L 8 18 Q 8 5 20 5 Q 32 5 32 18 L 32 35 Z', '#d9dcd6', BOLD) +
+    ellipse(20, 15, 8, 6, '#9fb7b0', BOLD) + line(16, 13, 19, 11, 1, '#e8f2f0') +
+    rect(15, 25, 10, 5, '#e0b13a', FINE),
+  // ---------------------------------------------------------------- specials that turn up anywhere (3.33.0)
+  flight_jacket: () =>
+    pathEl('M 12 7 L 28 7 L 34 14 L 32 34 L 8 34 L 6 14 Z', '#6b4a32', BOLD) +
+    pathEl('M 12 7 L 16 15 L 20 11 L 24 15 L 28 7', '#e8dcc0', FINE) +
+    line(20, 15, 20, 34, 1, INK) + circle(14, 22, 2.6, '#3f5a8a', FINE),
+  fire_helmet: () =>
+    pathEl('M 9 27 Q 9 9 20 9 Q 31 9 31 27 Z', '#b2453a', BOLD) +
+    pathEl('M 3 27 L 37 27 Q 36 33 30 31 L 10 31 Q 4 33 3 27 Z', '#9e3b2e', BOLD) +
+    pathEl('M 16 13 L 24 13 L 24 22 L 20 24 L 16 22 Z', '#c9a23f', FINE) + line(20, 9, 20, 13, 1.6, '#c9a23f'),
+  bike_chain: () =>
+    [[8, 30], [12, 25], [16, 20], [21, 16], [26, 12], [31, 8]].map(([x, y]) => ellipse(x!, y!, 3.2, 2.2, METAL, FINE).replace('<ellipse', `<ellipse transform="rotate(-40 ${x} ${y})"`)).join('') +
+    rect(4, 30, 6, 6, '#2b2c2d', FINE),
+  flare_pistol: () =>
+    pathEl('M 7 12 L 30 12 Q 34 12 34 16 L 34 19 L 18 19 L 16 32 L 9 32 L 11 19 L 7 19 Z', '#e0773a', BOLD) +
+    circle(34, 16, 3.4, '#2b2c2d', FINE) + pathEl('M 35 7 L 37 3 M 31 6 L 31 2', 'none', `stroke="#e0b13a" stroke-width="1.4"`),
+  ghillie_suit: () =>
+    pathEl('M 10 6 L 30 6 L 35 16 L 32 35 L 8 35 L 5 16 Z', '#5a6a3a', BOLD) +
+    pathEl('M 8 14 l 2 -4 l 2 4 l 2 -4 l 2 4 l 2 -4 l 2 4 l 2 -4 l 2 4 l 2 -4 l 2 4 l 2 -4 l 2 4 M 7 24 l 2 -4 l 2 4 l 2 -4 l 2 4 l 2 -4 l 2 4 l 2 -4 l 2 4 l 2 -4 l 2 4 l 2 -4 l 2 4 l 2 -4', 'none', `stroke="#8a9a5a" stroke-width="1.2"`),
+  bowie_knife: () =>
+    pathEl('M 14 22 L 34 5 Q 33 13 17 26 Z', '#dfe5e5', BOLD) +
+    pathEl('M 11 20 L 18 27', 'none', `stroke="${INK}" stroke-width="3"`) + pathEl('M 11 20 L 18 27', 'none', `stroke="#c9a23f" stroke-width="1.6"`) +
+    line(6, 35, 14, 25, 3.6, INK) + line(6, 35, 14, 25, 2.2, C.wood),
+  pocket_watch: () =>
+    pathEl('M 20 3 L 20 8', 'none', `stroke="${METAL_DARK}" stroke-width="1.4"`) + circle(20, 8, 2, METAL, FINE) +
+    circle(20, 22, 12, '#c9cfcf', BOLD) + circle(20, 22, 9.5, '#efe8da', FINE) +
+    pathEl('M 20 22 L 20 15 M 20 22 L 23 23', 'none', `stroke="${INK}" stroke-width="1.4"`),
+  welding_mask: () =>
+    pathEl('M 8 8 Q 20 3 32 8 L 32 30 Q 20 36 8 30 Z', '#3a3d3f', BOLD) +
+    rect(12, 14, 16, 6, '#2b4a3a', BOLD) +
+    pathEl('M 12 26 Q 16 22 18 27 Q 21 21 24 27 Q 26 23 28 26', 'none', `stroke="#e0773a" stroke-width="1.6"`),
   // ---------------------------------------------------------------- tools
   crowbar: () =>
     pathEl('M 9 33 L 27 10 Q 30 5 34 8 Q 35 11 32 12', 'none', `stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"`) +

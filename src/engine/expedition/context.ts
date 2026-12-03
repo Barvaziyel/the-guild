@@ -150,6 +150,10 @@ export interface Sim {
   partsOn?: readonly number[];
   /** Levels whose part this run got into: done for good once the crew is back. */
   opened?: number[];
+  /** The specials that turn up anywhere still to find, and their own dice (3.33.0, `expedition/wanderers.ts`). */
+  wander?: { dice: Rng; left: string[] };
+  /** Which of them this run found. */
+  specialsFound?: string[];
   /** The crew's perks (§7.16): pairs whose traits work together. */
   perks?: CrewPerk[];
   /** Names already given out (nicknames, weapons, nemeses), so new ones don't repeat them. */

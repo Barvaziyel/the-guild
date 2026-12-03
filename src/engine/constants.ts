@@ -6,7 +6,7 @@
 import type { BuildingId, GameDifficulty, Quality, RelationshipLabel, ResourceId, Resources } from './types.ts';
 
 /** Save format version. Bump together with a migration in save.ts. */
-export const SAVE_VERSION = 45;
+export const SAVE_VERSION = 46;
 /** A guild this many game days old or younger, coming in from an older version, gets the first week too (§9.10). */
 export const STORY_OLD_SAVE_DAYS = 14;
 
@@ -672,6 +672,10 @@ export const NEED_FIND = 24;
 export const NEED_FIND_PER_DANGER = 6;
 /** A level's best part isn't known on the first visit there; from the second, a scavenging run stumbles on it this often (3.30.0). */
 export const PART_STUMBLE = 0.5;
+/** A named enemy brought down leaves one of the specials that turn up anywhere this often, in place of a Relic (3.33.0). */
+export const NEMESIS_SPECIAL = 0.35;
+/** A good search turns one up this often, very rarely (3.33.0): two or three searches a run make it about one in fifty. */
+export const WANDER_FIND = 0.008;
 /** A new guild's first trip (§9.10, 3.14.0): this many minutes, whatever the place. */
 export const FIRST_TRIP_MIN = 4;
 /** What waits on the first trip: the first fight the player leads. */

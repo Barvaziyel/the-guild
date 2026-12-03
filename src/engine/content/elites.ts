@@ -56,7 +56,7 @@ export const ELITES: readonly EnemyDef[] = [
         },
       },
       killed: 'The Switchman stops in the middle of a step. The lamp flickers, and goes out, and somewhere down the yard a lever falls back with a clang.',
-      prize: { item: 'crowbar', name: 'The Switch Bar', story: 'The Switchman’s track bar, taken at the Rail Yard. It has thrown a thousand switches.' },
+      prize: { item: 'track_bar', name: 'The Switch Bar', story: 'The Switchman’s track bar, taken at the Rail Yard. It has thrown a thousand switches.' },
     },
   },
   // ------------------------------------------------------------ Maple Street
@@ -106,7 +106,7 @@ export const ELITES: readonly EnemyDef[] = [
         },
       },
       killed: 'Old Mother lies down slowly, the way an old dog does at the end of a long day. Under the porch, the pups have gone quiet.',
-      prize: { item: 'dog_tags', name: 'Old Mother’s Tags', story: 'On a chain round Old Mother’s neck, at Maple Street. Somebody’s dog, once. The name on them is worn off.' },
+      prize: { item: 'mothers_tags', name: 'Old Mother’s Tags', story: 'On a chain round Old Mother’s neck, at Maple Street. Somebody’s dog, once. The name on them is worn off.' },
     },
   },
   // ------------------------------------------------------------ Kessler Farm
@@ -156,7 +156,7 @@ export const ELITES: readonly EnemyDef[] = [
         },
       },
       killed: 'The Butcher goes down on his knees in the mud, still holding the cleaver, and the whistling stops at last.',
-      prize: { item: 'machete', name: 'The Butcher’s Cleaver', story: 'Taken from the Butcher at Kessler Farm, hook and all. It was sharpened every day.' },
+      prize: { item: 'meat_cleaver', name: 'The Butcher’s Cleaver', story: 'Taken from the Butcher at Kessler Farm, hook and all. It was sharpened every day.' },
     },
   },
   // ------------------------------------------------------------ the Old Metro
@@ -206,7 +206,7 @@ export const ELITES: readonly EnemyDef[] = [
         },
       },
       killed: 'The Conductor folds onto the platform. His cap rolls to the edge and drops onto the tracks, and the bell on his belt rings once more, by itself.',
-      prize: { item: 'lucky_coin', name: 'The Conductor’s Token', story: 'A brass subway token from the Conductor’s pocket, in the Old Metro. Good for one ride, any line.' },
+      prize: { item: 'subway_token', name: 'The Conductor’s Token', story: 'A brass subway token from the Conductor’s pocket, in the Old Metro. Good for one ride, any line.' },
     },
   },
   // ------------------------------------------------------------ the Drowned Mall
@@ -256,7 +256,7 @@ export const ELITES: readonly EnemyDef[] = [
         },
       },
       killed: 'The Snapper sags onto the tiles and its head sinks slowly into the water. For a long time nothing in the lake moves at all.',
-      prize: { item: 'scrap_vest', name: 'The Snapper’s Shell', story: 'Plates cut from the Snapper’s shell at the Drowned Mall and laced into a vest. Older than the mall, probably.' },
+      prize: { item: 'shell_vest', name: 'The Snapper’s Shell', story: 'Plates cut from the Snapper’s shell at the Drowned Mall and laced into a vest. Older than the mall, probably.' },
     },
   },
   // ------------------------------------------------------------ Hilltop Radio Station
@@ -306,7 +306,7 @@ export const ELITES: readonly EnemyDef[] = [
         },
       },
       killed: 'The Lookout’s rifle clatters down the mast, a long way, ahead of her.',
-      prize: { item: 'hunting_rifle', name: 'The Lookout’s Rifle', story: 'Fell from the top of the mast at Hilltop Radio Station, scope and all. There are a lot of notches on the stock.' },
+      prize: { item: 'long_rifle', name: 'The Lookout’s Rifle', story: 'Fell from the top of the mast at Hilltop Radio Station, scope and all. There are a lot of notches on the stock.' },
     },
   },
   // ------------------------------------------------------------ St. Jude's
@@ -357,7 +357,7 @@ export const ELITES: readonly EnemyDef[] = [
         },
       },
       killed: 'The Matron sits down on the edge of an empty bed, very upright, and stops. The trolley rolls on a little way without her.',
-      prize: { item: 'medkit', name: 'The Matron’s Bag', story: 'The Matron’s own bag from St. Jude’s, packed exactly the way the hospital taught her.' },
+      prize: { item: 'matrons_bag', name: 'The Matron’s Bag', story: 'The Matron’s own bag from St. Jude’s, packed exactly the way the hospital taught her.' },
     },
   },
   // ------------------------------------------------------------ the Water Plant
@@ -407,7 +407,7 @@ export const ELITES: readonly EnemyDef[] = [
         },
       },
       killed: 'The Warden’s lights go out one by one. “Shift ends,” it says, and doesn’t say anything else.',
-      prize: { item: 'riot_gear', name: 'The Warden’s Plate', story: 'Cut from the Warden’s own armor at the Water Plant, and fitted to a person. Still stamped “Authorized”.' },
+      prize: { item: 'wardens_plate', name: 'The Warden’s Plate', story: 'Cut from the Warden’s own armor at the Water Plant, and fitted to a person. Still stamped “Authorized”.' },
     },
   },
   // ------------------------------------------------------------ Blackwater
@@ -457,7 +457,7 @@ export const ELITES: readonly EnemyDef[] = [
         },
       },
       killed: 'The Bog King rolls over in the shallows, pale belly up, and the swamp is quiet in a way it hasn’t been for years.',
-      prize: { item: 'leather_jacket', name: 'The Bog King’s Hide', story: 'Cut and cured from the Bog King’s hide, at Blackwater. It still smells of the swamp in the rain.' },
+      prize: { item: 'bog_hide', name: 'The Bog King’s Hide', story: 'Cut and cured from the Bog King’s hide, at Blackwater. It still smells of the swamp in the rain.' },
     },
   },
   // ------------------------------------------------------------ Checkpoint Bravo
@@ -507,7 +507,7 @@ export const ELITES: readonly EnemyDef[] = [
         },
       },
       killed: 'Bravo Six sinks down on its legs. “Checkpoint... relieved,” says the loudspeaker, and then only static.',
-      prize: { item: 'scattergun', name: 'Bravo Six’s Sweeper', story: 'Unbolted from Bravo Six at the checkpoint and cut down to carry. Army issue, and it still kicks like one.' },
+      prize: { item: 'auto_shotgun', name: 'Bravo Six’s Sweeper', story: 'Unbolted from Bravo Six at the checkpoint and cut down to carry. Army issue, and it still kicks like one.' },
     },
   },
   // ------------------------------------------------------------ Red Hand Camp
@@ -558,7 +558,7 @@ export const ELITES: readonly EnemyDef[] = [
         },
       },
       killed: 'The Red Hand goes down in the middle of the field, and the stands go quiet, and stay quiet.',
-      prize: { item: 'sledge', name: 'The Red Hand’s Maul', story: 'The Red Hand’s own sledge, taken on the field at Red Hand Camp. The handle is red where he held it.' },
+      prize: { item: 'war_maul', name: 'The Red Hand’s Maul', story: 'The Red Hand’s own sledge, taken on the field at Red Hand Camp. The handle is red where he held it.' },
     },
   },
   // ------------------------------------------------------------ the Glow
@@ -608,7 +608,7 @@ export const ELITES: readonly EnemyDef[] = [
         },
       },
       killed: 'The Glass Man cracks from top to bottom with a sound like a bell, and falls in pieces, and the pieces go dark one by one.',
-      prize: { item: 'hazmat_suit', name: 'The Glass Man’s Suit', story: 'Found sealed in its case where the Glass Man slept, in the middle of the Glow. Whoever brought it never got to put it on.' },
+      prize: { item: 'glass_suit', name: 'The Glass Man’s Suit', story: 'Found sealed in its case where the Glass Man slept, in the middle of the Glow. Whoever brought it never got to put it on.' },
     },
   },
 ];

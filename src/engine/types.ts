@@ -719,6 +719,8 @@ export interface RunSummary {
   parts?: number[];
   /** The levels whose best part this run got into (3.30.0): done for good. */
   opened?: number[];
+  /** The specials that turn up anywhere this run found (3.33.0): each once only. */
+  specials?: string[];
   /** The vehicles taken, after the run. Missing on foot and before save version 11. */
   vehicles?: VehicleNews[];
   /** Vehicles found out there and brought home. */
@@ -1525,6 +1527,8 @@ export interface GameState {
    * goes. The first week and the broadcast are free. Missing (open) in a guild from before 3.26.0, and in tests.
    */
   locked?: boolean;
+  /** The specials that turn up anywhere the Depot has had (3.33.0, `expedition/wanderers.ts`): each comes once only. */
+  found?: string[];
   /** Someone one of the Depot lost, who went east (3.17.0, step 5). Missing until the Depot learns of it, and in guilds from before it. */
   lost?: LostOne;
   /** The market at the Drive-In (§7.14, 3.4.0). Missing until the guild first trades there. */

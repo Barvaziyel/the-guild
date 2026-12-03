@@ -1,16 +1,18 @@
 import type { GearDef, TraitDef } from '../types.ts';
 import { ENEMIES, type EnemyDef } from './enemies.ts';
 import { GEAR } from './gear.ts';
-import { SPECIALS } from './specials.ts';
+import { ELITE_SPECIALS, SPECIALS, WANDER_SPECIALS } from './specials.ts';
 import { HAVEN_SITE, LOCATIONS, type LocationDef } from './locations.ts';
 import { ORIGINS, type OriginDef } from './origins.ts';
 import { TRAITS } from './traits.ts';
 import { VEHICLES, type VehicleDef } from './vehicles.ts';
 
 export { GEAR } from './gear.ts';
-export { SPECIALS } from './specials.ts';
-/** Every piece of gear there is: what can be found or made, and the one-of-a-kind specials (3.32.0). */
-export const ALL_GEAR = [...GEAR, ...SPECIALS];
+export { ELITE_SPECIALS, SPECIALS, WANDER_SPECIALS } from './specials.ts';
+/** The one-of-a-kind specials (3.32.0, 3.33.0): the best parts', the elites' and the ones that turn up anywhere. */
+export const ALL_SPECIALS = [...SPECIALS, ...ELITE_SPECIALS, ...WANDER_SPECIALS];
+/** Every piece of gear there is: what can be found or made, and the specials. */
+export const ALL_GEAR = [...GEAR, ...ALL_SPECIALS];
 export { ORIGINS, type OriginDef } from './origins.ts';
 export { TRAITS } from './traits.ts';
 export { FIRST_NAMES, LAST_NAMES } from './names.ts';
@@ -45,7 +47,7 @@ export { BROADCAST_NAMES, HAVEN_BROADCAST, HAVEN_CLUES, HAVEN_DREAMER, HAVEN_HIN
 export { RAID_BANDS, RAID_SPOILS, type RaidBandDef } from './raids.ts';
 
 const traitById = new Map<string, TraitDef>(TRAITS.map((t) => [t.id, t]));
-const gearById = new Map<string, GearDef>([...GEAR, ...SPECIALS].map((g) => [g.id, g]));
+const gearById = new Map<string, GearDef>([...GEAR, ...SPECIALS, ...ELITE_SPECIALS, ...WANDER_SPECIALS].map((g) => [g.id, g]));
 const enemyById = new Map<string, EnemyDef>(ENEMIES.map((e) => [e.id, e]));
 // Corwin Dam is a place the game can name but isn't on the map (§9.12).
 const locationById = new Map<string, LocationDef>([...LOCATIONS, HAVEN_SITE].map((l) => [l.id, l]));

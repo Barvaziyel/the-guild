@@ -14,7 +14,7 @@ describe('elites on screen (3.12.0)', () => {
     const card = eliteCard(state, 'kessler_farm')!;
     assert.equal(card.name, 'The Butcher');
     assert.equal(card.state, 'atLarge');
-    assert.deepEqual(card.prize, { item: 'machete', name: 'The Butcher’s Cleaver', what: 'Relic Machete' });
+    assert.deepEqual(card.prize, { item: 'meat_cleaver', name: 'The Butcher’s Cleaver', what: 'Relic Meat Cleaver' });
     assert.deepEqual(card.chips.map((c) => c.glyph), ['bolt', 'hurt']);
     assert.equal(eliteTag(state, 'kessler_farm'), 'The Butcher');
     void T0;

@@ -36,7 +36,7 @@ export interface Body {
   boots: string;
   /** A vest, plates or a suit over the clothes. */
   armor?: { kind: 'vest' | 'riot' | 'hazmat' | 'leather' | 'signs' | 'apron' | 'medic' | 'bandolier'; color: string };
-  hat?: 'beanie' | 'bandana' | 'goggles' | 'helmet' | 'hood' | 'mask' | 'mohawk' | 'cap' | 'nurse' | 'cowboy' | 'straw' | 'hardhat' | 'headlamp' | 'gasmask' | 'moto' | 'skullhelm';
+  hat?: 'beanie' | 'bandana' | 'goggles' | 'helmet' | 'hood' | 'mask' | 'mohawk' | 'cap' | 'nurse' | 'cowboy' | 'straw' | 'hardhat' | 'headlamp' | 'gasmask' | 'moto' | 'skullhelm' | 'firehelm';
   /** The Vultures' crest: this many long black feathers fanned up and back from the head; `tips` gives some of them bone-white ends. */
   crest?: { n: number; tips: boolean };
   /** A shaggy ruff of feathers around the neck and over the shoulders (the Vultures'). */
@@ -209,7 +209,7 @@ function head(b: Body): string {
   if (b.ruff) out += ruff(b.ruff);
   out += circle(cx, cy, r, b.skin, STROKE);
   // Hair: a cap over the back of the head.
-  if (!b.bald && b.hat !== 'hood' && b.hat !== 'helmet' && b.hat !== 'mohawk' && b.hat !== 'hardhat' && b.hat !== 'moto' && b.hat !== 'skullhelm') {
+  if (!b.bald && b.hat !== 'hood' && b.hat !== 'helmet' && b.hat !== 'mohawk' && b.hat !== 'hardhat' && b.hat !== 'firehelm' && b.hat !== 'moto' && b.hat !== 'skullhelm') {
     out += pathEl(`M ${cx - r} ${cy + 2} A ${r} ${r} 0 0 1 ${cx + r - 0.5} ${cy - 2.5} Q ${cx + 1} ${cy - 5} ${cx - 3} ${cy - 1} Q ${cx - 4} ${cy + 3} ${cx - r} ${cy + 2} Z`, b.hair, THIN);
   }
   // Paint across the eyes, under them.
@@ -255,8 +255,11 @@ function head(b: Body): string {
       if (b.hat === 'skullhelm') out += pathEl(`M ${cx - 3} ${cy - r - 1} Q ${cx + 2} ${cy - r - 5} ${cx + 6} ${cy - r - 1} Z`, '#e8dcc0', THIN) + pathEl(`M ${cx + 5} ${cy - r - 2} Q ${cx + 11} ${cy - r - 4} ${cx + 13} ${cy - r - 9} Q ${cx + 9} ${cy - r - 3} ${cx + 4} ${cy - r - 0.5} Z`, '#e8dcc0', THIN);
       break;
     case 'hardhat':
-      out += pathEl(`M ${cx - r - 1} ${cy - 1} A ${r + 1} ${r + 1.4} 0 0 1 ${cx + r + 1} ${cy - 1} Z`, '#e0b13a', STROKE) + rect(cx - r - 2.5, cy - 2, (r + 3.5) * 2 - 2, 2, '#c99a24', THIN) + line(cx, cy - r - 1, cx, cy - 2, 1, '#b88d24');
+    case 'firehelm': {
+      const hat = b.hat === 'firehelm' ? '#b2453a' : '#e0b13a';
+      out += pathEl(`M ${cx - r - 1} ${cy - 1} A ${r + 1} ${r + 1.4} 0 0 1 ${cx + r + 1} ${cy - 1} Z`, hat, STROKE) + rect(cx - r - 2.5, cy - 2, (r + 3.5) * 2 - 2, 2, darken(hat, 0.15), THIN) + line(cx, cy - r - 1, cx, cy - 2, 1, darken(hat, 0.25));
       break;
+    }
     case 'headlamp':
       out += rect(cx - r, cy - 5.2, r * 2, 1.8, '#3f4a52', NONE) + rect(cx + r - 3.5, cy - 7, 4, 3.8, '#3f4a52', THIN) + circle(cx + r + 0.2, cy - 5.1, 1.3, '#f2e6a8', THIN);
       break;
@@ -400,6 +403,12 @@ const ARMOR: Record<string, Body['armor']> = {
   gator_coat: { kind: 'leather', color: '#5a6a3a' },
   plate_carrier: { kind: 'vest', color: '#6b6248' },
   bomb_suit: { kind: 'riot', color: '#4f5a3f' },
+  shell_vest: { kind: 'vest', color: '#6b6a4a' },
+  wardens_plate: { kind: 'vest', color: '#3f4a52' },
+  bog_hide: { kind: 'leather', color: '#3f4a2a' },
+  glass_suit: { kind: 'hazmat', color: '#d9dcd6' },
+  flight_jacket: { kind: 'leather', color: '#6b4a32' },
+  ghillie_suit: { kind: 'leather', color: '#5a6a3a' },
 };
 
 /** One of the crew: their portrait's colors, their armor, and the weapon they carry. */

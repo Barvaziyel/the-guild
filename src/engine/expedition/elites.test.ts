@@ -188,7 +188,7 @@ describe('elites: going after one (3.12.0)', () => {
       if (!by) continue;
       killed++;
       const prize = run.result.items.find((it) => it.name === 'The Switch Bar')!;
-      assert.equal(prize.defId, 'crowbar');
+      assert.equal(prize.defId, 'track_bar');
       assert.equal(prize.quality, 'relic');
       assert.ok(prize.history?.some((h) => h.text.includes('thrown a thousand switches')));
       completeRun(state, run.id, run.returnAt);

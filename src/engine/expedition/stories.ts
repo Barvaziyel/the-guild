@@ -32,6 +32,7 @@ import { hasTrait } from '../traits.ts';
 import type { GameState, ItemInstance, Nemesis, NemesisNews, StoryLine, Survivor } from '../types.ts';
 import type { Enemy } from './combat.ts';
 import { capitalize, dangerEdge, listNames, toughened, say, simDay, stress, withArticle, type Member, type Sim } from './context.ts';
+import { nemesisSpecial } from './wanderers.ts';
 
 // ---------------------------------------------------------------- names and story lines
 
@@ -171,7 +172,8 @@ export function nemesisKilled(sim: Sim, m: Member, e: Enemy, how: string): void 
   const weapon = m.s.equipment.weapon;
   if (weapon?.name) addStory((weapon.history ??= []), { day, text: `Killed ${n.name} at ${sim.loc.name}, in ${fullName(m.s)}'s hands.` });
 
-  // What it hoarded: a Relic (§7.6).
+  // What it hoarded: a Relic (§7.6), or now and then one of a kind (3.33.0).
+  if (nemesisSpecial(sim, m, n.name)) return;
   const def = sim.rng.weightedBy(
     GEAR.filter((g) => g.slot === 'weapon' || g.slot === 'armor'),
     (g) => g.lootWeight,

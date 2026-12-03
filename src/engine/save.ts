@@ -275,6 +275,8 @@ const MIGRATIONS: Record<number, (save: Record<string, unknown>) => void> = {
   43: () => {},
   // 3.30.0: a place's best parts got into (`LocationState.opened`) is new and optional; none are, in an older save.
   44: () => {},
+  // 3.33.0: the specials found anywhere (`found`) are new and optional; none are, in an older save.
+  45: () => {},
 };
 
 export function serialize(state: GameState): string {
