@@ -90,9 +90,9 @@ describe('the first week on the Yard (2.8.0)', () => {
     const state = testGame('hint');
     assert.equal(storyCard(state)!.hint, undefined);
     state.story!.seeds = [{ id: 'static', day: 3, text: '…clean water…' }];
-    assert.deepEqual(storyHint(state), { id: 'static:3', text: '…clean water…', sound: 'water', radio: true });
+    assert.deepEqual(storyHint(state), { id: 'static:3', kicker: 'Meanwhile', text: '…clean water…', sound: 'water', radio: true });
     state.story!.seeds.push({ id: 'stranger', day: 5, text: 'A stranger stops at the gate.' });
-    assert.deepEqual(storyCard(state)!.hint, { id: 'stranger:5', text: 'A stranger stops at the gate.', sound: 'pen_scratch', radio: false });
+    assert.deepEqual(storyCard(state)!.hint, { id: 'stranger:5', kicker: 'Meanwhile', text: 'A stranger stops at the gate.', sound: 'pen_scratch', radio: false });
     state.story!.seeds.push({ id: 'wondering', day: 8, text: 'At the fire they talk about the voice.' });
     assert.equal(storyHint(state)!.sound, 'dial');
   });

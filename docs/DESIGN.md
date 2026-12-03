@@ -1304,7 +1304,7 @@ Radio Tower 3 is one of the last buildings, so the road opens about when the Dep
 
 Step 5 of *Built as if for the store* (§15). Aviel (2026-11-26): "we have to make it much more intriguing and exciting and clear that it becomes the goal". He picked all six parts. The free part of the game will end here (the lock is step 11); in 3.17.0 nothing is locked.
 
-**Hints from the first week** (`STORY_SEEDS` in `content/story.ts`, played by `playStoryDay` from `advanceTime`): one a day, the day after its step, only before the broadcast. They go in the news, and the latest is on the week's note under the yard, written out in the notebook's hand as it's heard, with its sound (the radio's static and a woman's voice: “…clean water…”; the dial; or a pen).
+**Hints from the first week** (`STORY_SEEDS` in `content/story.ts`, played by `playStoryDay` from `advanceTime`): one a day, the day after its step, only before the broadcast. They go in the news, and the latest is on the week's note under the yard, written out in the notebook's hand as it's heard, with its sound (the radio's static and a woman's voice: “…clean water…”; the dial; or a pen). It sits at the bottom of the note, under a dashed line and *Meanwhile*, after what the step asks (3.33.0; Aviel, 2026-12-03: "What's the relation between the stranger coming to the gate ... and someone saw smoke over Maple Street?" None: above the step's own text, the two read as one story).
 
 | After | Hint |
 |---|---|
