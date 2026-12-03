@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { GEAR } from '../engine/content/index.ts';
+import { ALL_GEAR as GEAR } from '../engine/content/index.ts';
 import { generateSurvivor } from '../engine/generator.ts';
 import { Rng } from '../engine/rng.ts';
 import { testGame, testSurvivor } from '../engine/test-utils.ts';

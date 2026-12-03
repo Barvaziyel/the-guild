@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { NEED_TOGETHER, NEED_TOOL, PART_STUMBLE, STAT_MAX } from '../constants.ts';
-import { GEAR, LOCATIONS, NEEDS, PARTS, PART_HAUL, PERKS, TRAITS, findTrait, getEnemy, partAt } from '../content/index.ts';
+import { GEAR, LOCATIONS, NEEDS, PARTS, PART_HAUL, PERKS, RECIPES, SPECIALS, TRAITS, findTrait, getEnemy, partAt } from '../content/index.ts';
 import { createItem } from '../gear.ts';
 import { comesToPart, coverNeed, needBar, partDanger, crewPerks, knowsPart, learnParts, needsCoveredBy, openParts, partOpened, perkMod, plannedPart } from '../needs.ts';
 import { deserialize, serialize } from '../save.ts';
@@ -48,10 +48,23 @@ describe('places that need the right people: content (3.13.0)', () => {
       assert.equal(parts[2].needs.length, 2, `${loc.id} heart`);
       for (const p of parts) {
         assert.ok(Object.values(p.loot).some((w) => (w ?? 0) > 0), p.title);
-        for (const id of p.gearFrom ?? []) assert.ok(GEAR.some((g) => g.id === id), id);
+        assert.ok(SPECIALS.some((g) => g.id === p.prize.item), `${p.title}: ${p.prize.item}`);
+        assert.ok(p.prize.name.length > 0 && p.prize.story.endsWith('.'), p.title);
       }
     }
     for (const id of Object.keys(PARTS)) assert.ok(LOCATIONS.some((l) => l.id === id), id);
+  });
+
+  test('each part holds a special of its own, and none is found anywhere else (3.32.0)', () => {
+    const prizes = Object.values(PARTS).flatMap((parts) => parts.map((p) => p.prize));
+    assert.equal(new Set(prizes.map((p) => p.item)).size, prizes.length, 'one of a kind');
+    assert.equal(new Set(prizes.map((p) => p.name)).size, prizes.length, 'each with its own name');
+    assert.deepEqual(new Set(prizes.map((p) => p.item)), new Set(SPECIALS.map((g) => g.id)), 'every special is a prize');
+    for (const g of SPECIALS) {
+      assert.ok(g.special && g.lootWeight === 0, g.id);
+      assert.ok(!GEAR.some((x) => x.id === g.id), `${g.id} is not in the loot`);
+      assert.ok(!RECIPES.some((r) => r.gear === g.id), `${g.id} is not made`);
+    }
   });
 
   test('animals stand in the way only where there are animals to fight', () => {
@@ -354,14 +367,18 @@ describe('the best part on a run (3.13.0)', () => {
     assert.equal(comesToPart(state, 'drive_in', 1, 'x'), false, 'no part at the market');
   });
 
-  test('in, there’s a prime piece of gear every time', () => {
+  test('in, there’s its prize: a Relic with its name and story', () => {
     let checked = 0;
     for (let i = 0; i < 30; i++) {
-      const { part, sim } = runAt(`prime-${i}`, 'rail_yard', { cover: true });
+      const { part, sim } = runAt(`prize-${i}`, 'rail_yard', { cover: true });
       if (!sim.result.opened) continue;
       checked++;
-      const found = sim.result.items.filter((it) => it.quality === 'prime' && (part.gearFrom ?? []).includes(it.defId));
-      assert.ok(found.length >= 1, sim.result.items.map((it) => `${it.defId} ${it.quality}`).join(', '));
+      const prize = sim.result.items.find((it) => it.defId === part.prize.item);
+      assert.ok(prize, sim.result.items.map((it) => it.defId).join(', '));
+      assert.equal(prize.quality, 'relic');
+      assert.equal(prize.name, 'Old Thunder');
+      assert.equal(prize.history?.[0]?.text, part.prize.story);
+      assert.ok(sim.beats.some((b) => b.lines.some((l) => l.text.includes('Old Thunder'))));
     }
     assert.ok(checked >= 10, `${checked} got in`);
   });

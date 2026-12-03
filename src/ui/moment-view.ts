@@ -17,6 +17,7 @@ export const MOMENT_WORDS: Record<MomentKind, string> = {
   elite: 'Brought down',
   nemesis: 'Settled',
   clue: 'A clue',
+  prize: 'Found',
   rescue: 'Saved',
   fled: 'Ran',
   named: 'Got away',
@@ -119,7 +120,7 @@ export function momentView(state: GameState, report: RunReport): MomentView | un
 /** The sound of the stamp coming down, and what the moment was. */
 export function momentStampCues(kind: MomentKind): Cue[] {
   const cues: Cue[] = [{ id: 'stamp', gain: 0.9 }];
-  const after: Partial<Record<MomentKind, Cue['id']>> = { death: 'death', elite: 'victory', nemesis: 'victory', clue: 'clue', rescue: 'reward', fight: 'victory' };
+  const after: Partial<Record<MomentKind, Cue['id']>> = { death: 'death', elite: 'victory', nemesis: 'victory', clue: 'clue', prize: 'reward', rescue: 'reward', fight: 'victory' };
   const id = after[kind];
   if (id) cues.push({ id, gain: 0.7, delay: 0.25 });
   return cues;

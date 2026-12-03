@@ -12,6 +12,7 @@ const RANKS: { kind: MomentKind; rank: number; is: (tags: readonly string[]) => 
   { kind: 'elite', rank: 92, is: (t) => t.includes('elite') && t.includes('killed') },
   { kind: 'nemesis', rank: 88, is: (t) => t.includes('nemesis') && t.includes('killed') },
   { kind: 'clue', rank: 85, is: (t) => t.includes('haven') && t.includes('clue') },
+  { kind: 'prize', rank: 80, is: (t) => t.includes('special') },
   { kind: 'rescue', rank: 75, is: (t) => t.includes('rescue') },
   { kind: 'fled', rank: 72, is: (t) => t.includes('fled') },
   { kind: 'named', rank: 70, is: (t) => t.includes('nemesis') && t.includes('named') },

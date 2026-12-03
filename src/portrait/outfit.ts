@@ -53,7 +53,7 @@ export type WeaponLook = 'pipe' | 'blade' | 'sledge' | 'baton' | 'holster' | 'ri
 export type ToolLook = 'binoculars' | 'medkit' | 'geiger' | 'crowbar' | 'picks' | 'multitool';
 export type TrinketLook = 'tags' | 'coin' | 'foot' | 'photo' | 'musicbox';
 /** On the head: one a portrait's seed picks for the look of it, or what they wear in the head slot (3.31.0), which takes its place. */
-export type Accessory = 'none' | 'goggles' | 'bandana' | 'beanie' | 'cowboy' | 'hardhat' | 'headlamp' | 'gasmask';
+export type Accessory = 'none' | 'goggles' | 'bandana' | 'beanie' | 'cowboy' | 'straw' | 'hardhat' | 'headlamp' | 'gasmask' | 'moto' | 'skullhelm';
 
 /** Content id -> how it looks. Add a line here when adding gear to the game. */
 export const ARMOR_LOOKS: Record<string, ArmorLook> = {
@@ -61,6 +61,15 @@ export const ARMOR_LOOKS: Record<string, ArmorLook> = {
   scrap_vest: 'scrap',
   riot_gear: 'riot',
   hazmat_suit: 'hazmat',
+  // The specials (3.32.0), each like the nearest kind.
+  conductors_greatcoat: 'leather',
+  kevlar_vest: 'scrap',
+  rubber_waders: 'leather',
+  goalie_pads: 'scrap',
+  lead_apron: 'scrap',
+  gator_coat: 'leather',
+  plate_carrier: 'scrap',
+  bomb_suit: 'riot',
 };
 
 export const WEAPON_LOOKS: Record<string, WeaponLook> = {
@@ -72,6 +81,18 @@ export const WEAPON_LOOKS: Record<string, WeaponLook> = {
   hunting_rifle: 'rifle',
   crossbow: 'crossbow',
   scattergun: 'shotgun',
+  // The specials (3.32.0).
+  spike_maul: 'sledge',
+  revolver: 'holster',
+  pitchfork: 'pipe',
+  bolt_action_rifle: 'rifle',
+  riot_shotgun: 'shotgun',
+  scoped_rifle: 'rifle',
+  nail_gun: 'holster',
+  compound_bow: 'crossbow',
+  service_rifle: 'rifle',
+  katana: 'blade',
+  shock_rifle: 'rifle',
 };
 
 /** Headwear (3.31.0): what each piece in the head slot looks like on the head. */
@@ -83,6 +104,13 @@ export const HEAD_LOOKS: Record<string, Accessory> = {
   hard_hat: 'hardhat',
   headlamp: 'headlamp',
   gas_mask: 'gasmask',
+  // The specials (3.32.0).
+  motorcycle_helmet: 'moto',
+  straw_hat: 'straw',
+  night_vision: 'goggles',
+  diving_mask: 'goggles',
+  skull_helm: 'skullhelm',
+  lead_glass_visor: 'goggles',
 };
 
 export const TOOL_LOOKS: Record<string, ToolLook> = {
@@ -457,9 +485,10 @@ function accessory(kind: Accessory, f: FaceShape, color: string): { headgear: st
           path(d`M${CX - 24},${T + 22} l0,9 M${CX - 8},${T + 19} l0,9 M${CX + 8},${T + 19} l0,9 M${CX + 24},${T + 22} l0,9`, line(1.2, darken(color, 0.5))),
         coversHair: true,
       };
-    case 'cowboy': {
+    case 'cowboy':
+    case 'straw': {
       const B = W + 24;
-      const hat = '#8a5a34';
+      const hat = kind === 'straw' ? '#d8b86a' : '#8a5a34';
       return {
         headgear:
           // The crown, its dent, the band, then the brim in front.
@@ -469,6 +498,27 @@ function accessory(kind: Accessory, f: FaceShape, color: string): { headgear: st
           path(d`M${CX - 6},${T + 2} Q${CX},${T + 8} ${CX + 6},${T + 2}`, line(1.4, darken(hat, 0.4))),
         coversHair: true,
       };
+    }
+    case 'moto':
+    case 'skullhelm': {
+      // A full motorcycle helmet, its visor gone: the face shows through the opening. The Red Hand's chief bolted a
+      // cow's skull over his, horns and all.
+      const shell = '#2f3336';
+      let out =
+        path(d`M${CX - W - 9},142 C${CX - W - 16},${T - 30} ${CX + W + 16},${T - 30} ${CX + W + 9},142 Q${CX + W + 3},152 ${CX + W - 8},147 L${CX + W - 6},100 Q${CX},89 ${CX - W + 6},100 L${CX - W + 8},147 Q${CX - W - 3},152 ${CX - W - 9},142 Z`, `fill="${shell}" ${ink(2.8)}`) +
+        path(d`M${CX - W + 6},100 Q${CX},89 ${CX + W - 6},100`, line(3.4, '#9aa2a2')) +
+        path(d`M${CX - W - 2},${T + 22} Q${CX - W + 6},${T - 2} ${CX - 10},${T - 8}`, line(2.4, lighten(shell, 0.45)));
+      if (kind === 'skullhelm') {
+        const bone = '#e8dcc0';
+        out +=
+          path(d`M${CX - 30},${T - 4} Q${CX - 52},${T - 14} ${CX - 60},${T - 34} Q${CX - 44},${T - 22} ${CX - 26},${T - 16} Z`, `fill="${bone}" ${ink(2.2)}`) +
+          path(d`M${CX + 30},${T - 4} Q${CX + 52},${T - 14} ${CX + 60},${T - 34} Q${CX + 44},${T - 22} ${CX + 26},${T - 16} Z`, `fill="${bone}" ${ink(2.2)}`) +
+          path(d`M${CX - 24},${T - 18} Q${CX},${T - 26} ${CX + 24},${T - 18} L${CX + 20},${T + 8} Q${CX + 8},${T + 22} ${CX},${T + 24} Q${CX - 8},${T + 22} ${CX - 20},${T + 8} Z`, `fill="${bone}" ${ink(2.4)}`) +
+          `<ellipse cx="${CX - 10}" cy="${T - 4}" rx="5.5" ry="4.5" fill="#2b2420"/><ellipse cx="${CX + 10}" cy="${T - 4}" rx="5.5" ry="4.5" fill="#2b2420"/>` +
+          path(d`M${CX - 3},${T + 14} L${CX + 3},${T + 14}`, line(2, '#2b2420')) +
+          path(d`M${CX - 16},${T + 1} L${CX - 4},${T + 1} M${CX + 4},${T + 1} L${CX + 16},${T + 1}`, line(1.2, BLOOD));
+      }
+      return { headgear: out, coversHair: true };
     }
     case 'hardhat': {
       const hat = '#e0b13a';
@@ -548,6 +598,6 @@ export function outfit(spec: OutfitSpec): OutfitLayers {
     body,
     headgear: worn.headgear + extra.headgear,
     coversHair: spec.armor === 'riot' || spec.armor === 'hazmat' || extra.coversHair,
-    coversAllHair: spec.armor === 'hazmat',
+    coversAllHair: spec.armor === 'hazmat' || (!worn.headgear && (spec.accessory === 'moto' || spec.accessory === 'skullhelm')),
   };
 }
