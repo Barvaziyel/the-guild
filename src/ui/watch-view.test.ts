@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { Rng, startRun, type GameState, type Run } from '../engine/index.ts';
 import { T0, openGame, testPlan } from '../engine/test-utils.ts';
-import { trailSvg } from '../scene/index.ts';
+import { FAR_LOOP, STAGE_W, trailSvg } from '../scene/index.ts';
 import { FIGHT_LEAD_MS, LINE_MS, LITTLE_WINDOW_MS, SETTLE_MS, lastLine, littleLine, littleThing, momentCues, momentLength, momentLine, momentNow, trailMarks, watching } from './watch-view.ts';
 
 /** A crew out on a run with a fight on it (and something before it). */
@@ -152,6 +152,15 @@ describe('watching a run (§7.17, 3.20.0)', () => {
     const svg = trailSvg({ ...trail, doing: 'walk' }, T0, T0 - 5000);
     assert.match(svg, /class="tr-far"/);
     assert.match(svg, /scale\(-1 1\)/, 'its mirror beside it');
+    // However far it has slid, the stage still looks at drawing (3.28.2: past the mirror it went dark).
+    const far = svg.slice(svg.indexOf('class="tr-far"'), svg.indexOf('class="tr-ground"'));
+    const starts = [0, ...[...far.matchAll(/translate\((\d+) 0\)( scale\(-1 1\))?/g)].map((m) => Number(m[1]) - (m[2] ? STAGE_W : 0))].sort((x, y) => x - y);
+    let reach = 0;
+    for (const x of starts) {
+      assert.ok(x <= reach, `a gap at ${reach}`);
+      reach = Math.max(reach, x + STAGE_W);
+    }
+    assert.ok(reach >= FAR_LOOP + STAGE_W, 'drawn as far as a whole loop slides it');
     // The ground keeps to its own clock, behind the real one by the stops.
     assert.notEqual(svg, trailSvg({ ...trail, doing: 'walk' }, T0, T0));
     const look = trailSvg({ ...trail, doing: 'look', who: 1 }, T0);

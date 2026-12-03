@@ -40,6 +40,8 @@ export interface TrailModel {
 export const TRAIL_PACE = 26;
 /** The place behind them goes by slower than the ground at their feet, as far things do (3.28.2). */
 export const FAR_PACE = 0.3;
+/** How far the place goes by in one loop: the place and its mirror, overlapping by a unit (styles.css's tr-far-slide). */
+export const FAR_LOOP = STAGE_W * 2 - 2;
 const RIDE_PACE = 70;
 /** Where they walk: the feet of the one in front, and the gap between them. */
 const FEET = 214;
@@ -141,13 +143,16 @@ export function trailSvg(model: TrailModel, clock = 0, ground = clock): string {
   const slide = `style="animation-duration:${n(period)}s;animation-delay:-${n((ground / 1000) % period)}s"`;
   // The place itself drifts by behind them (Aviel, 2026-12-03: "the background doesn't move at all"): the backdrop
   // and its mirror side by side, so the two meet without a seam, going by slower than the ground.
-  const farPeriod = (STAGE_W * 2) / (pace * FAR_PACE);
+  const farPeriod = FAR_LOOP / (pace * FAR_PACE);
   const drift = `style="animation-duration:${n(farPeriod)}s;animation-delay:-${n((ground / 1000) % farPeriod)}s"`;
   const back = backdropSvg(model.place);
   const bits = groundBits(model.place);
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${STAGE_W} ${STAGE_H}" class="trail${moving ? '' : ' is-still'}" role="img" aria-label="The crew out there">` +
-    `<g class="tr-far" ${drift}>${back}<g transform="translate(${STAGE_W * 2 - 1} 0) scale(-1 1)">${back}</g></g>` +
+    // The place, its mirror and the place again, each overlapping the last by a unit so no seam shows: the window
+    // of the stage always lands on drawing, and a whole loop (FAR_LOOP) ends where it began (3.28.2: one copy and its
+    // mirror ran out, and the screen went dark behind them).
+    `<g class="tr-far" ${drift}>${back}<g transform="translate(${FAR_LOOP + 1} 0) scale(-1 1)">${back}</g><g transform="translate(${FAR_LOOP} 0)">${back}</g></g>` +
     // A path worn into the ground where they walk.
     rect(0, FEET - 10, STAGE_W, 18, '#00000014', 'stroke="none"') +
     `<g class="tr-ground" ${slide}>${bits}<g transform="translate(${STAGE_W} 0)">${bits}</g></g>` +

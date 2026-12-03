@@ -21,7 +21,7 @@ import { WarbandCard } from '../components/WarbandCard.tsx';
 import { Projects } from '../components/Projects.tsx';
 import { Portrait } from '../components/Portrait.tsx';
 import { navigate, useAction, useMarkSeen, usePrefs, useSeen } from '../hooks.ts';
-import { dots, latestNews, seeNews, seeWants, todayReasons } from '../attention-view.ts';
+import { dots, foodStrait, latestNews, seeFood, seeNews, seeWants, todayReasons } from '../attention-view.ts';
 import { tourStep } from '../tour.ts';
 import { DEPOT_TABS, type DepotTab } from '../route.ts';
 import { Yard } from '../components/Yard.tsx';
@@ -56,6 +56,7 @@ export function Depot({ state, now, tab, away, onDismissAway }: Props) {
   // Opening the News tab reads the news.
   useMarkSeen(state, (st, s) => (tab === 'news' ? seeNews(st, s) : s), [tab, latestNews(state)]);
   useMarkSeen(state, (st, s) => (tab === 'today' ? seeWants(st, s) : s), [tab, (state.wants ?? []).map((w) => w.id).join()]);
+  useMarkSeen(state, (st, s) => (tab === 'today' ? seeFood(st, s) : s), [tab, foodStrait(state)]);
 
   return (
     <section aria-labelledby="depot-title">
