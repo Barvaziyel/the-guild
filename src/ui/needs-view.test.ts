@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { NEED_BAR, NEED_KINDS, createItem, learnParts, partAt, type GameState, type StatId } from '../engine/index.ts';
+import { NEED_BAR, NEED_KINDS, createItem, learnParts, openParts, partAt, type GameState, type StatId } from '../engine/index.ts';
 import { openGame, testPlan } from '../engine/test-utils.ts';
 import { GLYPHS } from './glyphs.ts';
-import { NEED_GLYPHS, UNKNOWN_PART, anyPartKnown, coverChips, deeperChips, levelPart, partCard, perkChips } from './needs-view.ts';
+import { EMPTIED_PART, NEED_GLYPHS, UNKNOWN_PART, anyPartKnown, coverChips, deeperChips, levelPart, partCard, perkChips } from './needs-view.ts';
 import { APPROACHES } from './runs-view.ts';
 
 function plain(seed: string): GameState {
@@ -91,6 +91,12 @@ describe('places that need the right people, on screen (3.13.0)', () => {
     assert.equal(lit.tone, 'good');
     assert.match(lit.label!, /^Flooded: .+ can get past it$/);
     assert.equal(levelPart(state, 'drive_in', 1), undefined);
+    // Got into (3.30.0): emptied, on the Reach and in the planner.
+    openParts(state, 'old_metro', [2]);
+    assert.deepEqual(levelPart(state, 'old_metro', 2), { title: partAt('old_metro', 2)!.title, chips: [EMPTIED_PART], emptied: true });
+    const card = partCard(state, testPlan(state, 'old_metro', { depth: 2 }))!;
+    assert.deepEqual([card.chips, card.emptied, card.open], [[EMPTIED_PART], true, false]);
+    assert.deepEqual(coverChips(state, state.survivors[0]!, testPlan(state, 'old_metro', { depth: 2 })), []);
   });
 
   test('the press-on card lights what the level further in needs', () => {

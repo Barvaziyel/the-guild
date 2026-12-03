@@ -7884,6 +7884,30 @@ p.is-bad {
   border-color: var(--sage);
 }
 
+/* Got into, and done (3.30.0): the name crossed through, the tag stamped on. */
+.part-card.is-emptied .part-title,
+.level-part.is-emptied .level-part-title {
+  color: var(--bone-3);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+.part-card.is-emptied .part-chips,
+.level-part.is-emptied .tags {
+  animation: part-stamp 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) 0.15s backwards;
+}
+
+@keyframes part-stamp {
+  from { opacity: 0; transform: scale(1.6) rotate(-6deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .part-card.is-emptied .part-chips,
+  .level-part.is-emptied .tags {
+    animation: none;
+  }
+}
+
 .part-head {
   display: flex;
   flex-wrap: wrap;

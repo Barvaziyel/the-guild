@@ -363,7 +363,8 @@ describe('deeper levels', () => {
     for (let i = 0; i < 500; i++) {
       for (const depth of [1, 2]) {
         const state = openGame(`deep-${i}`);
-        state.locations.drowned_mall = { discovered: true, explored: 100, runs: 5 };
+        // Its best parts long since emptied (3.30.0): the levels as they are, not a one-time find.
+        state.locations.drowned_mall = { discovered: true, explored: 100, runs: 5, parts: [1, 2, 3], opened: [1, 2, 3] };
         const r = simulateRun(state, { ...testPlan(state, 'drowned_mall', {}, 4), depth }, `d${i}`, T0);
         deaths[depth - 1]! += r.result.deaths.length;
         if (r.result.outcome === 'completed') {

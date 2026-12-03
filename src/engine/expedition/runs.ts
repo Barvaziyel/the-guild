@@ -28,7 +28,7 @@ import type { FightPlan, SimFork, SimStop } from './context.ts';
 import { gasNeeded, planVehicles, vehicleName } from '../vehicles.ts';
 import { addStory, applyNemesisNews, takenNames } from './stories.ts';
 import { applyEliteNews } from './elites.ts';
-import { learnParts } from '../needs.ts';
+import { learnParts, openParts } from '../needs.ts';
 import { answerCall, applyRescue, bringHomeFound } from '../rescue.ts';
 import { applyVultureNews } from '../vultures.ts';
 import { applyHavenNews } from '../haven.ts';
@@ -633,6 +633,7 @@ export function completeRun(state: GameState, runId: string, now: number): RunRe
   applyWarbandNews(state, result.warband, run.id, day);
   // What they found out about the place's best parts (§7.16, 3.13.0).
   if (result.parts) learnParts(state, run.plan.locationId, result.parts);
+  if (result.opened) openParts(state, run.plan.locationId, result.opened);
   // Anyone who wanted to go there has been (§4.8, 3.19.0).
   wantsAfterRun(state, cameBack, run.plan.locationId, day);
   if (result.rescue) applyRescue(state, run, result.rescue, day, rng);

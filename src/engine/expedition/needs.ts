@@ -61,6 +61,7 @@ export function partBeat(sim: Sim, part: PartDef, level: number): void {
     return;
   }
   inside(sim, part, finder ?? bestBy(standing(sim), (m) => simBonus(sim, m, 'wits', ['scavenge']))!);
+  (sim.opened ??= []).push(level);
 }
 
 /** Someone covers it: say how, let a hidden trait that did it show, and give them the practice. */
@@ -123,18 +124,20 @@ function failed(sim: Sim, def: NeedDef, a: Member, vars: Record<string, string>,
   }
 }
 
-/** In: what's there, and the haul. */
+/**
+ * In: what's there, the haul and a piece of gear, prime (3.30.0: got into once, so it pays like it). Half of the haul is what
+ * the part holds, the other half what the place gives up anyway (mostly scrap, most places), each in two lots.
+ */
 function inside(sim: Sim, part: PartDef, finder: Member): void {
   say(sim, sim.rng.pick(part.inside));
   const units = (NEED_FIND + NEED_FIND_PER_DANGER * (sim.loc.danger - 1)) * (part.size ?? 1) * lootMult(finder);
   const taken: Partial<Record<ResourceId, number>> = {};
-  // Half of it is what the part holds, the other half what the place gives up anyway (mostly scrap, most places).
-  for (let k = 0; k < 2; k++) {
-    const res = k === 0 ? sim.rng.weightedBy(RESOURCE_IDS, (r) => part.loot[r] ?? 0) : pickResource(sim);
-    const n = richFind(sim, units / 2);
+  for (let k = 0; k < 4; k++) {
+    const res = k < 2 ? sim.rng.weightedBy(RESOURCE_IDS, (r) => part.loot[r] ?? 0) : pickResource(sim);
+    const n = richFind(sim, units / 4);
     addLoot(sim, res, n);
     taken[res] = (taken[res] ?? 0) + n;
   }
   say(sim, flavor(sim, PART_HAUL, { a: finder }, { loot: lootText(taken) }), { tone: 'good' });
-  if (sim.rng.chance(part.gear)) findGear(sim, finder, part.gearFrom);
+  findGear(sim, finder, part.gearFrom, 'prime');
 }

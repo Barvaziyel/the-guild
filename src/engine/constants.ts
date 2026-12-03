@@ -6,7 +6,7 @@
 import type { BuildingId, GameDifficulty, Quality, RelationshipLabel, ResourceId, Resources } from './types.ts';
 
 /** Save format version. Bump together with a migration in save.ts. */
-export const SAVE_VERSION = 44;
+export const SAVE_VERSION = 45;
 /** A guild this many game days old or younger, coming in from an older version, gets the first week too (§9.10). */
 export const STORY_OLD_SAVE_DAYS = 14;
 
@@ -653,9 +653,14 @@ export const NEED_TOOL = 2;
 export const NEED_TOGETHER = 1;
 /** An aggressive crew's go at a need nobody covers: this, plus the danger where they are (the place's, one more a level down), less one. */
 export const NEED_TRY_DC = 10;
-/** What a part holds: this many supplies, NEED_FIND_PER_DANGER more for each point of danger above 1, made richer like any find. */
-export const NEED_FIND = 6;
-export const NEED_FIND_PER_DANGER = 2;
+/**
+ * What a part holds (3.30.0: got into once, so it's worth it, 3 or 4 runs' worth): this many supplies, NEED_FIND_PER_DANGER
+ * more for each point of danger above 1 (a level down is a point more), made richer like any find. And a piece of gear, prime.
+ */
+export const NEED_FIND = 24;
+export const NEED_FIND_PER_DANGER = 6;
+/** A level's best part isn't known on the first visit there; from the second, a scavenging run stumbles on it this often (3.30.0). */
+export const PART_STUMBLE = 0.5;
 /** A new guild's first trip (§9.10, 3.14.0): this many minutes, whatever the place. */
 export const FIRST_TRIP_MIN = 4;
 /** What waits on the first trip: the first fight the player leads. */
