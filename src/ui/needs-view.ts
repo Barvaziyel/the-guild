@@ -14,6 +14,7 @@ import {
   getVehicleDef,
   knowsPart,
   needsCoveredBy,
+  partDanger,
   partOpened,
   partAt,
   plannedPart,
@@ -144,7 +145,7 @@ export function levelPart(state: GameState, locationId: string, level: number): 
   return {
     title: part.title,
     chips: part.needs.map((n): Chip => {
-      const cover = coverNeed(people, n.kind, level, { vehicle });
+      const cover = coverNeed(people, n.kind, partDanger(locationId, level), { vehicle });
       const def = NEEDS[n.kind];
       if (!cover) return { glyph: NEED_GLYPHS[n.kind], text: def.name, dim: true, label: `${def.name}: needs ${def.takes}. Nobody at the Depot can yet.` };
       const who = cover.how === 'vehicle' ? 'a vehicle with room' : coverShort(state, cover);

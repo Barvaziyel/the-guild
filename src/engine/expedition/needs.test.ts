@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { NEED_BAR, NEED_TOGETHER, NEED_TOOL, PART_STUMBLE } from '../constants.ts';
+import { NEED_TOGETHER, NEED_TOOL, PART_STUMBLE, STAT_MAX } from '../constants.ts';
 import { GEAR, LOCATIONS, NEEDS, PARTS, PART_HAUL, PERKS, TRAITS, findTrait, getEnemy, partAt } from '../content/index.ts';
 import { createItem } from '../gear.ts';
-import { comesToPart, coverNeed, crewPerks, knowsPart, learnParts, needsCoveredBy, openParts, partOpened, perkMod, plannedPart } from '../needs.ts';
+import { comesToPart, coverNeed, needBar, partDanger, crewPerks, knowsPart, learnParts, needsCoveredBy, openParts, partOpened, perkMod, plannedPart } from '../needs.ts';
 import { deserialize, serialize } from '../save.ts';
 import { T0, openGame, testPlan, testSurvivor } from '../test-utils.ts';
 import { fillRoles } from '../text.ts';
@@ -112,17 +112,22 @@ describe('places that need the right people: content (3.13.0)', () => {
 });
 
 describe('who covers a need (3.13.0)', () => {
-  test('good enough covers it, a level deeper takes more, and one short does not', () => {
-    for (const [i, bar] of NEED_BAR.entries()) {
-      const level = i + 1;
-      assert.equal(coverNeed([person({ wits: bar })], 'locked', level)?.how, 'stat');
-      assert.equal(coverNeed([person({ wits: bar - 1 })], 'locked', level), undefined);
+  test('good enough covers it, more danger takes more, and one short does not', () => {
+    for (let danger = 1; danger <= 7; danger++) {
+      const bar = needBar(danger);
+      assert.equal(bar, Math.min(STAT_MAX, 4 + danger), 'a point more for each point of danger (3.30.0)');
+      assert.equal(coverNeed([person({ wits: bar })], 'locked', danger)?.how, 'stat');
+      assert.equal(coverNeed([person({ wits: bar - 1 })], 'locked', danger), undefined);
     }
+    // The danger is the place's, a point more a level down.
+    assert.equal(partDanger('rail_yard', 1), 1);
+    assert.equal(partDanger('rail_yard', 3), 3);
+    assert.ok(partDanger('drowned_mall', 1) > partDanger('rail_yard', 1));
   });
 
   test('a tool that helps lowers the bar for whoever holds it', () => {
     const state = openGame('tools');
-    const s = person({ wits: NEED_BAR[0] - NEED_TOOL });
+    const s = person({ wits: needBar(1) - NEED_TOOL });
     assert.equal(coverNeed([s], 'locked', 1), undefined);
     s.equipment.tool = createItem(state, 'lockpicks');
     assert.deepEqual(coverNeed([s], 'locked', 1), { how: 'tool', by: s.id, item: 'lockpicks' });
@@ -144,7 +149,7 @@ describe('who covers a need (3.13.0)', () => {
   });
 
   test('two who are nearly strong enough lift together, but two nearly good with locks open nothing', () => {
-    const near = NEED_BAR[1] - NEED_TOGETHER;
+    const near = needBar(2) - NEED_TOGETHER;
     const a = person({ brawn: near, wits: near }, 'a');
     const b = person({ brawn: near, wits: near }, 'b');
     assert.equal(coverNeed([a], 'heavy', 2), undefined);
@@ -162,7 +167,7 @@ describe('who covers a need (3.13.0)', () => {
   test('the planner sees the part, who covers it, and whether the Depot knows of it yet', () => {
     const state = plain('planner');
     const keen = state.survivors[0]!;
-    keen.stats.wits = NEED_BAR[0];
+    keen.stats.wits = needBar(1);
     const plan = testPlan(state, 'rail_yard', {}, 2);
     const seen = plannedPart(state, plan)!;
     assert.equal(seen.part, partAt('rail_yard', 1));
@@ -184,7 +189,7 @@ function runAt(seed: string, locationId: string, opts: { depth?: number; cover?:
   if (opts.cover) {
     for (const n of part.needs) {
       const stat = NEEDS[n.kind].stat;
-      state.survivors[0]!.stats[stat] = NEED_BAR[level - 1]!;
+      state.survivors[0]!.stats[stat] = needBar(partDanger(locationId, level));
     }
   }
   if (level > 1) {
@@ -239,9 +244,9 @@ describe('the best part on a run (3.13.0)', () => {
       }
       return won / came;
     };
-    const atBar = share(NEED_BAR[0]);
-    const good = share(NEED_BAR[0] + 3);
-    const forced = share(NEED_BAR[0] - 2, 'aggressive');
+    const atBar = share(needBar(1));
+    const good = share(needBar(1) + 3);
+    const forced = share(needBar(1) - 2, 'aggressive');
     assert.ok(atBar > 0.45 && atBar < 0.8, `just good enough: ${atBar}`);
     assert.ok(good > atBar + 0.15, `better: ${good}`);
     assert.ok(forced < 0.3, `forced: ${forced}`);
@@ -316,7 +321,7 @@ describe('the best part on a run (3.13.0)', () => {
   test('coming home, the Depot knows of what they stumbled on, and it saves; got into, it’s opened for good', () => {
     for (let i = 0; i < 30; i++) {
       const state = plain(`home-${i}`);
-      state.survivors[0]!.stats.wits = NEED_BAR[0];
+      state.survivors[0]!.stats.wits = needBar(1);
       state.locations.rail_yard!.explored = 5;
       const run = startRun(state, testPlan(state, 'rail_yard', { approach: 'sneaky' }, 2), T0);
       if (!run.result.parts || !run.result.opened) continue;

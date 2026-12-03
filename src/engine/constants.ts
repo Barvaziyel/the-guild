@@ -645,21 +645,25 @@ export const DEPTHS = 3;
 
 // ---------------------------------------------------------------- needs (§7.16, 3.13.0)
 
-/** How good someone has to be at a need's stat (with gear and traits) to cover it, by level: the outskirts, deeper in, the heart of it. */
-export const NEED_BAR = [5, 6, 7] as const;
+/**
+ * How good someone has to be at a need's stat (with gear and traits) to cover it: this, plus the danger where the part is
+ * (the place's, a point more a level down), at most STAT_MAX (3.30.0; Aviel: "why not make each level of difficulty add +1
+ * to the skill needed?"; it went by the level alone before, 5, 6 and 7). The Rail Yard's outskirts take 5.
+ */
+export const NEED_BAR = 4;
 /** A tool that helps with a need (Lockpicks and a lock) lowers the bar this much for whoever holds it. */
 export const NEED_TOOL = 2;
 /** Two who are each this much short of the bar cover a heavy door or a load between them. */
 export const NEED_TOGETHER = 1;
 /**
  * Getting past a need is a roll even with the right people (3.30.0; Aviel: "even if you have the right person, the right
- * tool, there's still a roll ... it's gotta be not easy to get in"): this, one more a level down, on a d10 and the stat.
+ * tool, there's still a roll ... it's gotta be not easy to get in"): this, plus the danger there, on a d10 and the stat.
  * Someone just good enough gets in a bit more than half the time; better, more often. A tool, two together, or a trait or
  * gear that does it takes NEED_TOOL off, or puts them a point past the bar.
  */
-export const PART_DC = 10;
-/** An aggressive crew's go at a need nobody covers: this, one more a level down. Mostly it doesn't work. */
-export const NEED_TRY_DC = 12;
+export const PART_DC = 9;
+/** An aggressive crew's go at a need nobody covers: this, plus the danger there. Mostly it doesn't work. */
+export const NEED_TRY_DC = 11;
 /**
  * What a part holds (3.30.0: got into once, so it's worth it, 3 or 4 runs' worth): this many supplies, NEED_FIND_PER_DANGER
  * more for each point of danger above 1 (a level down is a point more), made richer like any find. And a piece of gear, prime.

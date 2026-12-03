@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { NEED_BAR, NEED_KINDS, createItem, learnParts, openParts, partAt, type GameState, type StatId } from '../engine/index.ts';
+import { NEED_KINDS, needBar, partDanger, createItem, learnParts, openParts, partAt, type GameState, type StatId } from '../engine/index.ts';
 import { openGame, testPlan } from '../engine/test-utils.ts';
 import { GLYPHS } from './glyphs.ts';
 import { EMPTIED_PART, NEED_GLYPHS, UNKNOWN_PART, anyPartKnown, coverChips, deeperChips, levelPart, partCard, perkChips } from './needs-view.ts';
@@ -24,7 +24,7 @@ describe('places that need the right people, on screen (3.13.0)', () => {
 
   test('before anyone has been, the planner shows the part as not known, and nobody gets a tag', () => {
     const state = plain('unknown');
-    state.survivors[0]!.stats.wits = NEED_BAR[0];
+    state.survivors[0]!.stats.wits = needBar(1);
     const plan = testPlan(state, 'rail_yard', {}, 2);
     const card = partCard(state, plan)!;
     assert.equal(card.title, undefined);
@@ -36,7 +36,7 @@ describe('places that need the right people, on screen (3.13.0)', () => {
     const state = plain('known');
     learnParts(state, 'rail_yard', [1, 3]);
     const keen = state.survivors[0]!;
-    keen.stats.wits = NEED_BAR[0];
+    keen.stats.wits = needBar(1);
     const plan = testPlan(state, 'rail_yard', {}, 2);
     const card = partCard(state, plan)!;
     assert.equal(card.title, partAt('rail_yard', 1)!.title);
@@ -50,7 +50,7 @@ describe('places that need the right people, on screen (3.13.0)', () => {
     assert.match(without.chips[0]!.label!, /someone who can open a lock/);
     // A tool in fair hands is said with the tool.
     const handy = state.survivors[1]!;
-    handy.stats.wits = NEED_BAR[0] - 2;
+    handy.stats.wits = needBar(1) - 2;
     handy.equipment.tool = createItem(state, 'lockpicks');
     assert.match(partCard(state, { ...plan, crew: [handy.id] })!.chips[0]!.label!, /with the lockpicks/);
   });
@@ -59,9 +59,9 @@ describe('places that need the right people, on screen (3.13.0)', () => {
     const state = plain('together');
     learnParts(state, 'rail_yard', [3]);
     const [a, b] = state.survivors;
-    a!.stats.wits = NEED_BAR[2];
-    a!.stats.brawn = NEED_BAR[2] - 1;
-    b!.stats.brawn = NEED_BAR[2] - 1;
+    a!.stats.wits = needBar(partDanger('rail_yard', 3));
+    a!.stats.brawn = needBar(partDanger('rail_yard', 3)) - 1;
+    b!.stats.brawn = needBar(partDanger('rail_yard', 3)) - 1;
     const plan = testPlan(state, 'rail_yard', { depth: 3 }, 2);
     const card = partCard(state, plan)!;
     assert.deepEqual(card.chips.map((c) => c.text), [a!.firstName, `${a!.firstName} & ${b!.firstName}`]);
