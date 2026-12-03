@@ -10,7 +10,7 @@
  * this guild. The first time, everything there is counts as seen, so an old
  * guild doesn't light up all over.
  */
-import { atDepot, canChangeGear, getLocation, happeningsOn, havenNew, itemDef, knownLocations, leanings, locationState, type GameState, type Happening, type Slot, type Survivor } from '../engine/index.ts';
+import { atDepot, canChangeGear, gardenYield, guildUpkeep, getLocation, happeningsOn, havenNew, itemDef, knownLocations, leanings, locationState, type GameState, type Happening, type Slot, type Survivor } from '../engine/index.ts';
 import { warbandCard } from './warband-view.ts';
 import { HAPPENING_LOOK } from './happenings-view.ts';
 import { seasonNow } from './season-view.ts';
@@ -58,6 +58,8 @@ export interface Seen {
   season?: string;
   /** What's come and gone in the Reach that the player has seen at its place (3.24.0): something new is a dot on the place. */
   happenings?: string[];
+  /** How short food was when the Today tab last showed it (3.28.2): only worse is a dot again. */
+  food?: FoodStrait;
 }
 
 /** A stress at which someone is close to breaking: a dot on them. */
@@ -192,6 +194,32 @@ export function seenFor(state: GameState, seen: Seen | undefined): Seen {
   return seen.newsKey === undefined ? { ...seen, newsKey: latestNews(state) } : seen;
 }
 
+/**
+ * How short food is (3.28.2): running short, down to the last few days, gone. A dot comes when it gets worse
+ * than the Today tab last showed, not for as long as it lasts (Aviel, 2026-12-03: "it doesn't go away once you
+ * read it").
+ */
+export type FoodStrait = 'short' | 'last' | 'gone';
+
+/** Days of food left at which running short becomes the last of it. */
+export const FOOD_LAST_DAYS = 3;
+
+export function foodStrait(state: GameState): FoodStrait | undefined {
+  if (!foodWarning(state)) return undefined;
+  if (state.resources.rations <= 0) return 'gone';
+  // foodWarning says there is one, so the Garden grows less than the Depot eats.
+  const days = Math.floor(state.resources.rations / (guildUpkeep(state) - gardenYield(state)));
+  return days <= FOOD_LAST_DAYS ? 'last' : 'short';
+}
+
+const STRAITS: readonly FoodStrait[] = ['short', 'last', 'gone'];
+
+/** Food worse than the Today tab last showed it. */
+export function newFoodStrait(state: GameState, seen: Seen): boolean {
+  const now = foodStrait(state);
+  return now !== undefined && STRAITS.indexOf(now) > (seen.food ? STRAITS.indexOf(seen.food) : -1);
+}
+
 /** Wants not yet seen on the Today tab (3.19.0); none on marks from before, until the tab is opened. */
 export function newWants(state: GameState, seen: Seen): string[] {
   const was = seen.wants;
@@ -204,6 +232,12 @@ export function newWants(state: GameState, seen: Seen): string[] {
 export function seeWants(state: GameState, seen: Seen): Seen {
   const now = (state.wants ?? []).map((w) => w.id);
   return seen.wants && now.length === seen.wants.length && now.every((id) => seen.wants!.includes(id)) ? seen : { ...seen, wants: now };
+}
+
+/** The Today tab showed how short food is; once there's enough again, the next shortage is new. */
+export function seeFood(state: GameState, seen: Seen): Seen {
+  const now = foodStrait(state);
+  return seen.food === now ? seen : { ...seen, food: now };
 }
 
 export function seeNews(state: GameState, seen: Seen): Seen {
@@ -310,7 +344,8 @@ export interface Dots {
 export function dots(state: GameState, now: number, seen: Seen, opts: { touring?: boolean } = {}): Dots {
   const out: Dots = { tabs: {}, depot: {}, survivors: {}, places: {} };
   if (yardWaiting(state, opts.touring === true) || newLeanings(state, seen).length > 0 || newSeason(state, seen)) out.depot.yard = true;
-  if (todayReasons(state, now).length > 0) out.depot.today = true;
+  // Food short is a dot when it gets worse, not for as long as it lasts; the rest stay till they're dealt with.
+  if (todayReasons(state, now).some((r) => r !== 'food') || newFoodStrait(state, seen)) out.depot.today = true;
   const wanting = newWants(state, seen);
   if (wanting.length > 0) out.depot.today = true;
   if (seen.newsKey !== undefined && latestNews(state) !== seen.newsKey) out.depot.news = true;

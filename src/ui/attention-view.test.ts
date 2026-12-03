@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { MAX_LOG, addChronicle, addGuildLog, createItem, ensureLocationState, equipFromStash, type GameState } from '../engine/index.ts';
 import { T0, testGame } from '../engine/test-utils.ts';
-import { baselineSeen, dots, latestNews, mapNews, missingGear, newChronicle, newLeanings, newlyBuilt, seeBuilt, seeLeanings, seeChronicle, seeGear, seeMap, seeNews, seePlace, seeStash, seeStores, seenFor, sheetDots, sheetReasons, storesNews, todayReasons, urgentItems } from './attention-view.ts';
+import { baselineSeen, dots, foodStrait, seeFood, latestNews, mapNews, missingGear, newChronicle, newLeanings, newlyBuilt, seeBuilt, seeLeanings, seeChronicle, seeGear, seeMap, seeNews, seePlace, seeStash, seeStores, seenFor, sheetDots, sheetReasons, storesNews, todayReasons, urgentItems } from './attention-view.ts';
 import { slotViews } from './gear-view.ts';
 
 function bare(state: GameState): void {
@@ -117,6 +117,35 @@ describe('where to look (3.5.0)', () => {
     seen = seeGear(seen, [sledge.uid, uid]);
     assert.equal(dots(state, T0, seen).tabs.gear, undefined, 'the machete came off into the stash');
     assert.equal(seeGear(seen, [uid]), seen, 'nothing to add');
+  });
+
+  test('food running short is a dot when it gets worse, and goes once the Today tab has shown it', () => {
+    const state = testGame('hungry');
+    state.depot.recruits = [];
+    state.depot.offers = [];
+    // More mouths than the Garden feeds.
+    for (let i = 0; i < 4; i++) state.survivors.push({ ...structuredClone(state.survivors[0]!), id: `extra${i}`, post: undefined });
+    state.resources.rations = 30;
+    assert.equal(foodStrait(state), 'short');
+    let seen = baselineSeen(state);
+    assert.equal(dots(state, T0, seen).depot.today, true, 'a new shortage');
+    seen = seeFood(state, seen);
+    assert.equal(dots(state, T0, seen).depot.today, undefined, 'read: no dot, though it is still short');
+    assert.ok(todayReasons(state, T0).includes('food'), 'still not a quiet day');
+    state.resources.rations = 1;
+    assert.equal(foodStrait(state), 'last');
+    assert.equal(dots(state, T0, seen).depot.today, true, 'worse');
+    seen = seeFood(state, seen);
+    state.resources.rations = 0;
+    assert.equal(dots(state, T0, seen).depot.today, true, 'gone');
+    seen = seeFood(state, seen);
+    state.resources.rations = 30;
+    assert.equal(dots(state, T0, seen).depot.today, undefined, 'better is no news');
+    state.resources.rations = 500;
+    seen = seeFood(state, seen);
+    assert.equal(seen.food, undefined);
+    state.resources.rations = 30;
+    assert.equal(dots(state, T0, seen).depot.today, true, 'short again after there was enough');
   });
 
   test('the Today tab: what there is to deal with, and nothing when it is quiet', () => {

@@ -8769,7 +8769,7 @@ p.is-bad {
   animation-play-state: paused;
 }
 
-/* The place going by behind them, slower than the ground (3.28.2): it and its mirror, 800 wide. */
+/* The place going by behind them, slower than the ground (3.28.2): it, its mirror and it again; a loop is FAR_LOOP (trail.ts). */
 .trail .tr-far {
   animation-name: tr-far-slide;
   animation-timing-function: linear;
@@ -8778,7 +8778,7 @@ p.is-bad {
 
 @keyframes tr-far-slide {
   from { transform: translateX(0); }
-  to { transform: translateX(-800px); }
+  to { transform: translateX(-798px); }
 }
 
 /* Wondering what's back there: a little cloud with a question in it, popping up over them. */
