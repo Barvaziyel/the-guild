@@ -13,7 +13,7 @@ import {
   type GameState,
   type RunSummary,
 } from '../engine/index.ts';
-import { whenText } from './dilemma-view.ts';
+import { byText } from './dilemma-view.ts';
 
 export interface StrayRow {
   id: string;
@@ -38,7 +38,7 @@ export function strayRows(state: GameState, now: number): StrayRow[] {
       title: `A stray ${def.name}`,
       text: def.arrives,
       effect: def.effect,
-      leaves: `It will wander off by ${whenText(dayStart(state, s.expiresDay), now)}.`,
+      leaves: `It will wander off by ${byText(dayStart(state, s.expiresDay), now)}.`,
     };
   });
 }

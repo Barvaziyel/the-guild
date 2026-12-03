@@ -4,7 +4,7 @@
  * the planner), and a dot when one sets out.
  */
 import { dayStart, getLocation, pullOutProblem, warbandAt, warbandFor, warbandMoves, warbandOnRoad, warbandTarget, type GameState, type RunPlan, type Warband } from '../engine/index.ts';
-import { whenText } from './dilemma-view.ts';
+import { byText, whenText } from './dilemma-view.ts';
 import type { Chip } from './glyphs.ts';
 import type { HappeningCardView } from './happenings-view.ts';
 
@@ -78,7 +78,7 @@ export function warbandPlaceCard(state: GameState, placeId: string, now: number,
     kind: 'warband',
     name: 'The warband',
     glyph: 'war',
-    when: moves >= w.arrive ? `It gets to ${warbandTarget(w)} ${whenText(dayStart(state, w.arrive), now)}.` : `Camped here till ${whenText(dayStart(state, moves), now)}.`,
+    when: moves >= w.arrive ? `It gets to ${warbandTarget(w)} ${whenText(dayStart(state, w.arrive), now)}.` : `Camped here till ${byText(dayStart(state, moves), now)}.`,
     chips,
     ...(going ? { going: true } : {}),
   };

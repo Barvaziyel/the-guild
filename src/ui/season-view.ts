@@ -16,7 +16,7 @@ import {
   type GameState,
   type Season,
 } from '../engine/index.ts';
-import { whenText } from './dilemma-view.ts';
+import { byText, whenText } from './dilemma-view.ts';
 import type { Chip, GlyphName } from './glyphs.ts';
 
 export const SEASON_NAMES: Record<Season, string> = { spring: 'Spring', summer: 'Summer', autumn: 'Autumn', winter: 'Winter' };
@@ -85,7 +85,7 @@ export function yardSeason(state: GameState): { season: Season; rain?: true } {
 /** The planner's line for a place whose road is under water, till when: "The road is under water till tomorrow, 3:40 PM." */
 export function floodLine(state: GameState, placeId: string, now: number): string | undefined {
   const until = floodedUntil(state, placeId, today(state));
-  return until !== undefined ? `The road is under water till ${whenText(dayStart(state, until), now)}.` : undefined;
+  return until !== undefined ? `The road is under water till ${byText(dayStart(state, until), now)}.` : undefined;
 }
 
 /** The Reach's tag for a place whose road is under water. */

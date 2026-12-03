@@ -4,8 +4,9 @@
  * trinket, the Reach for a nemesis). There's no saying no (Aviel: "do it or let it lapse"). Each also has a red dot
  * on its row and the yard, and is said in the yard.
  */
-import { GEAR, dayStart, getLocation, wantValues, type GameState, type Want } from '../engine/index.ts';
-import { whenText } from './dilemma-view.ts';
+import { GEAR, WANT_DONE_RELIEF, dayStart, getLocation, wantValues, type GameState, type Want } from '../engine/index.ts';
+import type { Chip } from './glyphs.ts';
+import { byText } from './dilemma-view.ts';
 import type { Route } from './route.ts';
 
 export interface WantRow {
@@ -46,7 +47,7 @@ function where(state: GameState, w: Want): WantRow['go'] {
     case 'place':
       return { label: `Plan a run to ${getLocation(w.target).name.replace(/^The /, 'the ')}`, to: { screen: 'plan', locationId: w.target } };
     case 'trinket':
-      return GEAR.some((g) => g.id === w.target) ? { label: 'Gear', to: { screen: 'gear' } } : undefined;
+      return GEAR.some((g) => g.id === w.target) ? { label: 'Look in the stash', to: { screen: 'gear' } } : undefined;
     case 'nemesis': {
       const n = state.nemeses.find((x) => x.id === w.target);
       return n ? { label: `Where it was met`, to: { screen: 'reach', id: n.locationId } } : undefined;
@@ -67,12 +68,32 @@ export function wantRows(state: GameState, now: number): WantRow[] {
       const s = state.survivors.find((x) => x.id === w.who);
       if (!s) return [];
       const go = where(state, w);
-      return [{ id: w.id, who: s.id, name: s.firstName, text: what(state, w), until: `until ${whenText(dayStart(state, w.until + 1), now)}`, ...(go ? { go } : {}) }];
+      return [{ id: w.id, who: s.id, name: s.firstName, text: what(state, w), until: `until ${byText(dayStart(state, w.until + 1), now)}`, ...(go ? { go } : {}) }];
     });
 }
 
-/** Someone's want, for their sheet: "Wants to see the Drowned Mall." and until when. */
-export function wantFor(state: GameState, id: string, now: number): { text: string; until: string } | undefined {
+/** Someone's want, for their sheet (3.34.2, a card of its own: Aviel, "you don't notice it"). */
+export interface SheetWant {
+  /** "Wants to see the Drowned Mall." */
+  text: string;
+  /** "Until Saturday, 9:40 PM." */
+  until: string;
+  /** Seen to, or let lapse: as tags. */
+  chips: Chip[];
+  go?: WantRow['go'];
+}
+
+export function wantFor(state: GameState, id: string, now: number): SheetWant | undefined {
   const row = wantRows(state, now).find((r) => r.who === id);
-  return row ? { text: row.text.replace(/^\w/, (c) => c.toUpperCase()), until: row.until } : undefined;
+  if (!row) return undefined;
+  return {
+    text: row.text.replace(/^\w/, (c) => c.toUpperCase()),
+    until: `${row.until.replace(/^\w/, (c) => c.toUpperCase())}.`,
+    chips: [
+      { glyph: 'stress', text: `−${WANT_DONE_RELIEF}`, tone: 'good', label: `${WANT_DONE_RELIEF} stress off when it's seen to` },
+      { glyph: 'stress', text: 'Resentful', tone: 'bad', label: 'Resentful if it lapses' },
+    ],
+    // Their own sheet is where they are: no button back to it.
+    ...(row.go && row.go.to.screen !== 'survivor' ? { go: row.go } : {}),
+  };
 }
