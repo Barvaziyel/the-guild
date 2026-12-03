@@ -7,6 +7,7 @@ import {
   DEPTH_NAMES,
   NEEDS,
   NEED_CARGO,
+  coverNeed,
   crewPerks,
   gearCalled,
   getTrait,
@@ -87,12 +88,6 @@ export function needChip(state: GameState, need: PlannedNeed, plan?: RunPlan): C
   return { glyph, text: def.name, dim: true, label: `${def.name}: needs ${def.takes}. Nobody in this crew.` };
 }
 
-/** A need as a plain tag, with no crew to light it: on the Reach. */
-export function needTag(kind: NeedKind): Chip {
-  const def = NEEDS[kind];
-  return { glyph: NEED_GLYPHS[kind], text: def.name, label: `${def.name}: needs ${def.takes}` };
-}
-
 /** What isn't known yet. */
 export const UNKNOWN_PART: Chip = { glyph: 'unknown', text: 'Not known', dim: true, label: 'Not known yet: a crew that searches there finds out, and scouts see a level further in' };
 
@@ -127,12 +122,28 @@ export function coverChips(state: GameState, s: Survivor, plan: RunPlan): Chip[]
   return needsCoveredBy(s, plan.locationId, seen.level).map((k) => ({ glyph: NEED_GLYPHS[k], text: NEEDS[k].name, tone: 'good' as const, label: `${NEEDS[k].name}: ${s.firstName} can do it` }));
 }
 
-/** The Reach's levels: each one's best part, if the guild knows of it. */
+/**
+ * The Reach's levels: each one's best part, if the guild knows of it, and who at the Depot could get into one: lit
+ * with who, or dark with what it takes (3.29.1; Aviel, 2026-12-03: Kip opened the signal box on the first run, and
+ * the Reach still said "Locked"). The need is what it takes every time, not how it was left: a part is a kind of
+ * thing found there, so another run comes across another.
+ */
 export function levelPart(state: GameState, locationId: string, level: number): { title?: string; chips: Chip[] } | undefined {
   const part = partAt(locationId, level);
   if (!part) return undefined;
   if (!knowsPart(state, locationId, level)) return { chips: [UNKNOWN_PART] };
-  return { title: part.title, chips: part.needs.map((n) => needTag(n.kind)) };
+  const people = state.survivors;
+  const vehicle = state.vehicles.some((v) => getVehicleDef(v.defId).cargo >= NEED_CARGO);
+  return {
+    title: part.title,
+    chips: part.needs.map((n): Chip => {
+      const cover = coverNeed(people, n.kind, level, { vehicle });
+      const def = NEEDS[n.kind];
+      if (!cover) return { glyph: NEED_GLYPHS[n.kind], text: def.name, dim: true, label: `${def.name}: needs ${def.takes}. Nobody at the Depot can yet.` };
+      const who = cover.how === 'vehicle' ? 'a vehicle with room' : coverShort(state, cover);
+      return { glyph: NEED_GLYPHS[n.kind], text: who, tone: 'good', label: `${def.name}: ${cover.how === 'vehicle' ? who : coverLong(state, cover)} can get past it` };
+    }),
+  };
 }
 
 /** Whether to show a place's levels on the Reach at all: once there's more than the outskirts, or a part is known. */

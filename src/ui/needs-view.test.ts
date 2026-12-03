@@ -83,6 +83,13 @@ describe('places that need the right people, on screen (3.13.0)', () => {
     const two = levelPart(state, 'old_metro', 2)!;
     assert.equal(two.title, partAt('old_metro', 2)!.title);
     assert.deepEqual(two.chips.map((c) => c.glyph), ['water']);
+    assert.equal(two.chips[0]!.dim, true, 'nobody at the Depot can swim it yet: what it takes');
+    // Someone who can (3.29.1): lit with who, so it doesn't read as still shut.
+    state.survivors[0]!.stats.brawn = 9;
+    const lit = levelPart(state, 'old_metro', 2)!.chips[0]!;
+    assert.equal(lit.text, state.survivors[0]!.firstName);
+    assert.equal(lit.tone, 'good');
+    assert.match(lit.label!, /^Flooded: .+ can get past it$/);
     assert.equal(levelPart(state, 'drive_in', 1), undefined);
   });
 
