@@ -14,6 +14,7 @@ import {
   getVehicleDef,
   knowsPart,
   needsCoveredBy,
+  partOpened,
   partAt,
   plannedPart,
   type GameState,
@@ -89,7 +90,10 @@ export function needChip(state: GameState, need: PlannedNeed, plan?: RunPlan): C
 }
 
 /** What isn't known yet. */
-export const UNKNOWN_PART: Chip = { glyph: 'unknown', text: 'Not known', dim: true, label: 'Not known yet: a crew that searches there finds out, and scouts see a level further in' };
+export const UNKNOWN_PART: Chip = { glyph: 'unknown', text: 'Not known', dim: true, label: 'Not known yet: a crew that keeps searching there may come across something, and scouts see a level further in' };
+
+/** Got into (3.30.0): it's done, and nobody goes for it again. */
+export const EMPTIED_PART: Chip = { glyph: 'crate', text: 'Emptied', tone: 'good', label: 'Emptied: got into, and everything worth having taken' };
 
 export interface PartCardView {
   level: number;
@@ -99,6 +103,8 @@ export interface PartCardView {
   chips: Chip[];
   /** Every need covered: they'll get in. */
   open: boolean;
+  /** Got into already: nothing to go for. */
+  emptied?: true;
 }
 
 /** The planner's card: the best part of the level the plan goes to, and how this crew covers it. */
@@ -107,6 +113,7 @@ export function partCard(state: GameState, plan: RunPlan): PartCardView | undefi
   if (!seen) return undefined;
   const base = { level: seen.level, levelName: DEPTH_NAMES[seen.level - 1]! };
   if (!seen.known) return { ...base, chips: [UNKNOWN_PART], open: false };
+  if (seen.opened) return { ...base, title: seen.part.title, chips: [EMPTIED_PART], open: false, emptied: true };
   return {
     ...base,
     title: seen.part.title,
@@ -118,20 +125,20 @@ export function partCard(state: GameState, plan: RunPlan): PartCardView | undefi
 /** The tags on someone in the crew picker: the needs here they cover alone, once the guild knows of them. */
 export function coverChips(state: GameState, s: Survivor, plan: RunPlan): Chip[] {
   const seen = plannedPart(state, plan);
-  if (!seen?.known) return [];
+  if (!seen?.known || seen.opened) return [];
   return needsCoveredBy(s, plan.locationId, seen.level).map((k) => ({ glyph: NEED_GLYPHS[k], text: NEEDS[k].name, tone: 'good' as const, label: `${NEEDS[k].name}: ${s.firstName} can do it` }));
 }
 
 /**
- * The Reach's levels: each one's best part, if the guild knows of it, and who at the Depot could get into one: lit
+ * The Reach's levels: each one's best part, if the guild knows of it, and who at the Depot could get into it: lit
  * with who, or dark with what it takes (3.29.1; Aviel, 2026-12-03: Kip opened the signal box on the first run, and
- * the Reach still said "Locked"). The need is what it takes every time, not how it was left: a part is a kind of
- * thing found there, so another run comes across another.
+ * the Reach still said "Locked"). Got into, it's emptied for good (3.30.0).
  */
-export function levelPart(state: GameState, locationId: string, level: number): { title?: string; chips: Chip[] } | undefined {
+export function levelPart(state: GameState, locationId: string, level: number): { title?: string; chips: Chip[]; emptied?: true } | undefined {
   const part = partAt(locationId, level);
   if (!part) return undefined;
   if (!knowsPart(state, locationId, level)) return { chips: [UNKNOWN_PART] };
+  if (partOpened(state, locationId, level)) return { title: part.title, chips: [EMPTIED_PART], emptied: true };
   const people = state.survivors;
   const vehicle = state.vehicles.some((v) => getVehicleDef(v.defId).cargo >= NEED_CARGO);
   return {

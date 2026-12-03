@@ -99,10 +99,10 @@ function rollQuality(sim: Sim): Quality {
 }
 
 /** A piece of gear found out here; `from` narrows it to some kinds (a gun safe holds guns). */
-export function findGear(sim: Sim, finder: Member, from?: readonly string[]): void {
+export function findGear(sim: Sim, finder: Member, from?: readonly string[], quality?: Quality): void {
   const pool = from ? GEAR.filter((g) => from.includes(g.id)) : GEAR;
   const def = sim.rng.weightedBy(pool.length > 0 ? pool : GEAR, (g) => g.lootWeight);
-  const item = createItem(sim.state, def.id, rollQuality(sim));
+  const item = createItem(sim.state, def.id, quality ?? rollQuality(sim));
   sim.items.push(item);
   say(sim, `${finder.s.firstName} finds something worth keeping: ${itemName(item)}.`, { tone: 'good' });
 }

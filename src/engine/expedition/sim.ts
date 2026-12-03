@@ -108,7 +108,7 @@ import {
 import { playOutcome, tryEvent } from './events.ts';
 import { footDuration, hungryCrew, rationsPacked, runDuration } from './plan.ts';
 import { atDepth, locationState, planDepth } from '../locations.ts';
-import { PART_JOBS, coverNeed, crewPerks } from '../needs.ts';
+import { PART_JOBS, comesToPart, coverNeed, crewPerks } from '../needs.ts';
 import { happeningBeat, happeningOnRun, nestBeat, nestOnRun } from './happenings.ts';
 import { withNest } from '../happenings.ts';
 import { dayAt } from '../game.ts';
@@ -288,8 +288,9 @@ function pressOnCall(sim: Sim, slot: number, duration: number, recallAt: number 
   say(sim, `${caller.s.firstName}: “${ask}”`);
   const pick = PRESS_ON_PICKS.find((p) => (!p.trait || hasTrait(caller.s, p.trait)) && (!p.retreat || p.retreat === sim.plan.retreat))!;
   const wait = Math.min(PRESS_ON_WAIT[1], Math.max(PRESS_ON_WAIT[0], Math.round(duration / 2 / 300_000) * 300_000));
-  // The best part of the level they'd go into (§7.16), and who in the crew as it stands covers what (hidden traits don't show).
-  const part = partAt(sim.plan.locationId, level);
+  // The best part of the level they'd go into (§7.16), if they'd come to it, and who in the crew as it stands covers what
+  // (hidden traits don't show). One they'd stumble on isn't on the card: they don't know of it yet.
+  const part = sim.partsOn?.includes(level) ? partAt(sim.plan.locationId, level) : undefined;
   const people = standing(sim)
     .filter((m) => !m.ally)
     .map((m) => m.s);
@@ -313,7 +314,7 @@ function pressOnCall(sim: Sim, slot: number, duration: number, recallAt: number 
       haul: Object.fromEntries(RESOURCE_IDS.filter((r) => sim.loot[r] > 0).map((r) => [r, sim.loot[r]])),
       items: sim.items.length,
       crew: sim.members.filter((m) => !m.ally && !m.dead).map((m) => ({ id: m.s.id, hp: m.s.hp, maxHp: maxHp(m.s), down: m.down })),
-      ...(part && PART_JOBS.includes(sim.plan.job)
+      ...(part && PART_JOBS.includes(sim.plan.job) && (sim.partsKnown ?? []).includes(level)
         ? {
             part: {
               known: (sim.partsKnown ?? []).includes(level),
@@ -767,9 +768,11 @@ export function simulateRun(state: GameState, plan: RunPlan, seed: string, depar
   // The place's elite (§7.15, 3.12.0), on dice of its own.
   const elite = eliteOnRun(state, plan, seed, middle);
   if (elite) sim.elite = elite;
-  // The best part of the level they're going to (§7.16, 3.13.0): a scavenging crew goes for it the first time it searches.
-  const part = PART_JOBS.includes(plan.job) ? partAt(plan.locationId, planDepth(plan)) : undefined;
+  // The best part of the level they're going to (§7.16, 3.13.0): a scavenging crew goes for it the first time it searches,
+  // if it comes to it (3.30.0): known and not yet opened, or stumbled on. The next level's too, for pressing on.
   sim.partsKnown = locationState(state, plan.locationId).parts ?? [];
+  sim.partsOn = PART_JOBS.includes(plan.job) ? [planDepth(plan), planDepth(plan) + 1].filter((l) => comesToPart(state, plan.locationId, l, seed)) : [];
+  const part = sim.partsOn.includes(planDepth(plan)) ? partAt(plan.locationId, planDepth(plan)) : undefined;
   // Pairs in the crew whose traits work together (§7.16).
   sim.perks = crewPerks(sim.members.map((m) => m.s));
   const slot = duration / totalBeats;
@@ -976,6 +979,7 @@ export function simulateRun(state: GameState, plan: RunPlan, seed: string, depar
       ...(sim.warbandNews ? { warband: sim.warbandNews } : {}),
       ...(sim.happening || sim.happeningNews ? { happenings: [...(sim.happening ? [{ id: sim.happening.h.id, reached: sim.happening.reached === true }] : []), ...(sim.happeningNews ?? [])] } : {}),
       ...(outcome !== 'lost' && partsSeen.length > 0 ? { parts: partsSeen } : {}),
+      ...(outcome !== 'lost' && (sim.opened?.length ?? 0) > 0 ? { opened: [...sim.opened!] } : {}),
       ...(vehicleNews.length > 0 ? { vehicles: vehicleNews } : {}),
       ...(sim.foundVehicles.length > 0 && outcome !== 'lost' ? { foundVehicles: sim.foundVehicles } : {}),
       ...(rescue ? { rescue } : {}),

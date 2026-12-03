@@ -7,7 +7,7 @@ import { Chips } from './Glyph.tsx';
 
 export function PartCard({ card }: { card: PartCardView }) {
   return (
-    <div className={`part-card${card.open ? ' is-open' : ''}`} data-tour="part">
+    <div className={`part-card${card.open ? ' is-open' : ''}${card.emptied ? ' is-emptied' : ''}`} data-tour="part">
       <p className="part-head">
         <span className="part-label">Best part</span>
         {card.title && <span className="part-title">{card.title}</span>}

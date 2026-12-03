@@ -387,7 +387,7 @@ function About({ state, id }: { state: GameState; id: string }) {
 function LevelPart({ part }: { part: ReturnType<typeof levelPart> }) {
   if (!part) return null;
   return (
-    <span className="level-part">
+    <span className={`level-part${part.emptied ? ' is-emptied' : ''}`}>
       {part.title && <span className="level-part-title">{part.title}</span>}
       <Chips chips={part.chips} />
     </span>

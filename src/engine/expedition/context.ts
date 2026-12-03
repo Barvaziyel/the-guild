@@ -146,6 +146,10 @@ export interface Sim {
   parts?: number[];
   /** Levels whose part the guild already knew of at departure, for the press-on card. */
   partsKnown?: readonly number[];
+  /** Levels whose part this run comes to (3.30.0): known and not yet opened, or stumbled on. Settled at departure. */
+  partsOn?: readonly number[];
+  /** Levels whose part this run got into: done for good once the crew is back. */
+  opened?: number[];
   /** The crew's perks (§7.16): pairs whose traits work together. */
   perks?: CrewPerk[];
   /** Names already given out (nicknames, weapons, nemeses), so new ones don't repeat them. */

@@ -712,6 +712,8 @@ export interface RunSummary {
   elites?: EliteNews[];
   /** The levels of the place whose best part this run found out about (§7.16, 3.13.0). */
   parts?: number[];
+  /** The levels whose best part this run got into (3.30.0): done for good. */
+  opened?: number[];
   /** The vehicles taken, after the run. Missing on foot and before save version 11. */
   vehicles?: VehicleNews[];
   /** Vehicles found out there and brought home. */
@@ -917,6 +919,8 @@ export interface LocationState {
    * level ahead by scouts. Missing until the first.
    */
   parts?: number[];
+  /** The levels whose best part has been got into (3.30.0): once, and it's done. Missing until the first. */
+  opened?: number[];
 }
 
 /** A camp the guild keeps at a fully explored place (§7.9). Its people are survivors with `outpost` set to the place. */

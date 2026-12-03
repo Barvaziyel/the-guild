@@ -224,8 +224,7 @@ export interface PartDef {
   loot: Partial<Resources>;
   /** How much it holds against the usual for where it is (1 if missing): a signal box holds less than a gun safe. */
   size?: number;
-  /** Chance of a piece of gear too, and of which kinds (all gear if missing). */
-  gear: number;
+  /** The kinds of gear the piece inside is one of (all gear if missing). It's always there, prime (3.30.0). */
   gearFrom?: readonly string[];
 }
 
@@ -251,7 +250,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       inside: ["Inside, the railmen's tools still hang in a neat row, and there's a tin box under the floorboards."],
       loot: { scrap: 5, tech: 2, ammo: 1 },
       size: 0.75,
-      gear: 0.25,
       gearFrom: TOOLS,
     },
     {
@@ -261,7 +259,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ['On the far siding, one boxcar still has its seals on. Its door has rusted into the track.'],
       inside: ['Crates, stencilled and never opened, packed to the roof.'],
       loot: { rations: 3, scrap: 4, meds: 1, gas: 1 },
-      gear: 0.2,
     },
     {
       title: 'The roundhouse',
@@ -273,7 +270,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ['In the roundhouse, an engine sits on the turntable, facing the wall. Its battery bank is on the far side, out of reach, until the turntable turns.'],
       inside: ["The batteries alone are worth the trip, and the engine's lockers hold the rest."],
       loot: { tech: 4, scrap: 5, gas: 1 },
-      gear: 0.15,
     },
   ],
   maple_street: [
@@ -284,7 +280,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ['A pack of rad hounds lies around the yard of the end house, a dozen at least, all of them watching.'],
       inside: ['The pantry in the end house is untouched. The hounds kept every other scavenger away.'],
       loot: { rations: 4, meds: 1, scrap: 3 },
-      gear: 0.1,
     },
     {
       title: 'The gun safe',
@@ -293,7 +288,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ['In a basement under the cul-de-sac, a gun safe is bolted to the floor. Nobody has managed it yet: the scratches around the lock say they tried.'],
       inside: ['Rifles wrapped in oilcloth, and boxes of shells.'],
       loot: { ammo: 4, scrap: 3 },
-      gear: 0.5,
       gearFrom: WEAPONS,
     },
     {
@@ -303,7 +297,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ['The house at the end of the street has boarded windows, bright new wire and a hand-painted sign: KEEP OUT. I MEAN IT. In the garage floor, a bunker hatch.'],
       inside: ['Under the garage, the bunker: shelves of tins, drums of water, a medicine cabinet. Its owner never made it down.'],
       loot: { scrap: 2, rations: 4, meds: 3, ammo: 1 },
-      gear: 0.3,
     },
   ],
   kessler_farm: [
@@ -314,7 +307,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ['The orchard is thick with fruit, and with hounds. They lie between the trees, fat and watchful.'],
       inside: ['Windfalls by the sackful, and the good fruit from the high branches.'],
       loot: { scrap: 2, rations: 5, meds: 1 },
-      gear: 0.05,
     },
     {
       title: 'The root cellar',
@@ -323,7 +315,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ["The farmhouse burned, but its root cellar didn't. The cellar door lies under a fallen beam."],
       inside: ['Jars in rows, and seed sacks as dry as the day they were filled.'],
       loot: { rations: 5, meds: 1, scrap: 3 },
-      gear: 0.1,
     },
     {
       title: 'The grain silo',
@@ -335,7 +326,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ['The grain silo still stands, its hatch rusted shut. Something in there smells like bread.'],
       inside: ['Grain. More than the Depot has seen in years.'],
       loot: { scrap: 2, rations: 8, gas: 1 },
-      gear: 0.05,
     },
   ],
   old_metro: [
@@ -346,7 +336,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ['Someone strung the ticket hall with tripwires and hung cans on them, then left. Behind the wire, the maintenance locker.'],
       inside: ["Whoever strung the wire kept a store in the locker, beside the line's own tools."],
       loot: { scrap: 5, tech: 2, ammo: 1 },
-      gear: 0.25,
       gearFrom: TOOLS,
     },
     {
@@ -356,7 +345,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ['Stairs lead down into black water. A train waits at the lower platform, its doors open under the surface.'],
       inside: ['It was an evacuation train. People packed what mattered.'],
       loot: { meds: 2, ammo: 2, tech: 1, scrap: 3 },
-      gear: 0.3,
     },
     {
       title: 'The control room',
@@ -368,7 +356,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ["Deep under the junction, the line's control room is locked up tight, and everything in it runs off a backup generator that went quiet long ago."],
       inside: ['With the lights on, the control room gives up its stores.'],
       loot: { tech: 4, ammo: 2, scrap: 4 },
-      gear: 0.3,
     },
   ],
   drowned_mall: [
@@ -379,7 +366,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ["The pharmacy is on the lower floor, under a lake of green water. Its sign is just visible below the surface."],
       inside: ['The sealed bottles on the back shelves are still good.'],
       loot: { scrap: 2, meds: 4, rations: 1 },
-      gear: 0.1,
     },
     {
       title: 'The security office',
@@ -388,7 +374,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ["The mall's security office has a steel door, and it's locked. Guards keep things."],
       inside: ['A gun locker, a first aid station, and the radio the guards never got to use.'],
       loot: { scrap: 2, ammo: 3, meds: 2, tech: 1 },
-      gear: 0.35,
       gearFrom: [...WEAPONS, ...ARMOR],
     },
     {
@@ -401,7 +386,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ['Under the food court, the loading bay is flooded to the ceiling. Beyond it, the cold store was sealed when the power went.'],
       inside: ['Dry, dark and full: everything the food court never sold.'],
       loot: { scrap: 2, rations: 5, meds: 2, gas: 1 },
-      gear: 0.15,
     },
   ],
   radio_station: [
@@ -412,7 +396,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ['The record room is locked, and somebody has written MINE on the door in marker.'],
       inside: ["Behind the records, someone's stash: batteries, a box of shells, a few tins."],
       loot: { scrap: 2, tech: 2, ammo: 2, rations: 1 },
-      gear: 0.2,
     },
     {
       title: 'The service lift',
@@ -421,7 +404,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ['The transmitter hall is at the top of the tower, and the stairs to it are gone. Only the service lift goes up.'],
       inside: ['At the top, the transmitter hall, untouched: racks of parts nobody could reach.'],
       loot: { tech: 5, scrap: 4 },
-      gear: 0.2,
     },
     {
       title: 'The lookout post',
@@ -433,7 +415,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ['The raiders who use the mast keep a post at its foot, rigged against visitors. Their strongbox is inside.'],
       inside: ["The strongbox holds the raiders' pay, and their spare rounds."],
       loot: { ammo: 4, scrap: 4, gas: 2 },
-      gear: 0.3,
     },
   ],
   st_judes: [
@@ -444,7 +425,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ['The hospital pharmacy is a cage of steel mesh, and the cage is still locked.'],
       inside: ["Most of the shelves were emptied in a hurry. The locked drawers weren't."],
       loot: { scrap: 2, meds: 5, tech: 1 },
-      gear: 0.15,
       gearFrom: ['medkit'],
     },
     {
@@ -454,7 +434,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ['The radiology wing is behind old warning signs. Even from the corridor, the air there has a taste.'],
       inside: ['Nobody else has dared. Its supply rooms are full.'],
       loot: { scrap: 2, meds: 5, tech: 2 },
-      gear: 0.25,
     },
     {
       title: 'The surgery floor',
@@ -466,7 +445,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ['The seventh floor is surgery. The air up there is heavy with it, and the drug safe is behind the last door.'],
       inside: ['The drug safe holds what a hospital keeps for its worst days.'],
       loot: { scrap: 2, meds: 8, tech: 1 },
-      gear: 0.3,
     },
   ],
   water_plant: [
@@ -477,7 +455,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ['The intake sluices are shut, and the motor that works them is dead. Open them, and the lower galleries drain.'],
       inside: ['The water goes down, and the lower galleries come out from under it, strewn with everything the flood carried in.'],
       loot: { scrap: 5, tech: 3, gas: 1 },
-      gear: 0.15,
     },
     {
       title: 'The filter beds',
@@ -486,7 +463,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ['The old filter beds are deep tanks of murky water. Tools glint on the bottom.'],
       inside: ['Tools dropped by the last shift, and a crate of filters still in their wrapping.'],
       loot: { tech: 3, scrap: 4, meds: 1 },
-      gear: 0.25,
       gearFrom: TOOLS,
     },
     {
@@ -499,7 +475,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ["At the heart of the plant, the pump room is sealed. The plant's machines never let anyone near it."],
       inside: ['The motor alone is the finest machine-work in the Reach, and the room around it is full of spares.'],
       loot: { tech: 6, scrap: 4 },
-      gear: 0.25,
     },
   ],
   blackwater: [
@@ -510,7 +485,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ['Something has made a den of the old hunting hut: there are eyes in the reeds all around it.'],
       inside: ['Smoked meat still hangs in the rafters, and the traps on the wall still work.'],
       loot: { scrap: 2, rations: 5, ammo: 1 },
-      gear: 0.15,
     },
     {
       title: 'The drowned church',
@@ -519,7 +493,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ['A church stands in the swamp, the water up to its windows. People sheltered there once, and stored what they had in the crypt.'],
       inside: ["The crypt's shelves are still full."],
       loot: { rations: 3, meds: 3, scrap: 3 },
-      gear: 0.2,
     },
     {
       title: 'The glowing pool',
@@ -531,7 +504,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ['In the heart of the swamp lies a pool that glows at night, with an island in the middle. Whatever hunts the swamp nests there, and they are watching.'],
       inside: ['In the mud of the island lies everything the swamp ever swallowed.'],
       loot: { scrap: 2, meds: 4, rations: 2, tech: 2 },
-      gear: 0.35,
     },
   ],
   checkpoint_bravo: [
@@ -542,7 +514,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ['Behind the barrier sits a shipping container stencilled ARMS, with an army padlock on it.'],
       inside: ['Rifles in racks, and ammunition in green tins.'],
       loot: { ammo: 5, scrap: 3 },
-      gear: 0.4,
       gearFrom: WEAPONS,
     },
     {
@@ -552,7 +523,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ['The way to the command post runs through a field marked with little red flags. Most of the flags have blown away.'],
       inside: ["The command post: maps, a radio, and the officers' supplies."],
       loot: { scrap: 2, ammo: 3, meds: 2, tech: 2 },
-      gear: 0.3,
     },
     {
       title: 'The motor pool',
@@ -564,7 +534,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ["The motor pool's bay door is shut on an armoured truck. It needs power to open its own lockers."],
       inside: ["The truck's lockers swing open, and its tank is still half full."],
       loot: { scrap: 2, gas: 5, ammo: 3, tech: 2 },
-      gear: 0.35,
       gearFrom: ARMOR,
     },
   ],
@@ -576,7 +545,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ['The Red Hand keep hounds at the stadium gate, chained in a long row. The chains are long.'],
       inside: ["Past the gate, the raiders' outer stores, where nobody thought to post a guard."],
       loot: { rations: 3, ammo: 2, scrap: 4 },
-      gear: 0.2,
     },
     {
       title: 'The tunnel',
@@ -585,7 +553,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ["The tunnel under the stands is how the Red Hand come and go, and they've rigged it against anyone else. At its end, their supply room."],
       inside: ['The supply room is stacked to the ceiling.'],
       loot: { scrap: 2, ammo: 3, rations: 3, meds: 2, gas: 1 },
-      gear: 0.3,
     },
     {
       title: "The boss's lockup",
@@ -597,7 +564,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ["The Red Hand's boss keeps a lockup under the stadium boxes, with a floor safe inside it."],
       inside: ['The Red Hand\'s takings: the best of everything they ever stole.'],
       loot: { scrap: 2, ammo: 4, meds: 3, gas: 2, tech: 2 },
-      gear: 0.4,
     },
   ],
   the_glow: [
@@ -608,7 +574,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ['Past the crater\'s lip the ground is glass, and the hot spots shimmer. A wrecked convoy sits in the middle of it.'],
       inside: ['Nobody has dared the convoy. Its trucks are full.'],
       loot: { tech: 4, scrap: 4, meds: 1 },
-      gear: 0.3,
     },
     {
       title: 'The research station',
@@ -620,7 +585,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ["Down on the crater floor, a research station is dug into the glass, dark. Its doors won't open without power."],
       inside: ['Inside the station are the instruments they brought to measure the end of the world.'],
       loot: { scrap: 2, tech: 6, meds: 1 },
-      gear: 0.35,
     },
     {
       title: 'Ground zero',
@@ -632,7 +596,6 @@ export const PARTS: Record<string, readonly [PartDef, PartDef, PartDef]> = {
       sight: ['At the very centre, where the bomb fell, a government vault stands half sunk in the glass.'],
       inside: ['Whatever they meant to save is still in there.'],
       loot: { scrap: 2, tech: 6, meds: 2, ammo: 2 },
-      gear: 0.5,
     },
   ],
 };

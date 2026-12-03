@@ -3,9 +3,10 @@
  * knows about, and the perks a crew's pairs bring. Shared by the planner and the run.
  */
 import { NEEDS, PERKS, getGear, getTrait, getVehicleDef, partAt, type PartDef, type PerkDef } from './content/index.ts';
-import { DEPTHS, NEED_BAR, NEED_CARGO, NEED_TOGETHER, NEED_TOOL } from './constants.ts';
+import { DEPTHS, NEED_BAR, NEED_CARGO, NEED_TOGETHER, NEED_TOOL, PART_STUMBLE } from './constants.ts';
 import { itemDef } from './gear.ts';
-import { ensureLocationState, locationState, planDepth } from './locations.ts';
+import { ensureLocationState, exploredAt, locationState, planDepth } from './locations.ts';
+import { Rng } from './rng.ts';
 import { effectiveStat } from './stats.ts';
 import type { GameState, ItemInstance, NeedKind, RunJob, RunPlan, Survivor } from './types.ts';
 
@@ -106,6 +107,33 @@ export function knowsPart(state: GameState, locationId: string, level: number): 
   return (locationState(state, locationId).parts ?? []).includes(level);
 }
 
+/** Whether a level's best part has been got into (3.30.0): it's done. */
+export function partOpened(state: GameState, locationId: string, level: number): boolean {
+  return (locationState(state, locationId).opened ?? []).includes(level);
+}
+
+/** A run got into these levels' parts: done for good (and known, if they weren't). */
+export function openParts(state: GameState, locationId: string, levels: readonly number[]): void {
+  const fresh = levels.filter((l) => partAt(locationId, l) && !partOpened(state, locationId, l));
+  if (fresh.length === 0) return;
+  learnParts(state, locationId, fresh);
+  const here = ensureLocationState(state, locationId);
+  here.opened = [...(here.opened ?? []), ...fresh].sort((a, b) => a - b);
+}
+
+/**
+ * Whether a scavenging run comes to a level's best part (3.30.0; Aviel, 2026-12-03: "in the beginning, you don't know
+ * what there is ... after you've gone a couple times, all of a sudden you stumble across this thing ... once you get in,
+ * that's it"): never once it's opened; every time once it's known; not on the first visit to the level; after that,
+ * stumbled on now and then. On dice of its own (`part:` and the run's seed), so nothing else on the run changes.
+ */
+export function comesToPart(state: GameState, locationId: string, level: number, seed: string): boolean {
+  if (!partAt(locationId, level) || partOpened(state, locationId, level)) return false;
+  if (knowsPart(state, locationId, level)) return true;
+  if (exploredAt(state, locationId, level) <= 0) return false;
+  return new Rng(`part:${seed}:${level}`).chance(PART_STUMBLE);
+}
+
 /** A run came back knowing of these levels' parts. */
 export function learnParts(state: GameState, locationId: string, levels: readonly number[]): void {
   const fresh = levels.filter((l) => partAt(locationId, l) && !knowsPart(state, locationId, l));
@@ -122,7 +150,7 @@ export interface PlannedNeed {
 }
 
 /** The best part a plan would come to, and how its crew covers it. Undefined if the job or place has none. */
-export function plannedPart(state: GameState, plan: RunPlan): { part: PartDef; level: number; known: boolean; needs: PlannedNeed[] } | undefined {
+export function plannedPart(state: GameState, plan: RunPlan): { part: PartDef; level: number; known: boolean; opened: boolean; needs: PlannedNeed[] } | undefined {
   if (!PART_JOBS.includes(plan.job)) return undefined;
   const level = planDepth(plan);
   const part = partAt(plan.locationId, level);
@@ -133,6 +161,7 @@ export function plannedPart(state: GameState, plan: RunPlan): { part: PartDef; l
     part,
     level,
     known: knowsPart(state, plan.locationId, level),
+    opened: partOpened(state, plan.locationId, level),
     needs: part.needs.map((n) => {
       const cover = coverNeed(people, n.kind, level, { vehicle });
       return { kind: n.kind, it: n.it ?? part.it, ...(cover ? { cover } : {}) };

@@ -273,6 +273,8 @@ const MIGRATIONS: Record<number, (save: Record<string, unknown>) => void> = {
   42: () => {},
   // 3.26.0: the unlock (`locked`) is new and optional; a Depot from before it has everything.
   43: () => {},
+  // 3.30.0: a place's best parts got into (`LocationState.opened`) is new and optional; none are, in an older save.
+  44: () => {},
 };
 
 export function serialize(state: GameState): string {

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { NEED_BAR, NEED_TOGETHER, NEED_TOOL } from '../constants.ts';
+import { NEED_BAR, NEED_TOGETHER, NEED_TOOL, PART_STUMBLE } from '../constants.ts';
 import { GEAR, LOCATIONS, NEEDS, PARTS, PART_HAUL, PERKS, TRAITS, findTrait, getEnemy, partAt } from '../content/index.ts';
 import { createItem } from '../gear.ts';
-import { coverNeed, crewPerks, knowsPart, needsCoveredBy, perkMod, plannedPart } from '../needs.ts';
+import { comesToPart, coverNeed, crewPerks, knowsPart, learnParts, needsCoveredBy, openParts, partOpened, perkMod, plannedPart } from '../needs.ts';
 import { deserialize, serialize } from '../save.ts';
 import { T0, openGame, testPlan, testSurvivor } from '../test-utils.ts';
 import { fillRoles } from '../text.ts';
@@ -47,7 +47,6 @@ describe('places that need the right people: content (3.13.0)', () => {
       assert.ok(parts[1].needs.length >= 1 && parts[1].needs.length <= 2, `${loc.id} deeper in`);
       assert.equal(parts[2].needs.length, 2, `${loc.id} heart`);
       for (const p of parts) {
-        assert.ok(p.gear >= 0 && p.gear <= 1);
         assert.ok(Object.values(p.loot).some((w) => (w ?? 0) > 0), p.title);
         for (const id of p.gearFrom ?? []) assert.ok(GEAR.some((g) => g.id === id), id);
       }
@@ -192,6 +191,8 @@ function runAt(seed: string, locationId: string, opts: { depth?: number; cover?:
     state.locations[locationId]!.explored = 100;
     if (level > 2) state.locations[locationId]!.depths = [100, 0];
   }
+  // Known (3.30.0): every run goes for it until it's opened.
+  learnParts(state, locationId, [level]);
   const plan = testPlan(state, locationId, { approach: opts.approach ?? 'sneaky', ...(level > 1 ? { depth: level } : {}) }, opts.size ?? 2);
   return { state, plan, part, sim: simulateRun(state, plan, seed, T0) };
 }
@@ -249,6 +250,7 @@ describe('the best part on a run (3.13.0)', () => {
     for (let i = 0; i < 20 && checked < 5; i++) {
       const state = plain(`hidden-${i}`);
       state.survivors[0]!.traits = [{ id: 'tinkerer', gainedDay: 1, hidden: true }];
+      learnParts(state, 'water_plant', [1]);
       const plan = testPlan(state, 'water_plant', { approach: 'sneaky' }, 2);
       const sim = simulateRun(state, plan, `hidden-${i}`, T0);
       const beat = sim.beats.find((b) => b.title === partAt('water_plant', 1)!.title);
@@ -276,19 +278,53 @@ describe('the best part on a run (3.13.0)', () => {
     assert.fail('no scouting run came back');
   });
 
-  test('coming home, the Depot knows of what they saw, and it saves', () => {
+  test('coming home, the Depot knows of what they stumbled on, and it saves; got into, it’s opened for good', () => {
     for (let i = 0; i < 30; i++) {
       const state = plain(`home-${i}`);
       state.survivors[0]!.stats.wits = NEED_BAR[0];
+      state.locations.rail_yard!.explored = 5;
       const run = startRun(state, testPlan(state, 'rail_yard', { approach: 'sneaky' }, 2), T0);
       if (!run.result.parts) continue;
       assert.equal(knowsPart(state, 'rail_yard', 1), false);
+      assert.deepEqual(run.result.opened, [1], 'Wits enough: in');
       completeRun(state, run.id, run.returnAt);
       assert.equal(knowsPart(state, 'rail_yard', 1), true);
-      assert.deepEqual(deserialize(serialize(state)).locations.rail_yard!.parts, [1]);
+      assert.equal(partOpened(state, 'rail_yard', 1), true);
+      const saved = deserialize(serialize(state)).locations.rail_yard!;
+      assert.deepEqual([saved.parts, saved.opened], [[1], [1]]);
+      // Done: no run comes to it again.
+      for (let k = 0; k < 20; k++) assert.equal(comesToPart(state, 'rail_yard', 1, `again-${k}`), false);
+      const again = simulateRun(state, testPlan(state, 'rail_yard', { approach: 'sneaky' }, 2), `home-again-${i}`, T0);
+      assert.ok(!again.beats.some((b) => b.title === partAt('rail_yard', 1)!.title));
       return;
     }
     assert.fail('no run came to the signal box');
+  });
+
+  test('stumbled on, never on the first visit to a level; known, every time; opened, never (3.30.0)', () => {
+    const state = plain('stumble');
+    const tries = (n = 400): number => Array.from({ length: n }, (_, k) => comesToPart(state, 'rail_yard', 1, `s-${k}`)).filter(Boolean).length / n;
+    assert.equal(tries(), 0, 'the first visit');
+    state.locations.rail_yard!.explored = 4;
+    const share = tries();
+    assert.ok(share > PART_STUMBLE - 0.08 && share < PART_STUMBLE + 0.08, `stumbled on ${share}`);
+    learnParts(state, 'rail_yard', [1]);
+    assert.equal(tries(), 1, 'known: they go for it');
+    openParts(state, 'rail_yard', [1]);
+    assert.equal(tries(), 0, 'opened');
+    assert.equal(comesToPart(state, 'drive_in', 1, 'x'), false, 'no part at the market');
+  });
+
+  test('in, there’s a prime piece of gear every time', () => {
+    let checked = 0;
+    for (let i = 0; i < 10; i++) {
+      const { part, sim } = runAt(`prime-${i}`, 'rail_yard', { cover: true });
+      if (!sim.result.opened) continue;
+      checked++;
+      const found = sim.result.items.filter((it) => it.quality === 'prime' && (part.gearFrom ?? []).includes(it.defId));
+      assert.ok(found.length >= 1, sim.result.items.map((it) => `${it.defId} ${it.quality}`).join(', '));
+    }
+    assert.ok(checked >= 7, `${checked} got in`);
   });
 
   test('a crew that covers it brings home more, many runs over', () => {
