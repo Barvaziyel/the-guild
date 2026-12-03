@@ -10445,3 +10445,24 @@ button.camp-offer {
 .corners .corner-row.is-locked .corner-meta {
   text-align: left;
 }
+
+/* The bug report (3.34.1): Aviel's first report was that its box ran into the button while typing. The box and the
+   button stand apart, and a box being typed in keeps clear of the tab bar when the keyboard scrolls it into view. */
+.bug-report {
+  display: grid;
+  gap: 0.875rem;
+  justify-items: start;
+}
+
+.bug-report .field {
+  width: 100%;
+}
+
+.bug-report textarea {
+  resize: vertical;
+  scroll-margin-bottom: 9rem;
+}
+
+.bug-report .panel-title {
+  margin-bottom: -0.375rem;
+}
