@@ -10,7 +10,7 @@
  * this guild. The first time, everything there is counts as seen, so an old
  * guild doesn't light up all over.
  */
-import { atDepot, canChangeGear, gardenYield, guildUpkeep, getLocation, happeningsOn, havenNew, itemDef, knownLocations, leanings, locationState, type GameState, type Happening, type Slot, type Survivor } from '../engine/index.ts';
+import { atDepot, canChangeGear, storyStep, gardenYield, guildUpkeep, getLocation, happeningsOn, havenNew, itemDef, knownLocations, leanings, locationState, type GameState, type Happening, type Slot, type Survivor } from '../engine/index.ts';
 import { warbandCard } from './warband-view.ts';
 import { HAPPENING_LOOK } from './happenings-view.ts';
 import { seasonNow } from './season-view.ts';
@@ -50,7 +50,7 @@ export interface Seen {
   built?: Record<string, number>;
   /** The supplies when the header last showed them (3.7.0): opening the game, they count to what's there now. */
   stores?: Record<string, number>;
-  /** Wants seen at the top of the yard (3.19.0): a new one is a dot there and on whoever wants it. Missing on marks from before. */
+  /** Wants seen on the Now tab (3.19.0): a new one is a dot there and on whoever wants it. Missing on marks from before. */
   wants?: string[];
   /** What the Depot was known for when the yard was last looked at (3.22.0): something new it's known for is a dot there, and stamped on the card. */
   leanings?: string[];
@@ -58,8 +58,10 @@ export interface Seen {
   season?: string;
   /** What's come and gone in the Reach that the player has seen at its place (3.24.0): something new is a dot on the place. */
   happenings?: string[];
-  /** How short food was when the yard last showed it (3.28.2): only worse is a dot again. */
+  /** How short food was when the Now tab last showed it (3.28.2): only worse is a dot again. */
   food?: FoodStrait;
+  /** The first week's step when the Now tab last showed it (3.34.0): a new step is a dot, so it's found. */
+  story?: string;
 }
 
 /** A stress at which someone is close to breaking: a dot on them. */
@@ -85,6 +87,7 @@ export function baselineSeen(state: GameState): Seen {
     leanings: leanings(state),
     season: seasonNow(state),
     happenings: happeningsOn(state, state.depot.lastDay).map((h) => h.id),
+    ...(storyStep(state) ? { story: storyStep(state)!.id } : {}),
   };
 }
 
@@ -234,7 +237,19 @@ export function seeWants(state: GameState, seen: Seen): Seen {
   return seen.wants && now.length === seen.wants.length && now.every((id) => seen.wants!.includes(id)) ? seen : { ...seen, wants: now };
 }
 
-/** The yard showed how short food is; once there's enough again, the next shortage is new. */
+/** The first week's step the Now tab showed (3.34.0). */
+export function seeStory(state: GameState, seen: Seen): Seen {
+  const step = storyStep(state)?.id;
+  return step === undefined || seen.story === step ? seen : { ...seen, story: step };
+}
+
+/** A first-week step not yet seen on the Now tab: the note isn't over the yard any more, so a new one is a dot (3.34.0). */
+export function newStory(state: GameState, seen: Seen): boolean {
+  const step = storyStep(state)?.id;
+  return step !== undefined && storyCard(state) !== undefined && seen.story !== step;
+}
+
+/** The Now tab showed how short food is; once there's enough again, the next shortage is new. */
 export function seeFood(state: GameState, seen: Seen): Seen {
   const now = foodStrait(state);
   return seen.food === now ? seen : { ...seen, food: now };
@@ -311,7 +326,7 @@ export function sheetDots(state: GameState, seen: Seen, id: string): Partial<Rec
   return out;
 }
 
-/** What's waiting at the top of the Yard (Today's, till 3.34.0): anything to decide or deal with at the Depot. Strays have the Animals tab. */
+/** What's waiting on the Depot's Now tab (Today's, till 3.34.0): anything to decide or deal with at the Depot. Strays have the Animals tab. */
 export function todayReasons(state: GameState, now: number): string[] {
   const out: string[] = [];
   if (dilemmaCard(state, now)) out.push('decision');
@@ -327,9 +342,14 @@ export function todayReasons(state: GameState, now: number): string[] {
   return out;
 }
 
-/** Something under the yard: a first-week step done, its reward waiting (not while the tour hides it), or a corner searched. */
-function yardWaiting(state: GameState, touring: boolean): boolean {
-  return (storyCard(state)?.met === true && !touring) || resultCard(state) !== undefined;
+/** A first-week step done, its reward waiting, or a new step not yet seen (not while the tour hides them): on the Now tab. */
+export function storyWaiting(state: GameState, touring: boolean, seen?: Seen): boolean {
+  return !touring && (storyCard(state)?.met === true || (seen !== undefined && newStory(state, seen)));
+}
+
+/** Crews and raiders waiting for an answer (they're in the strip up top too): on the Now tab since 3.34.0. */
+function callsWaiting(state: GameState, now: number): boolean {
+  return raidCard(state, now) !== undefined || fightCards(state, now).length > 0 || radioCards(state, now).length > 0;
 }
 
 export interface Dots {
@@ -342,14 +362,18 @@ export interface Dots {
 /** Every red dot there is now. */
 export function dots(state: GameState, now: number, seen: Seen, opts: { touring?: boolean } = {}): Dots {
   const out: Dots = { tabs: {}, depot: {}, survivors: {}, places: {} };
-  if (yardWaiting(state, opts.touring === true) || newLeanings(state, seen).length > 0 || newSeason(state, seen)) out.depot.yard = true;
+  if (newSeason(state, seen)) out.depot.yard = true;
   // Food short is a dot when it gets worse, not for as long as it lasts; the rest stay till they're dealt with.
-  if (todayReasons(state, now).some((r) => r !== 'food') || newFoodStrait(state, seen)) out.depot.yard = true;
+  if (todayReasons(state, now).some((r) => r !== 'food') || newFoodStrait(state, seen)) out.depot.now = true;
+  if (storyWaiting(state, opts.touring === true, seen) || callsWaiting(state, now)) out.depot.now = true;
   const wanting = newWants(state, seen);
-  if (wanting.length > 0) out.depot.yard = true;
+  if (wanting.length > 0) out.depot.now = true;
   if (strayRows(state, now).length > 0) out.depot.animals = true;
+  if (resultCard(state) !== undefined) out.depot.corners = true;
   if (seen.newsKey !== undefined && latestNews(state) !== seen.newsKey) out.depot.news = true;
-  if (out.depot.yard || out.depot.animals || out.depot.news) out.tabs.depot = true;
+  // What kind of Depot it's become is a tag in the Depot's head (3.34.0), with its dot.
+  const leaning = newLeanings(state, seen).length > 0;
+  if (leaning || Object.keys(out.depot).length > 0) out.tabs.depot = true;
 
   for (const s of state.survivors) {
     const d = sheetDots(state, seen, s.id);

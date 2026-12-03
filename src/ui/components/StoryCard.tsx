@@ -1,7 +1,7 @@
 import { claimStory, seenStory, type GameState } from '../../engine/index.ts';
 import { useEffect, useState } from 'react';
 import { listening } from './BroadcastNight.tsx';
-import { navigate, scrollBehavior, useAction, usePrefs, useServices } from '../hooks.ts';
+import { navigate, useAction, usePrefs, useServices } from '../hooks.ts';
 import { tourStep } from '../tour.ts';
 import { storyCard, storyEnding, type StoryCard as StoryCardView, type StoryHint } from '../story-view.ts';
 
@@ -12,8 +12,7 @@ import { storyCard, storyEnding, type StoryCard as StoryCardView, type StoryHint
  * what it asks and what it gives, and how the last one went.
  */
 function go(where: NonNullable<StoryCardView['go']>): void {
-  if ('to' in where) navigate(where.to);
-  else document.getElementById(where.scrollTo)?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+  navigate(where.to);
 }
 
 export function StoryCard({ state }: { state: GameState }) {

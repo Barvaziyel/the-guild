@@ -120,3 +120,8 @@ export function cornerNoticeKey(state: GameState): string {
 function lower(name: string): string {
   return name.replace(/^The /, 'the ');
 }
+
+/** Whether the Depot has a Corners tab (3.34.0): while there's a corner left to search, or what the last search found to read. */
+export function cornersTab(state: GameState): boolean {
+  return cornersSummary(state) !== undefined || resultCard(state) !== undefined;
+}

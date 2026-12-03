@@ -10221,3 +10221,227 @@ button.camp-offer {
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------- the Depot's small tabs (3.34.0)
+   Aviel, 2026-12-03: "tabs should always be minimal, so that you barely have to scroll". Each tab is a picture and a
+   word, so seven fit across a phone; past that the row scrolls sideways. */
+.depot-tabs {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.depot-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.depot-tabs .depot-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  min-width: 3.25rem;
+  min-height: 3.5rem;
+  padding: 0.375rem 0.125rem 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.depot-tab-glyph {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.depot-tab[aria-selected='true'] .depot-tab-glyph {
+  color: var(--rust-hi);
+}
+
+.depot-tabs .depot-tab .dot {
+  top: 0.3rem;
+  right: calc(50% - 1.15rem);
+}
+
+.head-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.head-link .dot {
+  margin-left: 0;
+}
+
+/* The Now tab (3.34.0): what's waiting, a row each; a tap opens the card in a sheet. */
+.now-panel {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+.now-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.now-rows li + li {
+  border-top: 1px solid var(--line);
+}
+
+.now-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  color: var(--bone);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  animation: now-in 0.35s ease-out both;
+}
+
+.now-rows li:nth-child(2) .now-row { animation-delay: 0.05s; }
+.now-rows li:nth-child(3) .now-row { animation-delay: 0.1s; }
+.now-rows li:nth-child(4) .now-row { animation-delay: 0.15s; }
+.now-rows li:nth-child(n + 5) .now-row { animation-delay: 0.2s; }
+
+@keyframes now-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.375rem);
+  }
+}
+
+.now-glyph {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--bone-2);
+}
+
+.now-row.is-urgent .now-glyph {
+  color: var(--rust-hi);
+  animation: now-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes now-pulse {
+  50% {
+    transform: scale(1.15);
+  }
+}
+
+.now-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.now-title {
+  font-weight: 700;
+}
+
+.now-sub {
+  color: var(--bone-2);
+  font-size: 0.875rem;
+}
+
+.now-row .dot {
+  flex: none;
+  margin: 0;
+  vertical-align: middle;
+}
+
+.now-chevron {
+  flex: none;
+  color: var(--rust-hi);
+  font-size: var(--step-1);
+}
+
+.now-row:active {
+  background: rgb(255 255 255 / 0.04);
+}
+
+.now-quiet {
+  padding: 0.75rem 0;
+  color: var(--bone-2);
+}
+
+/* A card behind a Now row, or the days that passed, in its sheet: the sheet's edges are its own. */
+.bottom-sheet .away-note,
+.bottom-sheet .story {
+  margin: 0;
+}
+
+.bottom-sheet .panel {
+  border-bottom: 0;
+}
+
+/* In a sheet, the sheet's title says what it is: a card's own kicker would say it twice. */
+.bottom-sheet .dilemma-kicker {
+  display: none;
+}
+
+/* The corners on their own tab (3.34.0): a line each, so the list fits without much scrolling. */
+.corners .corner-list {
+  gap: 0;
+}
+
+.corners .corner-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.corners .corner-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.875rem;
+  padding: 0.625rem 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.corners .corner-row.is-searching .corner-name::before {
+  content: '';
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--ochre);
+  vertical-align: 0.15em;
+}
+
+.corners .corner-meta {
+  flex: none;
+  color: var(--bone-2);
+  font-size: 0.875rem;
+  text-align: right;
+}
+
+.is-lighter .now-row.is-urgent .now-glyph {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .now-row,
+  .now-row.is-urgent .now-glyph {
+    animation: none;
+  }
+}
+
+/* A corner still shut says why under its name, not squeezed beside it. */
+.corners .corner-row.is-locked {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
+}
+
+.corners .corner-row.is-locked .corner-meta {
+  text-align: left;
+}

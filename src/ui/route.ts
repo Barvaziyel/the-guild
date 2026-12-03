@@ -15,11 +15,12 @@ export const HAVEN_TABS = ['leads', 'found', 'heard'] as const;
 export type HavenTab = (typeof HAVEN_TABS)[number];
 
 /**
- * The Depot's tabs. 'yard' is the default (Aviel, 2.2.0) and has no part in the hash. Today went into the Yard (3.34.0;
- * Aviel, 2026-12-03: "Today tab is kind of useless"): what needs dealing with is at the top of it; the old hash opens it.
- * The animals have a tab of their own ("Animals can get its own tab").
+ * The Depot's tabs. 'yard' is the default (Aviel, 2.2.0) and has no part in the hash. Since 3.34.0 each is small
+ * (Aviel, 2026-12-03: "the yard should only be the yard ... everything needs its own tab ... each tab minimal"): the
+ * Yard is the drawing and the season; Now is what's waiting, a row each (Today's, whose old hash opens it); the animals
+ * and the corners have tabs of their own while there's something there.
  */
-export const DEPOT_TABS = ['yard', 'buildings', 'projects', 'animals', 'news'] as const;
+export const DEPOT_TABS = ['yard', 'now', 'buildings', 'projects', 'animals', 'corners', 'news'] as const;
 export type DepotTab = (typeof DEPOT_TABS)[number];
 
 /** The Settings tabs (3.34.0; "Settings page can get tabs too"). The first has no part in the hash. */
@@ -65,7 +66,7 @@ export function parseRoute(hash: string): Route {
   const [head, a, b] = parts;
   switch (head) {
     case 'depot': {
-      const tab = DEPOT_TABS.find((t) => t === a);
+      const tab = a === 'today' ? 'now' : DEPOT_TABS.find((t) => t === a);
       return tab && tab !== 'yard' ? { screen: 'depot', tab } : DEFAULT_ROUTE;
     }
     case 'roster':

@@ -119,7 +119,7 @@ describe('where to look (3.5.0)', () => {
     assert.equal(seeGear(seen, [uid]), seen, 'nothing to add');
   });
 
-  test('food running short is a dot when it gets worse, and goes once the yard has shown it', () => {
+  test('food running short is a dot when it gets worse, and goes once the Now tab has shown it', () => {
     const state = testGame('hungry');
     state.depot.recruits = [];
     state.depot.offers = [];
@@ -128,24 +128,24 @@ describe('where to look (3.5.0)', () => {
     state.resources.rations = 30;
     assert.equal(foodStrait(state), 'short');
     let seen = baselineSeen(state);
-    assert.equal(dots(state, T0, seen).depot.yard, true, 'a new shortage');
+    assert.equal(dots(state, T0, seen).depot.now, true, 'a new shortage');
     seen = seeFood(state, seen);
-    assert.equal(dots(state, T0, seen).depot.yard, undefined, 'read: no dot, though it is still short');
+    assert.equal(dots(state, T0, seen).depot.now, undefined, 'read: no dot, though it is still short');
     assert.ok(todayReasons(state, T0).includes('food'), 'still not a quiet day');
     state.resources.rations = 1;
     assert.equal(foodStrait(state), 'last');
-    assert.equal(dots(state, T0, seen).depot.yard, true, 'worse');
+    assert.equal(dots(state, T0, seen).depot.now, true, 'worse');
     seen = seeFood(state, seen);
     state.resources.rations = 0;
-    assert.equal(dots(state, T0, seen).depot.yard, true, 'gone');
+    assert.equal(dots(state, T0, seen).depot.now, true, 'gone');
     seen = seeFood(state, seen);
     state.resources.rations = 30;
-    assert.equal(dots(state, T0, seen).depot.yard, undefined, 'better is no news');
+    assert.equal(dots(state, T0, seen).depot.now, undefined, 'better is no news');
     state.resources.rations = 500;
     seen = seeFood(state, seen);
     assert.equal(seen.food, undefined);
     state.resources.rations = 30;
-    assert.equal(dots(state, T0, seen).depot.yard, true, 'short again after there was enough');
+    assert.equal(dots(state, T0, seen).depot.now, true, 'short again after there was enough');
   });
 
   test('what waits at the top of the yard: what there is to deal with, and nothing when it is quiet', () => {
@@ -154,7 +154,7 @@ describe('where to look (3.5.0)', () => {
     state.depot.offers = [];
     state.resources.rations = 200;
     assert.deepEqual(todayReasons(state, T0), []);
-    assert.equal(dots(state, T0, baselineSeen(state)).depot.yard, undefined);
+    assert.equal(dots(state, T0, baselineSeen(state)).depot.now, undefined);
     state.depot.offers.push({ id: 'o1', give: { scrap: 5 }, get: { rations: 10 }, expiresDay: 9 });
     assert.deepEqual(todayReasons(state, T0), ['trader']);
     assert.equal(dots(state, T0, baselineSeen(state)).tabs.depot, true);
@@ -242,13 +242,12 @@ describe('what moved since the last look (3.7.0)', () => {
 });
 
 describe('what the Depot is newly known for (3.22.0)', () => {
-  test('a dot on the yard until it is looked at, and nothing on marks from before', () => {
+  test('a dot on the Depot (by its tag in the head) until it is looked at, and nothing on marks from before', () => {
     const state = testGame('leanings');
     let seen = baselineSeen(state);
     assert.deepEqual(newLeanings(state, seen), []);
     state.character = { open: 60, mercy: -10 };
     assert.deepEqual(newLeanings(state, seen), ['welcoming']);
-    assert.equal(dots(state, T0, seen).depot.yard, true);
     assert.equal(dots(state, T0, seen).tabs.depot, true);
     seen = seeLeanings(state, seen);
     assert.deepEqual(newLeanings(state, seen), []);
