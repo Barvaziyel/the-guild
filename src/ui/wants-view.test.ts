@@ -52,7 +52,7 @@ describe('what people want, on screen (3.19.0)', () => {
     assert.ok(b);
   });
 
-  test('a new want is a dot on the Today tab and on whoever wants it, until the tab is seen', () => {
+  test('a new want is a dot on the yard and on whoever wants it, until the tab is seen', () => {
     const state = openGame('wants-dot');
     let seen = baselineSeen(state);
     const a = state.survivors[0]!;
@@ -60,13 +60,13 @@ describe('what people want, on screen (3.19.0)', () => {
     want(state, a.id, 'rest', '');
     assert.deepEqual(newWants(state, seen), [a.id]);
     let d = dots(state, T0, seen);
-    assert.equal(d.depot.today, true);
+    assert.equal(d.depot.yard, true);
     assert.equal(d.survivors[a.id], true);
     seen = seeWants(state, seen);
     assert.deepEqual(newWants(state, seen), []);
     d = dots(state, T0, seen);
     assert.equal(d.survivors[a.id], before.survivors[a.id], 'their dot is back to what it was');
-    assert.equal(d.depot.today, before.depot.today);
+    assert.equal(d.depot.yard, before.depot.yard);
     assert.equal(seeWants(state, seen), seen, 'nothing to mark twice');
     // Marks from before 3.19.0 have no record: nothing lights up until the tab is opened.
     const old = { ...seen };

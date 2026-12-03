@@ -1,5 +1,5 @@
 /**
- * The warband on screen (§9.17, 3.25.0): a card on the Depot's Today tab (where it is, what it's after, when it gets
+ * The warband on screen (§9.17, 3.25.0): a card on the top of the Depot's yard (where it is, what it's after, when it gets
  * there, and the three ways to meet it), its mark and road on the map, a card where it's camped (on the place and in
  * the planner), and a dot when one sets out.
  */

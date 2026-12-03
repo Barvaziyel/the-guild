@@ -198,7 +198,7 @@ function cart(): string {
     rect(x + 14, y - 22, 18, 3, C.woodDark, ink(0.8)) +
     rect(x - 34, y - 32, 10, 8, '#8a6844', ink(0.8)) +
     trader(x + 34, y);
-  return tappable('trader', '#/depot', 'A trader caravan at the gate. Their offer is on the Today tab.', hit(x - 42, y - 54, 90, 56) + body);
+  return tappable('trader', '#/depot', 'A trader caravan at the gate. Their offer is above the yard.', hit(x - 42, y - 54, 90, 56) + body);
 }
 
 /** Lights that shine through the dusk and the dark, drawn over the shade. */

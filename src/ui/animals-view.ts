@@ -88,3 +88,11 @@ export function keeperLine(state: GameState, survivorId: string): string | undef
 export function followedHome(summary: RunSummary, names: Record<string, string>): string[] {
   return (summary.animals ?? []).map((a) => `A ${getAnimal(a.kind).name} followed ${(a.keeper && names[a.keeper]) || 'the crew'} home.`);
 }
+
+/**
+ * Whether the Depot has an Animals tab (3.34.0; Aviel: "Animals can get its own tab"): once there are animals, or a
+ * stray at the gate to keep or send off.
+ */
+export function animalsTab(state: GameState, now: number): boolean {
+  return animalRows(state).length > 0 || strayRows(state, now).length > 0;
+}

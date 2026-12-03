@@ -141,7 +141,6 @@ export function Yard({ state, now }: { state: GameState; now: number }) {
           ))}
         </div>
       )}
-      <Animals state={state} />
     </section>
   );
 }
@@ -151,8 +150,8 @@ function arrivalKeys(model: ReturnType<typeof yardModel>): string[] {
   return [...(model.trader ? ['trader'] : []), ...model.people.filter((p) => p.place.kind === 'gate').map((p) => `s:${p.id}`)];
 }
 
-/** The guild's animals (§9.7): what each does, and who looks after it. */
-function Animals({ state }: { state: GameState }) {
+/** The Depot's animals (§9.7): what each does, and who looks after it. On the Animals tab since 3.34.0. */
+export function Animals({ state }: { state: GameState }) {
   const { act, error } = useAction();
   const rows = animalRows(state);
   if (rows.length === 0) return null;

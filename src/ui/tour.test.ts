@@ -213,7 +213,7 @@ describe('first-time tips (3.25.1)', () => {
 
   test('the cards a tip is about come up only when they are there', () => {
     const state = openGame('tips-cards');
-    const today = { screen: 'depot', tab: 'today' } as const;
+    const today = { screen: 'depot' } as const;
     assert.equal(tipNow(state, today, [], () => false), undefined, 'no raid, fork, warband or decision on screen');
     assert.equal(tipNow(state, today, [], (t) => t === 'dilemma')?.id, 'decisions');
     assert.equal(tipNow(state, today, [], (t) => t === 'radio')?.id, 'radio');

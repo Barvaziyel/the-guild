@@ -3,7 +3,7 @@ import { navigate } from '../hooks.ts';
 import { wantRows } from '../wants-view.ts';
 import { Portrait } from './Portrait.tsx';
 
-/** What people want (3.19.0), on the Today tab: each with a portrait, until when, and where to see to it. */
+/** What people want (3.19.0), at the top of the yard: each with a portrait, until when, and where to see to it. */
 export function WantsCard({ state, now }: { state: GameState; now: number }) {
   const rows = wantRows(state, now);
   if (rows.length === 0) return null;

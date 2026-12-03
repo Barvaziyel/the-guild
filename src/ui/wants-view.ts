@@ -1,8 +1,8 @@
 /**
- * What people want (§4.8, 3.19.0), on screen: a card on the Depot's Today tab with each open want, whose it is, until
+ * What people want (§4.8, 3.19.0), on screen: a card on the top of the Depot's yard with each open want, whose it is, until
  * when, and where to see to it (the planner for a place, their sheet for a post or a day off, the Gear tab for a
  * trinket, the Reach for a nemesis). There's no saying no (Aviel: "do it or let it lapse"). Each also has a red dot
- * on its row and the Today tab, and is said in the yard.
+ * on its row and the yard, and is said in the yard.
  */
 import { GEAR, dayStart, getLocation, wantValues, type GameState, type Want } from '../engine/index.ts';
 import { whenText } from './dilemma-view.ts';

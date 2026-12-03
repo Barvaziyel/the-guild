@@ -107,7 +107,7 @@ describe('the yard’s ambience (3.1.0)', () => {
   });
 
   test('the fire is nearer on the yard itself', () => {
-    assert.ok(ambienceFor({ screen: 'depot' }, state, NOON).fire > ambienceFor({ screen: 'depot', tab: 'today' }, state, NOON).fire);
+    assert.ok(ambienceFor({ screen: 'depot' }, state, NOON).fire > ambienceFor({ screen: 'depot', tab: 'buildings' }, state, NOON).fire);
   });
 
   test('a fight has its music alone', () => {
