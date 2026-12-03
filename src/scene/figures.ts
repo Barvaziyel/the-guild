@@ -15,6 +15,25 @@ const ARMOR_COLORS: Record<string, string> = {
 
 const FINE = ink(0.9);
 
+/** Hats that hide the hair on top. */
+const COVERS_HAIR = new Set<FigureLook['hat']>(['beanie', 'cowboy', 'hardhat']);
+
+/** Headwear from the head slot (3.31.0), small: a brim, a yellow dome, a lamp, a mask. */
+function hatOver(look: FigureLook, cx: number, cy: number, r: number, facing: number): string {
+  switch (look.hat) {
+    case 'cowboy':
+      return pathEl(`M ${cx - r + 0.6} ${cy - 1.4} Q ${cx} ${cy - 7.6} ${cx + r - 0.6} ${cy - 1.4} Z`, '#8a5a34', FINE) + rect(cx - r - 2.2, cy - 1.9, (r + 2.2) * 2, 1.3, '#7a4e2c', FINE);
+    case 'hardhat':
+      return pathEl(`M ${cx - r - 0.3} ${cy - 0.8} A ${r + 0.3} ${r + 0.6} 0 0 1 ${cx + r + 0.3} ${cy - 0.8} Z`, '#e0b13a', FINE) + rect(cx - r - 1, cy - 1.2, (r + 1) * 2, 1, '#c99a24', FINE);
+    case 'headlamp':
+      return rect(cx - r, cy - 2.6, r * 2, 1, '#3f4a52', 'stroke="none"') + circle(cx + facing * 1.2, cy - 2.1, 1, '#f2e6a8', FINE);
+    case 'gasmask':
+      return pathEl(`M ${cx - 2.8 + facing} ${cy + 0.8} L ${cx + 2.8 + facing} ${cy + 0.8} L ${cx + 2 + facing} ${cy + 3.6} L ${cx - 2 + facing} ${cy + 3.6} Z`, '#4f5446', FINE);
+    default:
+      return '';
+  }
+}
+
 function head(look: FigureLook, cx: number, cy: number, facing: number): string {
   const r = 4.3;
   let out = '';
@@ -24,12 +43,13 @@ function head(look: FigureLook, cx: number, cy: number, facing: number): string 
   // Eyes look the way the figure faces.
   const ex = facing * 0.7;
   out += circle(cx - 1.5 + ex, cy + 0.2, 0.5, INK, 'stroke="none"') + circle(cx + 1.5 + ex, cy + 0.2, 0.5, INK, 'stroke="none"');
-  if (!look.bald && look.hat !== 'beanie') {
+  if (!look.bald && !COVERS_HAIR.has(look.hat)) {
     out += pathEl(`M ${cx - r} ${cy - 0.5} A ${r} ${r} 0 0 1 ${cx + r} ${cy - 0.5} Q ${cx + facing} ${cy - 2.6} ${cx - r} ${cy - 0.5} Z`, look.hair, FINE);
   }
   if (look.hat === 'beanie') out += pathEl(`M ${cx - r - 0.3} ${cy - 0.8} A ${r + 0.3} ${r + 0.6} 0 0 1 ${cx + r + 0.3} ${cy - 0.8} Z`, look.accent, FINE);
   if (look.hat === 'bandana') out += rect(cx - r, cy - 2.4, r * 2, 1.6, look.accent, FINE);
   if (look.hat === 'goggles') out += circle(cx - 1.6, cy - 2.2, 1.1, '#9fb7b0', FINE) + circle(cx + 1.6, cy - 2.2, 1.1, '#9fb7b0', FINE);
+  out += hatOver(look, cx, cy, r, facing);
   if (look.hurt) out += rect(cx - r, cy - 1.6, r * 2, 1.4, '#efe8da', FINE);
   return out;
 }
@@ -139,10 +159,11 @@ function profileHead(look: FigureLook, cx: number, cy: number): string {
   if (look.longHair && !look.bald) out += rect(cx - 5, cy - 1, 6, 8, look.hair, FINE);
   out += circle(cx, cy, r, look.skin, FINE);
   out += circle(cx + 2.2, cy + 0.1, 0.55, INK, 'stroke="none"');
-  if (!look.bald && look.hat !== 'beanie') out += pathEl(`M ${cx + r * 0.7} ${cy - 2.6} A ${r} ${r} 0 0 0 ${cx - r} ${cy + 0.6} L ${cx - r + 0.4} ${cy + 1.8} Q ${cx - 1} ${cy - 1.2} ${cx + r * 0.7} ${cy - 2.6} Z`, look.hair, FINE);
+  if (!look.bald && !COVERS_HAIR.has(look.hat)) out += pathEl(`M ${cx + r * 0.7} ${cy - 2.6} A ${r} ${r} 0 0 0 ${cx - r} ${cy + 0.6} L ${cx - r + 0.4} ${cy + 1.8} Q ${cx - 1} ${cy - 1.2} ${cx + r * 0.7} ${cy - 2.6} Z`, look.hair, FINE);
   if (look.hat === 'beanie') out += pathEl(`M ${cx - r - 0.3} ${cy - 0.8} A ${r + 0.3} ${r + 0.6} 0 0 1 ${cx + r + 0.3} ${cy - 0.8} Z`, look.accent, FINE);
   if (look.hat === 'bandana') out += rect(cx - r, cy - 2.4, r * 2, 1.6, look.accent, FINE);
   if (look.hat === 'goggles') out += circle(cx + 2, cy - 2.2, 1.1, '#9fb7b0', FINE);
+  out += hatOver(look, cx, cy, r, 1);
   if (look.hurt) out += rect(cx - r, cy - 1.6, r * 2, 1.4, '#efe8da', FINE);
   return out;
 }

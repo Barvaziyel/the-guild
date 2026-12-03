@@ -47,7 +47,7 @@ export const ORIGINS: readonly OriginDef[] = [
     traitChances: [{ trait: 'optimist', chance: 0.25 }],
     ageRange: [18, 40],
     startingWeapons: ['pipe_pistol', 'machete'],
-    startingExtras: { gear: ['lucky_coin', 'binoculars'], chance: 0.4 },
+    startingExtras: { gear: ['lucky_coin', 'binoculars', 'cowboy_hat'], chance: 0.4 },
     backstories: [
       "{first}'s caravan was scattered by raiders. {They} {is} still looking for {their} sister.",
       '{They} can haggle a Scrapbot out of its own bolts.',
@@ -85,7 +85,7 @@ export const ORIGINS: readonly OriginDef[] = [
     ],
     ageRange: [18, 55],
     startingWeapons: ['pipe', 'machete', 'sledge'],
-    startingExtras: { gear: ['leather_jacket'], chance: 0.4 },
+    startingExtras: { gear: ['leather_jacket', 'wool_cap'], chance: 0.4 },
     backstories: [
       "{first}'s farm burned in the night. {They} carried two neighbors out before it fell.",
       '{They} can coax beans out of irradiated soil, mostly.',
@@ -136,7 +136,7 @@ export const ORIGINS: readonly OriginDef[] = [
     traitChances: [{ trait: 'tinkerer', chance: 0.7 }],
     ageRange: [18, 50],
     startingWeapons: ['pipe', 'shock_baton'],
-    startingExtras: { gear: ['crowbar', 'multitool'], chance: 0.5 },
+    startingExtras: { gear: ['crowbar', 'multitool', 'hard_hat', 'goggles'], chance: 0.5 },
     backstories: [
       '{first} once rebuilt a generator from three dead cars and a toaster.',
       "{They} can hear what's wrong with an engine from across the yard.",
@@ -155,7 +155,7 @@ export const ORIGINS: readonly OriginDef[] = [
     ],
     ageRange: [18, 50],
     startingWeapons: ['hunting_rifle', 'crossbow'],
-    startingExtras: { gear: ['binoculars'], chance: 0.4 },
+    startingExtras: { gear: ['binoculars', 'bandana'], chance: 0.4 },
     backstories: [
       '{first} can tell a rad-hound track from a coyote at fifty paces.',
       '{They} {was} raised by a trapper who taught {them} to wait, and wait, and wait.',

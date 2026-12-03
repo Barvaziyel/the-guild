@@ -344,7 +344,7 @@ export function chronicleByDay(s: Survivor): ChronicleDay[] {
 
 // ---------------------------------------------------------------- gear
 
-export const SLOT_NAMES: Record<Slot, string> = { weapon: 'Weapon', armor: 'Armor', tool: 'Tool', trinket: 'Trinket' };
+export const SLOT_NAMES: Record<Slot, string> = { weapon: 'Weapon', armor: 'Armor', head: 'Head', tool: 'Tool', trinket: 'Trinket' };
 
 /** The numbers that matter for an item, in a few words: "5 damage, uses ammo". */
 export function itemStats(item: ItemInstance): string {
@@ -357,8 +357,17 @@ export function itemStats(item: ItemInstance): string {
     if (toHit !== 0) parts.push(`${toHit > 0 ? '+' : ''}${toHit} to hit`);
     if (def.usesAmmo) parts.push('uses ammo');
     if (item.kills) parts.push(`${item.kills} ${item.kills === 1 ? 'kill' : 'kills'}`);
-  } else if (def.slot === 'armor') {
+  } else if (def.armor !== undefined) {
     parts.push(`armor ${armorValue(item)}`);
+  }
+  for (const [stat, n] of Object.entries(def.statMods ?? {}) as [StatId, number][]) if (n) parts.push(`${n > 0 ? '+' : ''}${n} ${statName(stat)}`);
+  // What headwear does, in a word or two (3.31.0): each does something different.
+  if (def.slot === 'head') {
+    const h = def.hooks ?? {};
+    if (h.radMult !== undefined) parts.push(h.radMult <= 0.5 ? 'half the rads' : 'fewer rads');
+    if (h.warm) parts.push('warm on winter roads');
+    if (h.scavengeBonus) parts.push(`+${h.scavengeBonus} scavenging`);
+    if (h.stashBonus) parts.push('finds stashes');
   }
   const perk = relicStat(item);
   if (perk) parts.push(`+${RELIC_STAT_BONUS} ${statName(perk)}`);

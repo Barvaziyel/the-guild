@@ -52,7 +52,8 @@ export type ArmorLook = 'leather' | 'scrap' | 'riot' | 'hazmat';
 export type WeaponLook = 'pipe' | 'blade' | 'sledge' | 'baton' | 'holster' | 'rifle' | 'crossbow' | 'shotgun';
 export type ToolLook = 'binoculars' | 'medkit' | 'geiger' | 'crowbar' | 'picks' | 'multitool';
 export type TrinketLook = 'tags' | 'coin' | 'foot' | 'photo' | 'musicbox';
-export type Accessory = 'none' | 'goggles' | 'bandana' | 'beanie';
+/** On the head: one a portrait's seed picks for the look of it, or what they wear in the head slot (3.31.0), which takes its place. */
+export type Accessory = 'none' | 'goggles' | 'bandana' | 'beanie' | 'cowboy' | 'hardhat' | 'headlamp' | 'gasmask';
 
 /** Content id -> how it looks. Add a line here when adding gear to the game. */
 export const ARMOR_LOOKS: Record<string, ArmorLook> = {
@@ -71,6 +72,17 @@ export const WEAPON_LOOKS: Record<string, WeaponLook> = {
   hunting_rifle: 'rifle',
   crossbow: 'crossbow',
   scattergun: 'shotgun',
+};
+
+/** Headwear (3.31.0): what each piece in the head slot looks like on the head. */
+export const HEAD_LOOKS: Record<string, Accessory> = {
+  bandana: 'bandana',
+  goggles: 'goggles',
+  cowboy_hat: 'cowboy',
+  wool_cap: 'beanie',
+  hard_hat: 'hardhat',
+  headlamp: 'headlamp',
+  gas_mask: 'gasmask',
 };
 
 export const TOOL_LOOKS: Record<string, ToolLook> = {
@@ -445,6 +457,56 @@ function accessory(kind: Accessory, f: FaceShape, color: string): { headgear: st
           path(d`M${CX - 24},${T + 22} l0,9 M${CX - 8},${T + 19} l0,9 M${CX + 8},${T + 19} l0,9 M${CX + 24},${T + 22} l0,9`, line(1.2, darken(color, 0.5))),
         coversHair: true,
       };
+    case 'cowboy': {
+      const B = W + 24;
+      const hat = '#8a5a34';
+      return {
+        headgear:
+          // The crown, its dent, the band, then the brim in front.
+          path(d`M${CX - W + 6},92 C${CX - W + 2},${T - 6} ${CX - 12},${T - 12} ${CX},${T - 4} C${CX + 12},${T - 12} ${CX + W - 2},${T - 6} ${CX + W - 6},92 Z`, `fill="${hat}" ${ink(2.6)}`) +
+          path(d`M${CX - W + 5},86 Q${CX},80 ${CX + W - 5},86 L${CX + W - 5},92 Q${CX},86 ${CX - W + 5},92 Z`, `fill="#3a2a20" ${ink(1.8)}`) +
+          path(d`M${CX - B},90 Q${CX - B + 6},101 ${CX},100 Q${CX + B - 6},101 ${CX + B},90 Q${CX + B - 10},96 ${CX},95 Q${CX - B + 10},96 ${CX - B},90 Z`, `fill="${darken(hat, 0.1)}" ${ink(2.4)}`) +
+          path(d`M${CX - 6},${T + 2} Q${CX},${T + 8} ${CX + 6},${T + 2}`, line(1.4, darken(hat, 0.4))),
+        coversHair: true,
+      };
+    }
+    case 'hardhat': {
+      const hat = '#e0b13a';
+      return {
+        headgear:
+          path(d`M${CX - W},93 C${CX - W - 2},${T - 6} ${CX + W + 2},${T - 6} ${CX + W},93 Z`, `fill="${hat}" ${ink(2.6)}`) +
+          path(d`M${CX - W - 7},91 L${CX + W + 7},91 L${CX + W + 5},98 L${CX - W - 5},98 Z`, `fill="${darken(hat, 0.08)}" ${ink(2.4)}`) +
+          path(d`M${CX - 8},${T + 1} L${CX - 8},91 M${CX + 8},${T + 1} L${CX + 8},91`, line(2, darken(hat, 0.3))) +
+          path(d`M${CX - W + 10},80 Q${CX - W + 12},70 ${CX - W + 20},64`, line(1.6, lighten(hat, 0.45))),
+        coversHair: true,
+      };
+    }
+    case 'headlamp': {
+      const y = T + 26;
+      return {
+        headgear:
+          path(d`M${CX - W},${y + 6} Q${CX},${y - 6} ${CX + W},${y + 6}`, line(6.5)) +
+          path(d`M${CX - W},${y + 6} Q${CX},${y - 6} ${CX + W},${y + 6}`, line(3.5, '#3f4a52')) +
+          `<rect x="${CX - 9}" y="${y - 7}" width="18" height="12" rx="2.5" fill="#3f4a52" ${ink(2.2)}/>` +
+          `<circle cx="${CX}" cy="${y - 1}" r="4.2" fill="#f2e6a8" ${ink(1.6)}/>`,
+        coversHair: false,
+      };
+    }
+    case 'gasmask': {
+      // A half-mask over the nose and mouth, straps back past the ears, a filter at the front.
+      const top = 118;
+      const bottom = f.chinY - 6;
+      const side = f.jaw - 6;
+      return {
+        headgear:
+          path(d`M${CX - side},${top + 4} L${CX - f.w - 2},${top - 4} M${CX + side},${top + 4} L${CX + f.w + 2},${top - 4}`, line(3.6, '#33372f')) +
+          path(d`M${CX - side},${top + 4} Q${CX - 12},${top - 8} ${CX},${top - 6} Q${CX + 12},${top - 8} ${CX + side},${top + 4} Q${CX + side + 2},${bottom - 12} ${CX + 10},${bottom} Q${CX},${bottom + 3} ${CX - 10},${bottom} Q${CX - side - 2},${bottom - 12} ${CX - side},${top + 4} Z`, `fill="#4f5446" ${ink(2.6)}`) +
+          `<circle cx="${CX}" cy="${bottom - 14}" r="10" fill="#6b7272" ${ink(2.2)}/>` +
+          `<circle cx="${CX}" cy="${bottom - 14}" r="5" fill="#9aa2a2" ${ink(1.4)}/>` +
+          path(d`M${CX - 4},${bottom - 18} h8 M${CX - 4},${bottom - 14} h8 M${CX - 4},${bottom - 10} h8`, line(1, '#3a3d3f')),
+        coversHair: false,
+      };
+    }
     default:
       return { headgear: '', coversHair: false };
   }

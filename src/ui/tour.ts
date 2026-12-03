@@ -298,7 +298,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
     title: 'Gear',
     route: () => ({ screen: 'gear' }),
     target: 'gear',
-    text: () => 'Everyone’s four slots: weapon, armor, tool, trinket. A red slot is empty while the stash has something for it. Hand gear out at the Depot, before they go.',
+    text: () => 'Everyone’s five slots: weapon, armor, head, tool, trinket. A red slot is empty while the stash has something for it. Hand gear out at the Depot, before they go.',
   },
   {
     id: 'gate',

@@ -29,6 +29,7 @@ import {
 import { HAIR_COUNT, HAIR_STYLES, hair } from './hair.ts';
 import {
   ARMOR_LOOKS,
+  HEAD_LOOKS,
   CLOTHES,
   CLOTHES_COUNT,
   TOOL_LOOKS,
@@ -186,6 +187,8 @@ export function portraitLook(s: Survivor): PortraitLook {
   const weapon = eq.weapon && WEAPON_LOOKS[eq.weapon.defId];
   const tool = eq.tool && TOOL_LOOKS[eq.tool.defId];
   const trinket = eq.trinket && TRINKET_LOOKS[eq.trinket.defId];
+  // What's on their head takes the place of the look's own (3.31.0).
+  if (eq.head) look.accessory = HEAD_LOOKS[eq.head.defId] ?? 'none';
   if (armor) look.armor = armor;
   if (weapon) look.weapon = weapon;
   if (tool) look.tool = tool;

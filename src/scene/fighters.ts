@@ -36,7 +36,7 @@ export interface Body {
   boots: string;
   /** A vest, plates or a suit over the clothes. */
   armor?: { kind: 'vest' | 'riot' | 'hazmat' | 'leather' | 'signs' | 'apron' | 'medic' | 'bandolier'; color: string };
-  hat?: 'beanie' | 'bandana' | 'goggles' | 'helmet' | 'hood' | 'mask' | 'mohawk' | 'cap' | 'nurse';
+  hat?: 'beanie' | 'bandana' | 'goggles' | 'helmet' | 'hood' | 'mask' | 'mohawk' | 'cap' | 'nurse' | 'cowboy' | 'hardhat' | 'headlamp' | 'gasmask';
   /** The Vultures' crest: this many long black feathers fanned up and back from the head; `tips` gives some of them bone-white ends. */
   crest?: { n: number; tips: boolean };
   /** A shaggy ruff of feathers around the neck and over the shoulders (the Vultures'). */
@@ -209,7 +209,7 @@ function head(b: Body): string {
   if (b.ruff) out += ruff(b.ruff);
   out += circle(cx, cy, r, b.skin, STROKE);
   // Hair: a cap over the back of the head.
-  if (!b.bald && b.hat !== 'hood' && b.hat !== 'helmet' && b.hat !== 'mohawk') {
+  if (!b.bald && b.hat !== 'hood' && b.hat !== 'helmet' && b.hat !== 'mohawk' && b.hat !== 'hardhat') {
     out += pathEl(`M ${cx - r} ${cy + 2} A ${r} ${r} 0 0 1 ${cx + r - 0.5} ${cy - 2.5} Q ${cx + 1} ${cy - 5} ${cx - 3} ${cy - 1} Q ${cx - 4} ${cy + 3} ${cx - r} ${cy + 2} Z`, b.hair, THIN);
   }
   // Paint across the eyes, under them.
@@ -237,6 +237,21 @@ function head(b: Body): string {
       break;
     case 'mask':
       out += pathEl(`M ${cx - 2} ${cy + 1} L ${cx + r + 0.2} ${cy + 0.5} L ${cx + r - 1} ${cy + 6} L ${cx} ${cy + 7.5} Z`, b.accent, THIN);
+      break;
+    // The head slot (3.31.0).
+    case 'cowboy':
+      out += pathEl(`M ${cx - r + 1} ${cy - 3} Q ${cx - r + 1} ${cy - 13} ${cx} ${cy - 12} Q ${cx + r - 1} ${cy - 13} ${cx + r - 1} ${cy - 3} Z`, '#8a5a34', THIN);
+      out += pathEl(`M ${cx - r - 5} ${cy - 2} Q ${cx} ${cy - 5.5} ${cx + r + 5} ${cy - 2} Q ${cx} ${cy - 1} ${cx - r - 5} ${cy - 2} Z`, '#7a4e2c', THIN);
+      out += rect(cx - r + 1, cy - 5.5, (r - 1) * 2, 1.6, '#3a2a20', NONE);
+      break;
+    case 'hardhat':
+      out += pathEl(`M ${cx - r - 1} ${cy - 1} A ${r + 1} ${r + 1.4} 0 0 1 ${cx + r + 1} ${cy - 1} Z`, '#e0b13a', STROKE) + rect(cx - r - 2.5, cy - 2, (r + 3.5) * 2 - 2, 2, '#c99a24', THIN) + line(cx, cy - r - 1, cx, cy - 2, 1, '#b88d24');
+      break;
+    case 'headlamp':
+      out += rect(cx - r, cy - 5.2, r * 2, 1.8, '#3f4a52', NONE) + rect(cx + r - 3.5, cy - 7, 4, 3.8, '#3f4a52', THIN) + circle(cx + r + 0.2, cy - 5.1, 1.3, '#f2e6a8', THIN);
+      break;
+    case 'gasmask':
+      out += pathEl(`M ${cx - 1} ${cy + 0.5} L ${cx + r + 0.6} ${cy} L ${cx + r} ${cy + 5.5} L ${cx + 1} ${cy + 7} Z`, '#4f5446', THIN) + circle(cx + r + 0.8, cy + 4, 2, '#6b7272', THIN);
       break;
     case 'mohawk':
       out += poly([[cx - 5, cy - 5], [cx - 3, cy - 13], [cx - 1, cy - 7], [cx + 1, cy - 14], [cx + 3, cy - 7], [cx + 5, cy - 12], [cx + 5, cy - 6]], b.hair, THIN);

@@ -901,18 +901,20 @@ A crew out on a run can be watched as it happens. Aviel (2026-12-02), asked abou
 
 ## 8. Gear
 
-Every survivor has four slots: **Weapon · Armor · Tool · Trinket**
+Every survivor has five slots: **Weapon · Armor · Head · Tool · Trinket** (the head since 3.31.0)
 
 | Slot | Items (starting set) |
 |---|---|
 | Weapon, melee (Brawn) | Pipe (2 dmg), Machete (3), Sledge (5, −1 to hit), Shock Baton (3, +2 vs Scrapbots) |
 | Weapon, ranged (Aim, uses ammo) | Pipe Pistol (3), Hunting Rifle (5), Crossbow (4, silent, no ammo), Scattergun (6, close range) |
 | Armor | Leather Jacket (1), Scrap Vest (2), Riot Gear (3, −1 when sneaking), Hazmat Suit (1, −75% radiation) |
+| Head (3.31.0) | Bandana (−25% radiation), Goggles (+1 Aim), Cowboy Hat (+1 Nerve), Wool Cap (no cold on winter roads), Hard Hat (armor 1, added to the body's), Headlamp (+1 scavenging, find more stashes), Gas Mask (−50% radiation, helps with radiation needs) |
 | Tool | Crowbar (+2 scavenging), Geiger Counter (avoid radiation hazards), Medkit (automatic death save, used up), Binoculars (+2 vs ambush and to scouting), Lockpicks (find more stashes), Multitool (+2 tech) |
 | Trinket | Lucky Coin, Old Photo (−stress), Dog Tags (+1 Nerve), Music Box (−stress for the whole crew), Rabbit's Foot |
 
 - **Gear only changes at the Depot.** A crew that is out was simulated with the gear it left with, and comes home with exactly that.
 - **The stash.** Gear that crews find or the Workshop makes goes into the guild's stash. The Gear screen (§12) lists it by slot, hands a piece to anyone at the Depot (their old one goes back), and shows what everyone carries.
+- **The head** (3.31.0; Aviel, 2026-12-03: "it doesn't have to be only helmets, it could be goggles, it could be a bandana, a cowboy hat, etc. Each gives different stats and benefits"). Each piece does something no other does, found in loot like anything else, and a few backgrounds can start with one (a caravan kid's cowboy hat, a farmhand's wool cap, a scrapper's hard hat or goggles, a tracker's bandana). It shows on the portrait in place of the look's own goggles, bandana or beanie, and on the figures in the yard, on the battle stage and on the trail; under a helmet or a hood from the armor, it isn't drawn. Armor from the head adds to the body's (`wornArmor`), so a Hard Hat over Riot Gear is heavy armor. The special items to come (`claude/plan-special-items.md`) start with headwear for the outskirts' best parts: a motorcycle helmet, say.
 - **Cherished trinkets.** After 5 runs with the same trinket, it becomes *Cherished* and its effect doubles. Losing it gives +30 stress and a Chronicle entry.
 - **Workshop.** Makes gear and improves weapons and armor using Scrap and Tech (§9.4).
 - **Named gear** (§7.7). A weapon with 25 kills earns a name and a history.
@@ -1010,7 +1012,7 @@ At most one event a day (a 20% chance), weighted. Since 3.18.0 raids (raiders' a
 
 ### 9.4 Workshop
 
-- **Make:** everything but trinkets. Basic weapons, armor and tools need level 1; guns other than the Pipe Pistol and Crossbow, Riot Gear, the Hazmat Suit, Binoculars, the Multitool and the Geiger Counter need level 2. Recipes are in `content/workshop.ts`. A Medkit costs 4 scrap and 3 meds.
+- **Make:** everything but trinkets and most headwear. Basic weapons, armor and tools, the Hard Hat and Goggles need level 1; guns other than the Pipe Pistol and Crossbow, Riot Gear, the Hazmat Suit, Binoculars, the Multitool, the Geiger Counter, the Headlamp and the Gas Mask need level 2. The Bandana, Cowboy Hat and Wool Cap are only found. Recipes are in `content/workshop.ts`. A Medkit costs 4 scrap and 3 meds.
 - **Vehicles** (§7.8): repairs back to full condition at any level; a Motorcycle at level 2 and a Hatchback at level 3. Trucks and vans can't be built.
 - **Improve:** weapons and armor only, since quality doesn't change anything else. Rusty → Common: 4 scrap. Common → Solid: 10 scrap, 2 tech. Solid → Prime: 20 scrap, 6 tech, and a level 2 Workshop. Relics can't be made. The Workshop can improve what's in the stash and what anyone at home is carrying.
 - **Take apart** (salvage, 1.8.0, Aviel's idea). A guild four weeks in carried 34–66 pieces nobody used (measured). Now any piece in the stash can be taken apart at a Workshop of any level, for a share of what its recipe costs: a quarter for Rusty, 0.4 for Common, 0.6 for Solid, 0.8 for Prime (at least 1 scrap; guns give tech too, rounded down). Trinkets, which have no recipe, give 2 scrap.
