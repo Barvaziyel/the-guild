@@ -8764,8 +8764,40 @@ p.is-bad {
   animation-iteration-count: infinite;
 }
 
-.trail.is-still .tr-ground {
+.trail.is-still .tr-ground,
+.trail.is-still .tr-far {
   animation-play-state: paused;
+}
+
+/* The place going by behind them, slower than the ground (3.28.2): it and its mirror, 800 wide. */
+.trail .tr-far {
+  animation-name: tr-far-slide;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes tr-far-slide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-800px); }
+}
+
+/* Wondering what's back there: a little cloud with a question in it, popping up over them. */
+.trail .tr-wonder > * {
+  transform-box: fill-box;
+}
+
+.trail .tr-wonder {
+  animation: tr-wonder 600ms cubic-bezier(0.3, 1.7, 0.5, 1) both;
+}
+
+@keyframes tr-wonder {
+  from { opacity: 0; translate: 0 6px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+.watch-line.is-aside {
+  color: var(--bone-2);
+  font-style: italic;
 }
 
 @keyframes tr-slide {

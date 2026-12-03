@@ -29,10 +29,17 @@ export interface TrailModel {
   who?: number;
   /** Something just happened: its stamp drops in over them. `at`: when, epoch ms; `ms`: how long it stays. */
   stamp?: { kind: string; title: string; at: number; ms: number };
+  /**
+   * Easing into a stop or out of one (3.28.2; Aviel: "they stop all of a sudden ... very abrupt"): still walking,
+   * and the screen brings everything that moves down to a halt, or up from one (`components/RunWatch.tsx`).
+   */
+  pace?: 'slowing' | 'starting';
 }
 
 /** How fast the ground goes by, walking, in stage units a second; a crew riding goes faster. */
 export const TRAIL_PACE = 26;
+/** The place behind them goes by slower than the ground at their feet, as far things do (3.28.2). */
+export const FAR_PACE = 0.3;
 const RIDE_PACE = 70;
 /** Where they walk: the feet of the one in front, and the gap between them. */
 const FEET = 214;
@@ -82,6 +89,8 @@ function walkers(model: TrailModel): string {
     const c = model.crew[i]!;
     const x = startX - i * GAP;
     const back = model.doing === 'look' && model.who === i;
+    // Whoever looks back wonders what's there: a mark over their head while they do (3.28.2).
+    if (back) out += wonder(x, FEET);
     // Out of step with each other: each has a stride of their own.
     const step = `style="animation-delay:-${((hash(`step:${c.key}`) % 700) / 1000).toFixed(2)}s"`;
     const body = personSvg(crewBody(c.look, c.weapon), pose(i)).replace(/class="tr-leg /g, `${step} class="tr-leg `).replace(/class="tr-bob"/g, `${step} class="tr-bob"`);
@@ -93,6 +102,18 @@ function walkers(model: TrailModel): string {
     out += `<g transform="translate(${n(x)} ${FEET + 4}) scale(2)" class="tr-ride">${vehicle(r.defId, r.id, 0, 0, false, r.riders)}</g>`;
   });
   return out;
+}
+
+/** A thought over someone's head: a little cloud with a question in it, popping up. */
+function wonder(x: number, feet: number): string {
+  const y = feet - 92;
+  return (
+    `<g class="tr-wonder" transform="translate(${n(x)} ${n(y)})">` +
+    `<circle cx="10" cy="20" r="2" fill="#f3ecdc" stroke="${INK}" stroke-width="1"/>` +
+    `<rect x="4" y="-8" width="22" height="20" rx="9" fill="#f3ecdc" stroke="${INK}" stroke-width="1.4"/>` +
+    `<text x="15" y="7" text-anchor="middle" font-size="15" font-weight="700" fill="${INK}">?</text>` +
+    '</g>'
+  );
 }
 
 /** A stamp for what just happened, dropped in over them, with its name on a slip of paper. */
@@ -109,16 +130,24 @@ function stamp(s: NonNullable<TrailModel['stamp']>, clock: number): string {
 
 const escapeXml = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/** The crew out there, watched (§7.17). */
-export function trailSvg(model: TrailModel, clock = 0): string {
+/**
+ * The crew out there, watched (§7.17). `ground`: the clock the ground and the place go by on, behind `clock` by however
+ * long they've stood still (3.28.2); a stamp keeps to `clock`.
+ */
+export function trailSvg(model: TrailModel, clock = 0, ground = clock): string {
   const moving = model.doing === 'walk';
   const pace = (model.rides?.length ?? 0) > 0 && model.crew.length === 0 ? RIDE_PACE : TRAIL_PACE;
   const period = STAGE_W / pace;
-  const slide = `style="animation-duration:${n(period)}s;animation-delay:-${n((clock / 1000) % period)}s"`;
+  const slide = `style="animation-duration:${n(period)}s;animation-delay:-${n((ground / 1000) % period)}s"`;
+  // The place itself drifts by behind them (Aviel, 2026-12-03: "the background doesn't move at all"): the backdrop
+  // and its mirror side by side, so the two meet without a seam, going by slower than the ground.
+  const farPeriod = (STAGE_W * 2) / (pace * FAR_PACE);
+  const drift = `style="animation-duration:${n(farPeriod)}s;animation-delay:-${n((ground / 1000) % farPeriod)}s"`;
+  const back = backdropSvg(model.place);
   const bits = groundBits(model.place);
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${STAGE_W} ${STAGE_H}" class="trail${moving ? '' : ' is-still'}" role="img" aria-label="The crew out there">` +
-    backdropSvg(model.place) +
+    `<g class="tr-far" ${drift}>${back}<g transform="translate(${STAGE_W * 2 - 1} 0) scale(-1 1)">${back}</g></g>` +
     // A path worn into the ground where they walk.
     rect(0, FEET - 10, STAGE_W, 18, '#00000014', 'stroke="none"') +
     `<g class="tr-ground" ${slide}>${bits}<g transform="translate(${STAGE_W} 0)">${bits}</g></g>` +

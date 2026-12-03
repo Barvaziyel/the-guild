@@ -10,6 +10,20 @@ import { BattleStage } from './BattleStage.tsx';
  * happens to them while the screen is open, it plays out. `opened`: when the screen was opened; nothing from before
  * it plays again.
  */
+/** How long a stop or a start takes on screen. */
+const RAMP_MS = 900;
+
+/**
+ * How much less ground went by over `ms` of a stop or a start than at walking pace. The speed eases out: a stop's is
+ * (1 - k)² of walking, a start's 1 - (1 - k)², for k from 0 to 1 over the ramp; after it, a stop stays stopped.
+ */
+function rampLag(kind: 'slowing' | 'starting', ms: number): number {
+  const k = Math.min(1, ms / RAMP_MS);
+  const slowed = (RAMP_MS * (1 - (1 - k) ** 3)) / 3;
+  if (kind === 'slowing') return ms - slowed;
+  return Math.min(ms, RAMP_MS) - (k * RAMP_MS - slowed);
+}
+
 export function RunWatch({ state, run, now, opened }: { state: GameState; run: Run; now: number; opened: number }) {
   const w = watching(state, run, now, opened);
   const { sound } = useServices();
@@ -33,8 +47,46 @@ export function RunWatch({ state, run, now, opened }: { state: GameState; run: R
   }, [walking, sound]);
 
   const key = JSON.stringify(w.trail);
+  // How far behind the clock the ground has fallen, for every stop while watched, so a drawing made again picks up
+  // where the last left it, not where it would be had they never stopped.
+  const drift = useRef<{ lag: number; since?: number; ramp?: { kind: 'slowing' | 'starting'; at: number } }>({ lag: 0 });
   // Drawn again only when what it shows changes, so what moves keeps moving; timed by the clock it's drawn at.
-  const svg = useMemo(() => trailSvg(w.trail, Date.now()), [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const svg = useMemo(() => {
+    const now = Date.now();
+    const d = drift.current;
+    if (d.ramp) d.lag += rampLag(d.ramp.kind, now - d.ramp.at);
+    d.ramp = w.trail.pace ? { kind: w.trail.pace, at: now } : undefined;
+    const still = w.trail.doing !== 'walk';
+    if (still && d.since === undefined) d.since = now;
+    if (!still && d.since !== undefined) {
+      d.lag += now - d.since;
+      d.since = undefined;
+    }
+    return trailSvg(w.trail, now, (d.since ?? now) - d.lag);
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Coming to a stop, or setting off again (3.28.2): everything that moves (the ground, the place, their legs)
+  // slows to a halt, or picks up from one, instead of freezing or jumping.
+  const box = useRef<HTMLDivElement>(null);
+  const pace = w.trail.pace;
+  useEffect(() => {
+    const el = box.current;
+    if (!el || !pace || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const moving = el.getAnimations({ subtree: true }).filter((a) => !(a.effect instanceof KeyframeEffect && (a.effect.target as Element | null)?.closest('.tr-stamp, .tr-wonder')));
+    const from = pace === 'slowing' ? 1 : 0;
+    const to = pace === 'slowing' ? 0.0001 : 1;
+    const start = performance.now();
+    let frame = 0;
+    const tick = (t: number): void => {
+      const k = Math.min(1, (t - start) / RAMP_MS);
+      const eased = 1 - (1 - k) * (1 - k);
+      for (const a of moving) a.playbackRate = from + (to - from) * eased;
+      if (k < 1) frame = requestAnimationFrame(tick);
+    };
+    for (const a of moving) a.playbackRate = from || 0.0001;
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [svg, pace]);
 
   // The line under the scene: what's happening now, or, quieter, the last thing that did.
   const last = w.moment ? undefined : lastLine(run, now, opened);
@@ -44,11 +96,15 @@ export function RunWatch({ state, run, now, opened }: { state: GameState; run: R
         <FightMoment key={w.fight.index} state={state} run={run} now={now} moment={w.fight} />
       ) : (
         <>
-          <div className="trail-svg" dangerouslySetInnerHTML={{ __html: svg }} />
+          <div ref={box} className="trail-svg" dangerouslySetInnerHTML={{ __html: svg }} />
           <figcaption className="watch-caption" aria-live="polite">
             {w.moment ? (
               <p key={`${w.moment.index}:${momentLine(w.moment, now)}`} className="watch-line">
                 {momentLine(w.moment, now)}
+              </p>
+            ) : w.aside ? (
+              <p key={w.aside} className="watch-line is-aside">
+                {w.aside}
               </p>
             ) : (
               last && <p className="watch-line is-past">{last}</p>

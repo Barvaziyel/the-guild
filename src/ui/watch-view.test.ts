@@ -3,7 +3,7 @@ import { describe, test } from 'node:test';
 import { Rng, startRun, type GameState, type Run } from '../engine/index.ts';
 import { T0, openGame, testPlan } from '../engine/test-utils.ts';
 import { trailSvg } from '../scene/index.ts';
-import { FIGHT_LEAD_MS, LINE_MS, LITTLE_WINDOW_MS, lastLine, littleThing, momentCues, momentLength, momentLine, momentNow, trailMarks, watching } from './watch-view.ts';
+import { FIGHT_LEAD_MS, LINE_MS, LITTLE_WINDOW_MS, SETTLE_MS, lastLine, littleLine, littleThing, momentCues, momentLength, momentLine, momentNow, trailMarks, watching } from './watch-view.ts';
 
 /** A crew out on a run with a fight on it (and something before it). */
 function outWith(kind: 'combat' | 'scavenge', seed: string): { state: GameState; run: Run; k: number } {
@@ -103,5 +103,75 @@ describe('watching a run (§7.17, 3.20.0)', () => {
     assert.match(stamped, /class="trail is-still"/);
     assert.match(stamped, /class="tr-stamp"/);
     assert.match(trailSvg({ ...walk.trail, doing: 'rest' }, T0), /translate\(0 10\)/, 'down on one knee');
+  });
+
+  test('a little thing: they slow to a stop, it says what it is, then they set off again (3.28.2)', () => {
+    const { state, run } = outWith('scavenge', 'w-ease');
+    let little;
+    for (let t = 0; t < 40 * LITTLE_WINDOW_MS && !little; t += 1000) {
+      const l = littleThing(run, run.departAt + t, run.plan.crew.length);
+      if (l && run.departAt + t === Math.ceil(l.from / 1000) * 1000 && l.to + SETTLE_MS < run.returnAt) little = l;
+      else if (l) little = l;
+    }
+    assert.ok(little, 'a little thing on the way');
+    const watch = (at: number) => watching(state, run, at, run.departAt);
+    const slowing = watch(little.from + 100);
+    assert.equal(slowing.trail.doing, 'walk');
+    assert.equal(slowing.trail.pace, 'slowing');
+    assert.ok(slowing.aside, 'said while they stop');
+    const doing = watch(little.from + SETTLE_MS + 100);
+    if (little.from + SETTLE_MS + 100 < little.to && !doing.moment) {
+      assert.equal(doing.trail.doing, little.doing);
+      assert.equal(doing.aside, slowing.aside);
+    }
+    const starting = watch(little.to + 100);
+    if (!starting.moment) {
+      assert.equal(starting.trail.doing, 'walk');
+      assert.equal(starting.trail.pace, 'starting');
+      assert.equal(starting.aside, undefined);
+    }
+    assert.equal(watch(little.to + SETTLE_MS + 100).trail.pace, undefined);
+  });
+
+  test('each little thing says who and what, solo or crew, the same every time', () => {
+    const crew = [
+      { first: 'Indy', female: false },
+      { first: 'Vera', female: true },
+    ];
+    assert.match(littleLine({ doing: 'look', from: 0, to: 4000, who: 1 }, crew), /^Vera /);
+    assert.match(littleLine({ doing: 'point', from: 0, to: 3500, who: 0 }, crew), /^Indy /);
+    assert.equal(littleLine({ doing: 'rest', from: 5000, to: 13000, who: 0 }, crew), littleLine({ doing: 'rest', from: 5000, to: 13000, who: 0 }, crew));
+    const solo = littleLine({ doing: 'rest', from: 1000, to: 9000, who: 0 }, [{ first: 'Vera', female: true }]);
+    assert.match(solo, /^Vera /);
+    assert.doesNotMatch(solo, /\b(They|they|the others)\b/);
+  });
+
+  test('the place drifts by behind them, slower than the ground, from where it stood still', () => {
+    const { state, run } = outWith('scavenge', 'w-far');
+    const trail = watching(state, run, run.departAt + 1000, run.departAt).trail;
+    const svg = trailSvg({ ...trail, doing: 'walk' }, T0, T0 - 5000);
+    assert.match(svg, /class="tr-far"/);
+    assert.match(svg, /scale\(-1 1\)/, 'its mirror beside it');
+    // The ground keeps to its own clock, behind the real one by the stops.
+    assert.notEqual(svg, trailSvg({ ...trail, doing: 'walk' }, T0, T0));
+    const look = trailSvg({ ...trail, doing: 'look', who: 1 }, T0);
+    if (trail.crew.length > 1) assert.match(look, /class="tr-wonder"/);
+  });
+
+  test('a fight the crew called home about is one mark on the trail, not two', () => {
+    for (let i = 0; i < 300; i++) {
+      const state = openGame(`w-led-${i % 5}`);
+      state.rng = new Rng(`w-led-${i}`).getState();
+      const place = ['kessler_farm', 'maple_street', 'rail_yard', 'old_metro'][i % 4]!;
+      const run = startRun(state, { ...testPlan(state, place, { job: 'hunt', approach: 'aggressive' }), lead: true }, T0);
+      const stop = run.lead?.fights[0];
+      if (!stop) continue;
+      const marks = trailMarks(run, run.returnAt);
+      const kinds = run.beats.filter((b, j) => b.kind !== 'depart' && b.kind !== 'return' && !run.lead!.fights.some((f) => f.fromBeat === j));
+      assert.equal(marks.length, kinds.length);
+      assert.equal(marks.length, run.beats.filter((b) => b.kind !== 'depart' && b.kind !== 'return').length - run.lead!.fights.length);
+      return;
+    }
+    assert.fail('no led run');
   });
 });

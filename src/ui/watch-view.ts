@@ -78,8 +78,8 @@ const LITTLE: { doing: Little['doing']; ms: number; weight: number }[] = [
   { doing: 'rest', ms: 8000, weight: 2 },
 ];
 
-/** The little thing under way at `now`, if any: seeded by the run and the window, the same every time it's looked at. */
-export function littleThing(run: Run, now: number, crew: number): Little | undefined {
+/** The little thing of the window `now` falls in, under way or not: seeded by the run and the window. */
+function littleOfWindow(run: Run, now: number, crew: number): Little | undefined {
   if (crew === 0) return undefined;
   const since = now - run.departAt;
   const w = Math.floor(since / LITTLE_WINDOW_MS);
@@ -90,7 +90,47 @@ export function littleThing(run: Run, now: number, crew: number): Little | undef
   const who = kind.doing === 'point' ? 0 : rng.int(0, crew - 1);
   // Nobody stops to look back alone: one of two or more.
   if (kind.doing === 'look' && crew < 2) return undefined;
-  return now >= start && now < start + kind.ms ? { doing: kind.doing, from: start, to: start + kind.ms, who } : undefined;
+  return { doing: kind.doing, from: start, to: start + kind.ms, who };
+}
+
+/** The little thing under way at `now`, if any: seeded by the run and the window, the same every time it's looked at. */
+export function littleThing(run: Run, now: number, crew: number): Little | undefined {
+  const l = littleOfWindow(run, now, crew);
+  return l && now >= l.from && now < l.to ? l : undefined;
+}
+
+/**
+ * How long they take to come to a stop, and to get going again (3.28.2; Aviel: "they stop all of a sudden ... very
+ * abrupt"). A little thing starts with them slowing to a halt and ends with them setting off; the screen eases what
+ * moves down and up over it. It's a little longer than the screen's clock ticks, so a tick always falls in it.
+ */
+export const SETTLE_MS = 1300;
+
+/** Who's doing a little thing, and what, in a line under the scene, so it's clear what's going on. */
+const LITTLE_LINES: Record<Little['doing'], { crew: string[]; solo: string[] }> = {
+  look: {
+    crew: ['{name} stops and looks back the way they came.', '{name} hears something behind them and turns.', '{name} looks back. Nothing there, this time.'],
+    solo: ['{name} stops and looks back the way {they} came.'],
+  },
+  point: {
+    crew: ['{name} points the way on.', '{name} has spotted a better way through.', '{name} stops and points: that way.'],
+    solo: ['{name} stops, looks around, and picks a way on.'],
+  },
+  rest: {
+    crew: ['They stop for a drink and a breather.', 'A rest in the shade, packs off for a minute.', 'They crouch down and catch their breath.'],
+    solo: ['{name} crouches down for a drink and a breather.', '{name} stops to catch {their} breath.'],
+  },
+};
+
+/** The line for a little thing, the same whenever it's looked at. */
+export function littleLine(l: Little, names: readonly { first: string; female: boolean }[]): string {
+  const pool = LITTLE_LINES[l.doing][names.length === 1 ? 'solo' : 'crew'];
+  const line = pool[Math.floor(l.from / 1000) % pool.length]!;
+  const who = names[l.who] ?? names[0];
+  return line
+    .replace('{name}', who?.first ?? 'One of them')
+    .replace('{they}', who?.female ? 'she' : 'he')
+    .replace('{their}', who?.female ? 'her' : 'his');
 }
 
 /** Who is still walking at `now`: the crew, less anyone who died in a beat already watched or gone by. */
@@ -111,6 +151,8 @@ export interface Watching {
   /** Something other than a fight happening now: it shakes them, for a hazard. */
   moment?: Moment;
   shake: boolean;
+  /** A little thing under way, said in a line under the scene (3.28.2). */
+  aside?: string;
 }
 
 /** What the run screen shows of a crew out there at `now`, opened at `opened`. */
@@ -139,13 +181,24 @@ export function watching(state: GameState, run: Run, now: number, opened: number
   const place = run.plan.job === 'haven' ? 'road' : run.plan.locationId;
   // Stopped: on the radio, at a fight waiting for the player, or back at the gate by now.
   const stopped = radioWaiting(run, now) !== undefined || ledFightNow(run, now) !== undefined || heldAt(run, now) !== undefined || now >= dueBack(run, now);
-  const little = moment || stopped ? undefined : littleThing(run, now, crew.length);
+  // A little thing: slowing to a halt first, then doing it, then setting off again (3.28.2).
+  const l = moment || stopped ? undefined : littleOfWindow(run, now, crew.length);
+  const phase = !l || now < l.from || now >= l.to + SETTLE_MS ? undefined : now < l.from + SETTLE_MS ? 'slowing' : now < l.to ? 'doing' : 'starting';
+  const little = phase === 'doing' ? l : undefined;
+  // Setting off again after something happened to them.
+  const after = !moment && !stopped && !phase ? justAfter(run, now, opened) : false;
+  const pace: TrailModel['pace'] = phase === 'slowing' ? 'slowing' : phase === 'starting' || after ? 'starting' : undefined;
   const doing: TrailDoing = moment || stopped ? 'still' : (little?.doing ?? 'walk');
+  const names = crew.map((c) => {
+    const s = state.survivors.find((x) => x.id === c.key) ?? run.result.crew.find((x) => x.id === c.key);
+    return { first: s?.firstName ?? 'One of them', female: s?.pronouns === 'she' };
+  });
   const trail: TrailModel = {
     place,
     crew,
     ...(rides.length > 0 ? { rides } : {}),
     doing,
+    ...(pace ? { pace } : {}),
     ...(little?.doing === 'look' ? { who: little.who } : {}),
     ...(moment && !moment.beat.fight ? { stamp: { kind: moment.beat.kind, title: moment.beat.title, at: moment.at, ms: moment.until - moment.at } } : {}),
   };
@@ -153,7 +206,14 @@ export function watching(state: GameState, run: Run, now: number, opened: number
     trail,
     ...(moment?.beat.fight ? { fight: moment } : moment ? { moment } : {}),
     shake: moment !== undefined && !moment.beat.fight && moment.beat.kind === 'hazard',
+    ...(l && (phase === 'slowing' || phase === 'doing') && crew.length > 0 ? { aside: littleLine(l, names) } : {}),
   };
+}
+
+/** Whether something that happened to them (not a fight) ended just now: they set off again from it. */
+function justAfter(run: Run, now: number, opened: number): boolean {
+  const m = momentNow(run, now - SETTLE_MS, opened);
+  return m !== undefined && !m.beat.fight && m.until <= now;
 }
 
 /** The last thing that happened, quietly under the scene while they walk on: its first line. */
@@ -188,7 +248,10 @@ export interface TrailMark {
 export function trailMarks(run: Run, now: number, playing?: Beat): TrailMark[] {
   const span = Math.max(1, dueBack(run, now) - run.departAt);
   const seen = new Set(visibleBeats(run, now).filter((b) => b !== playing));
+  // A fight the crew called home about goes on in a beat of its own once orders come ("Under orders"): one fight,
+  // one mark (3.28.2; Aviel: "It shows two swords in the timeline but there was one fight").
+  const ordered = new Set((run.lead?.fights ?? []).map((f) => f.fromBeat));
   return run.beats
-    .filter((b) => b.kind !== 'depart' && b.kind !== 'return')
+    .filter((b, i) => b.kind !== 'depart' && b.kind !== 'return' && !ordered.has(i))
     .map((b) => ({ at: Math.min(1, b.at / span), ...(seen.has(b) ? { kind: b.kind, title: b.title } : {}) }));
 }
