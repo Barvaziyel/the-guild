@@ -518,7 +518,7 @@ function BugReport({ state, now, day }: Props) {
   };
 
   return (
-    <div className="panel">
+    <div className="panel bug-report">
       <h3 className="panel-title">Bug report</h3>
       <label className="field">
         What happened?
