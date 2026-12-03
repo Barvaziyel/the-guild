@@ -651,8 +651,15 @@ export const NEED_BAR = [5, 6, 7] as const;
 export const NEED_TOOL = 2;
 /** Two who are each this much short of the bar cover a heavy door or a load between them. */
 export const NEED_TOGETHER = 1;
-/** An aggressive crew's go at a need nobody covers: this, plus the danger where they are (the place's, one more a level down), less one. */
-export const NEED_TRY_DC = 10;
+/**
+ * Getting past a need is a roll even with the right people (3.30.0; Aviel: "even if you have the right person, the right
+ * tool, there's still a roll ... it's gotta be not easy to get in"): this, one more a level down, on a d10 and the stat.
+ * Someone just good enough gets in a bit more than half the time; better, more often. A tool, two together, or a trait or
+ * gear that does it takes NEED_TOOL off, or puts them a point past the bar.
+ */
+export const PART_DC = 10;
+/** An aggressive crew's go at a need nobody covers: this, one more a level down. Mostly it doesn't work. */
+export const NEED_TRY_DC = 12;
 /**
  * What a part holds (3.30.0: got into once, so it's worth it, 3 or 4 runs' worth): this many supplies, NEED_FIND_PER_DANGER
  * more for each point of danger above 1 (a level down is a point more), made richer like any find. And a piece of gear, prime.

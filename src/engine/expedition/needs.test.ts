@@ -198,18 +198,53 @@ function runAt(seed: string, locationId: string, opts: { depth?: number; cover?:
 }
 
 describe('the best part on a run (3.13.0)', () => {
-  test('a crew that covers it gets in and brings out what it holds, instead of its first search', () => {
+  test('a crew that covers it has a go, gets in more often than not, and brings out what it holds, instead of its first search', () => {
     let checked = 0;
-    for (let i = 0; i < 20; i++) {
+    let won = 0;
+    for (let i = 0; i < 60; i++) {
       const { part, sim } = runAt(`in-${i}`, 'maple_street', { depth: 2, cover: true });
       const beat = sim.beats.find((b) => b.title === part.title);
       if (!beat) continue;
       checked++;
+      assert.deepEqual(sim.result.parts, [2]);
+      const go = beat.lines.find((l) => l.check);
+      assert.ok(go, 'a roll, even for the right person');
+      if (!go.check!.success) {
+        assert.ok(!beat.lines.some((l) => part.inside.includes(l.text)), 'not in');
+        assert.equal(sim.result.opened, undefined, 'it waits for the next run');
+        continue;
+      }
+      won++;
       assert.ok(beat.lines.some((l) => part.inside.includes(l.text)), beat.lines.map((l) => l.text).join(' / '));
       assert.ok(beat.lines.some((l) => l.tone === 'good' && /come away with|take/.test(l.text)));
-      assert.deepEqual(sim.result.parts, [2]);
+      assert.deepEqual(sim.result.opened, [2]);
     }
-    assert.ok(checked >= 15, `${checked} runs came to the gun safe`);
+    assert.ok(checked >= 45, `${checked} runs came to the gun safe`);
+    assert.ok(won > checked * 0.4 && won < checked * 0.85, `in ${won} of ${checked}: not a sure thing`);
+  });
+
+  test('the better at it, the likelier in; without anyone who covers it, a long shot', () => {
+    const share = (stat: number, approach: 'sneaky' | 'aggressive' = 'sneaky'): number => {
+      let came = 0;
+      let won = 0;
+      for (let i = 0; i < 200; i++) {
+        const state = plain(`odds-${stat}-${i}`);
+        for (const s of state.survivors) s.stats.wits = 2;
+        state.survivors[0]!.stats.wits = stat;
+        learnParts(state, 'rail_yard', [1]);
+        const sim = simulateRun(state, testPlan(state, 'rail_yard', { approach }, 2), `odds-${stat}-${i}`, T0);
+        if (!sim.beats.some((b) => b.title === partAt('rail_yard', 1)!.title)) continue;
+        came++;
+        if (sim.result.opened) won++;
+      }
+      return won / came;
+    };
+    const atBar = share(NEED_BAR[0]);
+    const good = share(NEED_BAR[0] + 3);
+    const forced = share(NEED_BAR[0] - 2, 'aggressive');
+    assert.ok(atBar > 0.45 && atBar < 0.8, `just good enough: ${atBar}`);
+    assert.ok(good > atBar + 0.15, `better: ${good}`);
+    assert.ok(forced < 0.3, `forced: ${forced}`);
   });
 
   test('with nobody to cover it, a sneaky crew leaves it, and that stretch brings nothing', () => {
@@ -247,14 +282,14 @@ describe('the best part on a run (3.13.0)', () => {
 
   test('a hidden trait that gets them in shows itself', () => {
     let checked = 0;
-    for (let i = 0; i < 20 && checked < 5; i++) {
+    for (let i = 0; i < 40 && checked < 5; i++) {
       const state = plain(`hidden-${i}`);
       state.survivors[0]!.traits = [{ id: 'tinkerer', gainedDay: 1, hidden: true }];
       learnParts(state, 'water_plant', [1]);
       const plan = testPlan(state, 'water_plant', { approach: 'sneaky' }, 2);
       const sim = simulateRun(state, plan, `hidden-${i}`, T0);
       const beat = sim.beats.find((b) => b.title === partAt('water_plant', 1)!.title);
-      if (!beat) continue;
+      if (!beat || !sim.result.opened) continue;
       checked++;
       assert.ok(beat.lines.some((l) => /is Tinkerer/.test(l.text)));
       assert.ok(!sim.result.crew[0]!.traits.find((t) => t.id === 'tinkerer')!.hidden);
@@ -284,9 +319,8 @@ describe('the best part on a run (3.13.0)', () => {
       state.survivors[0]!.stats.wits = NEED_BAR[0];
       state.locations.rail_yard!.explored = 5;
       const run = startRun(state, testPlan(state, 'rail_yard', { approach: 'sneaky' }, 2), T0);
-      if (!run.result.parts) continue;
+      if (!run.result.parts || !run.result.opened) continue;
       assert.equal(knowsPart(state, 'rail_yard', 1), false);
-      assert.deepEqual(run.result.opened, [1], 'Wits enough: in');
       completeRun(state, run.id, run.returnAt);
       assert.equal(knowsPart(state, 'rail_yard', 1), true);
       assert.equal(partOpened(state, 'rail_yard', 1), true);
@@ -317,14 +351,14 @@ describe('the best part on a run (3.13.0)', () => {
 
   test('in, there’s a prime piece of gear every time', () => {
     let checked = 0;
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 30; i++) {
       const { part, sim } = runAt(`prime-${i}`, 'rail_yard', { cover: true });
       if (!sim.result.opened) continue;
       checked++;
       const found = sim.result.items.filter((it) => it.quality === 'prime' && (part.gearFrom ?? []).includes(it.defId));
       assert.ok(found.length >= 1, sim.result.items.map((it) => `${it.defId} ${it.quality}`).join(', '));
     }
-    assert.ok(checked >= 7, `${checked} got in`);
+    assert.ok(checked >= 10, `${checked} got in`);
   });
 
   test('a crew that covers it brings home more, many runs over', () => {

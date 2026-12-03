@@ -1,10 +1,11 @@
 /**
- * A place's best part on a run (§7.16, 3.13.0): a scavenging crew goes for it instead of its first
- * search, and gets in if someone covers each of its needs. With nobody who does, an aggressive crew has a
- * go anyway; any other leaves it, and that stretch brings nothing.
+ * A place's best part on a run (§7.16, 3.13.0): a scavenging crew goes for it instead of its first search, and someone
+ * who covers each of its needs has a go at it: a roll, and a good chance (3.30.0). With nobody who covers one, an
+ * aggressive crew has a go anyway, against the odds; any other leaves it, and that stretch brings nothing. A go that
+ * doesn't work costs what it costs, and the part waits for the next run.
  */
 import { NEEDS, PART_HAUL, getTrait, type NeedDef, type PartDef } from '../content/index.ts';
-import { NEED_CARGO, NEED_FIND, NEED_FIND_PER_DANGER, NEED_TRY_DC } from '../constants.ts';
+import { NEED_BAR, NEED_CARGO, NEED_FIND, NEED_FIND_PER_DANGER, NEED_TOOL, NEED_TRY_DC, PART_DC } from '../constants.ts';
 import { coverNeed, gearCalled, type NeedCover } from '../needs.ts';
 import { revealTrait } from '../traits.ts';
 import { RESOURCE_IDS, type CheckInfo, type ResourceId } from '../types.ts';
@@ -42,8 +43,15 @@ export function partBeat(sim: Sim, part: PartDef, level: number): void {
       { vehicle: ride !== undefined, hidden: true },
     );
     if (cover) {
-      finder = covered(sim, def, cover, crew, { ...vars, ...(ride ? { ride } : {}) }, level);
-      continue;
+      const a = crew.find((m) => m.s.id === cover.by)!;
+      const result = check(sim, a, def.stat, partDc(sim, a, def, cover, level), def.contexts);
+      if (result.success) {
+        finder = covered(sim, def, cover, crew, { ...vars, ...(ride ? { ride } : {}) }, result.info);
+        continue;
+      }
+      say(sim, fmt(sim.rng.pick(def.tries), { a }, vars));
+      failed(sim, def, a, vars, result.info);
+      return;
     }
     if (sim.plan.approach !== 'aggressive') {
       say(sim, flavor(sim, def.skip, {}, vars));
@@ -51,7 +59,7 @@ export function partBeat(sim: Sim, part: PartDef, level: number): void {
     }
     const a = bestBy(crew, (m) => simBonus(sim, m, def.stat, def.contexts))!;
     say(sim, fmt(sim.rng.pick(def.tries), { a }, vars));
-    const result = check(sim, a, def.stat, NEED_TRY_DC + sim.loc.danger - 1, def.contexts);
+    const result = check(sim, a, def.stat, NEED_TRY_DC + level - 1, def.contexts);
     if (result.success) {
       say(sim, fmt(sim.rng.pick(def.won), { a }, vars), { check: result.info });
       finder = a;
@@ -64,41 +72,48 @@ export function partBeat(sim: Sim, part: PartDef, level: number): void {
   (sim.opened ??= []).push(level);
 }
 
-/** Someone covers it: say how, let a hidden trait that did it show, and give them the practice. */
-function covered(sim: Sim, def: NeedDef, cover: NeedCover, crew: readonly Member[], vars: Record<string, string>, level: number): Member {
+/**
+ * How hard someone who covers a need finds it: PART_DC, a point more a level down, less NEED_TOOL with a tool or a second
+ * pair of hands; a trait, gear or a vehicle that does it puts them a point past the bar, however good they are.
+ */
+function partDc(sim: Sim, a: Member, def: NeedDef, cover: NeedCover, level: number): number {
+  const dc = PART_DC + level - 1;
+  if (cover.how === 'stat') return dc;
+  if (cover.how === 'tool' || cover.how === 'together') return dc - NEED_TOOL;
+  return dc - Math.max(0, NEED_BAR[level - 1]! + 1 - simBonus(sim, a, def.stat, def.contexts));
+}
+
+/** Someone covers it and their go worked: say how, and let a hidden trait that did it show. The roll was their practice. */
+function covered(sim: Sim, def: NeedDef, cover: NeedCover, crew: readonly Member[], vars: Record<string, string>, info: CheckInfo): Member {
   const a = crew.find((m) => m.s.id === cover.by)!;
   const b = cover.with ? crew.find((m) => m.s.id === cover.with) : undefined;
   const lines = def.covered;
   const withTool = cover.item ? { ...vars, tool: gearCalled(cover.item) } : vars;
   switch (cover.how) {
     case 'trait':
-      say(sim, fmt(sim.rng.pick(lines.trait ?? lines.stat), { a }, vars), { tone: 'good' });
+      say(sim, fmt(sim.rng.pick(lines.trait ?? lines.stat), { a }, vars), { tone: 'good', check: info });
       if (a.s.traits.some((t) => t.id === cover.trait && t.hidden)) {
         revealTrait(a.s, cover.trait!, simDay(sim));
         say(sim, `So that is how it is: ${a.s.firstName} is ${getTrait(cover.trait!).name}.`);
       }
       break;
     case 'gear':
-      say(sim, fmt(sim.rng.pick(lines.gear ?? lines.stat), { a }, withTool), { tone: 'good' });
+      say(sim, fmt(sim.rng.pick(lines.gear ?? lines.stat), { a }, withTool), { tone: 'good', check: info });
       break;
     case 'tool':
-      say(sim, fmt(sim.rng.pick(lines.tool ?? lines.stat), { a }, withTool), { tone: 'good' });
+      say(sim, fmt(sim.rng.pick(lines.tool ?? lines.stat), { a }, withTool), { tone: 'good', check: info });
       break;
     case 'together':
-      say(sim, fmt(sim.rng.pick(lines.together ?? lines.stat), { a, b: b! }, vars), { tone: 'good' });
+      say(sim, fmt(sim.rng.pick(lines.together ?? lines.stat), { a, b: b! }, vars), { tone: 'good', check: info });
       break;
     case 'vehicle':
-      say(sim, flavor(sim, lines.vehicle!, { a }, vars), { tone: 'good' });
+      say(sim, flavor(sim, lines.vehicle!, { a }, vars), { tone: 'good', check: info });
       break;
     case 'stat':
-      say(sim, fmt(sim.rng.pick(lines.stat), { a }, vars), { tone: 'good' });
+      say(sim, fmt(sim.rng.pick(lines.stat), { a }, vars), { tone: 'good', check: info });
       break;
   }
-  // Doing it is practice, as a check would be.
-  if (cover.how === 'stat' || cover.how === 'tool' || cover.how === 'together') {
-    practice(sim, a, def.stat, NEED_TRY_DC + level - 1);
-    if (b) practice(sim, b, def.stat, NEED_TRY_DC + level - 1);
-  }
+  if (b) practice(sim, b, def.stat, info.dc);
   return a;
 }
 
