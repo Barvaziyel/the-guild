@@ -9886,3 +9886,84 @@ button.camp-offer {
 .is-lighter .map-season-fall {
   display: none;
 }
+
+/* ---------------------------------------------------------------- before you start (3.28.1) */
+
+.start-card {
+  text-align: left;
+}
+
+.start-card .opened-title {
+  text-align: center;
+}
+
+.start-rows {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.75rem 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.start-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.75rem;
+  border: 1.5px solid rgb(43 36 32 / 0.25);
+  border-radius: 6px;
+  animation: tip-drop 460ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.start-glyph {
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--rust);
+}
+
+.start-text {
+  display: grid;
+}
+
+.start-title {
+  font-weight: 700;
+}
+
+.start-line {
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+.start-on {
+  padding: 0 0.5rem;
+  border: 2px solid var(--rust);
+  color: var(--rust);
+  font-family: var(--stencil);
+  font-weight: 700;
+  transform: rotate(-4deg);
+  animation: tip-stamp 320ms cubic-bezier(0.3, 1.8, 0.5, 1) both;
+}
+
+.start-code {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.25rem;
+  justify-items: center;
+  padding-top: 0.25rem;
+  animation: cloud-stamp 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.start-note {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .start-row,
+  .start-on,
+  .start-code {
+    animation: none;
+  }
+}

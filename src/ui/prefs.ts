@@ -22,6 +22,8 @@ export interface Prefs {
   tipsSeen?: string[];
   /** Tips at all: "No more tips" turns them off; Settings turns them back on. */
   tips: boolean;
+  /** The card before a new Depot's tour, notices and cloud save, has been shown on this phone (3.28.1). */
+  startAsked: boolean;
   /** Sound at all (3.1.0), and how loud each part is, 0–1. */
   sound: boolean;
   musicVolume: number;
@@ -44,6 +46,7 @@ const DEFAULT_PREFS: Prefs = {
   devTools: false,
   tour: null,
   tips: true,
+  startAsked: false,
   sound: true,
   musicVolume: 0.6,
   effectsVolume: 0.8,

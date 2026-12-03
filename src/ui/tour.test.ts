@@ -113,7 +113,7 @@ describe('tour', () => {
   test('the parts run from the Depot to what comes later, and the text matches the game (2.8.2)', () => {
     assert.deepEqual(TOUR_PARTS.map((p) => p.title), ['The Depot', 'Supplies and food', 'Your people', 'Runs', 'Building']);
     const part = (id: string) => tourStep(id)!.part;
-    assert.equal(part('notices'), 'depot');
+    assert.equal(part('notices'), 'tip', 'asked before the tour instead (3.28.1)');
     assert.equal(part('corners'), 'tip');
     const state = openGame('tour-text');
     const text = (id: string) => tourStep(id)!.text(state);
@@ -183,7 +183,7 @@ describe('tour', () => {
   test('the card says where in the tour you are', () => {
     const state = openGame('tour-card');
     const first = tourCard(state, 'welcome')!;
-    assert.equal(first.where, 'The Depot: 1 of 5');
+    assert.equal(first.where, 'The Depot: 1 of 4');
     assert.equal(first.partOf, `Part 1 of ${TOUR_PARTS.length}`);
     assert.equal(first.last, false);
     assert.equal(first.lastInPart, false);

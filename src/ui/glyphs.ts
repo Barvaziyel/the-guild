@@ -59,6 +59,9 @@ export const GLYPHS = {
   unknown: 'M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.3-1.5 2.4v.5 M12 18.5v.01',
   // Systems as the story opens them (3.14.0).
   wheel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z M12 3v6 M12 15v6 M3 12h6 M15 12h6',
+  // Before the start (3.28.1): notices and a copy online.
+  bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4Z M10 20a2 2 0 0 0 4 0 M12 3v2',
+  cloud: 'M7 18a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.5 1.5A3.75 3.75 0 0 1 17.5 18Z M12 11v5 M9.5 13.5 12 11l2.5 2.5',
   radio: 'M12 10v11 M8 21h8 M9 15l3-5 3 5 M8 7a6 6 0 0 1 8 0 M5.5 4.5a9.5 9.5 0 0 1 13 0',
   tent: 'M3 20 12 4l9 16Z M12 4v16 M9 20l3-6 3 6',
   // The seasons (3.23.0).

@@ -181,8 +181,8 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'notices',
-    basic: true,
-    part: 'depot',
+    part: 'tip',
+    on: (r) => r.screen === 'settings',
     title: 'Notices',
     route: () => ({ screen: 'settings' }),
     target: 'notices',
