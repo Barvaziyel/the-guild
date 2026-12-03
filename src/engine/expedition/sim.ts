@@ -108,7 +108,7 @@ import {
 import { playOutcome, tryEvent } from './events.ts';
 import { footDuration, hungryCrew, rationsPacked, runDuration } from './plan.ts';
 import { atDepth, locationState, planDepth } from '../locations.ts';
-import { PART_JOBS, comesToPart, coverNeed, crewPerks } from '../needs.ts';
+import { PART_JOBS, comesToPart, coverNeed, crewPerks, partDanger } from '../needs.ts';
 import { happeningBeat, happeningOnRun, nestBeat, nestOnRun } from './happenings.ts';
 import { withNest } from '../happenings.ts';
 import { dayAt } from '../game.ts';
@@ -318,7 +318,7 @@ function pressOnCall(sim: Sim, slot: number, duration: number, recallAt: number 
         ? {
             part: {
               known: (sim.partsKnown ?? []).includes(level),
-              needs: part.needs.map((n) => ({ kind: n.kind, covered: coverNeed(people, n.kind, level, { vehicle: simCarries(sim) }) !== undefined })),
+              needs: part.needs.map((n) => ({ kind: n.kind, covered: coverNeed(people, n.kind, partDanger(sim.plan.locationId, level), { vehicle: simCarries(sim) }) !== undefined })),
             },
           }
         : {}),

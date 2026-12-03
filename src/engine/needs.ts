@@ -2,8 +2,8 @@
  * Places that need the right people (§7.16, 3.13.0): who covers a part's needs, which parts the guild
  * knows about, and the perks a crew's pairs bring. Shared by the planner and the run.
  */
-import { NEEDS, PERKS, getGear, getTrait, getVehicleDef, partAt, type PartDef, type PerkDef } from './content/index.ts';
-import { DEPTHS, NEED_BAR, NEED_CARGO, NEED_TOGETHER, NEED_TOOL, PART_STUMBLE } from './constants.ts';
+import { NEEDS, PERKS, getGear, getLocation, getTrait, getVehicleDef, partAt, type PartDef, type PerkDef } from './content/index.ts';
+import { NEED_BAR, NEED_CARGO, NEED_TOGETHER, NEED_TOOL, PART_STUMBLE, STAT_MAX } from './constants.ts';
 import { itemDef } from './gear.ts';
 import { ensureLocationState, exploredAt, locationState, planDepth } from './locations.ts';
 import { Rng } from './rng.ts';
@@ -13,9 +13,14 @@ import type { GameState, ItemInstance, NeedKind, RunJob, RunPlan, Survivor } fro
 /** The job that goes for a place's best part: a scavenging crew, the first time it searches. */
 export const PART_JOBS: readonly RunJob[] = ['scavenge'];
 
-/** How good at a need's stat someone has to be to cover it on a level. */
-export function needBar(level: number): number {
-  return NEED_BAR[Math.max(1, Math.min(DEPTHS, level)) - 1]!;
+/** The danger where a place's part is: the place's, a point more a level down. What getting past its needs goes by. */
+export function partDanger(locationId: string, level: number): number {
+  return getLocation(locationId).danger + Math.max(0, level - 1);
+}
+
+/** How good at a need's stat someone has to be to cover it, where the danger is this. */
+export function needBar(danger: number): number {
+  return Math.min(STAT_MAX, NEED_BAR + danger);
 }
 
 /** How a need is covered: a trait or gear for it, good enough, a tool that helps, two at once, or a vehicle. */
@@ -55,15 +60,15 @@ function bestOf<T>(list: readonly T[], score: (x: T) => number): T | undefined {
 }
 
 /**
- * Who covers a need among these people on a level, if anyone: first a trait or a piece of gear that
+ * Who covers a need among these people where the danger is this (`partDanger`), if anyone: first a trait or a piece of gear that
  * covers it whatever the stats, then whoever is good enough, then someone a little less good holding a
  * tool that helps, then two who are nearly good enough together, then a vehicle with room for a load.
  * `hidden` lets a hidden trait count (on the run, where it then shows itself; never in the planner).
  */
-export function coverNeed(people: readonly Survivor[], kind: NeedKind, level: number, opts: { vehicle?: boolean; hidden?: boolean } = {}): NeedCover | undefined {
+export function coverNeed(people: readonly Survivor[], kind: NeedKind, danger: number, opts: { vehicle?: boolean; hidden?: boolean } = {}): NeedCover | undefined {
   const def = NEEDS[kind];
   const stat = (s: Survivor): number => effectiveStat(s, def.stat);
-  const bar = needBar(level);
+  const bar = needBar(danger);
   for (const hidden of opts.hidden ? [false, true] : [false]) {
     for (const s of people) {
       const t = s.traits.find((x) => (x.hidden === true) === hidden && getTrait(x.id).hooks?.needCover?.includes(kind));
@@ -163,7 +168,7 @@ export function plannedPart(state: GameState, plan: RunPlan): { part: PartDef; l
     known: knowsPart(state, plan.locationId, level),
     opened: partOpened(state, plan.locationId, level),
     needs: part.needs.map((n) => {
-      const cover = coverNeed(people, n.kind, level, { vehicle });
+      const cover = coverNeed(people, n.kind, partDanger(plan.locationId, level), { vehicle });
       return { kind: n.kind, it: n.it ?? part.it, ...(cover ? { cover } : {}) };
     }),
   };
@@ -173,7 +178,7 @@ export function plannedPart(state: GameState, plan: RunPlan): { part: PartDef; l
 export function needsCoveredBy(s: Survivor, locationId: string, level: number): NeedKind[] {
   const part = partAt(locationId, level);
   if (!part) return [];
-  return part.needs.map((n) => n.kind).filter((k, i, all) => all.indexOf(k) === i && coverNeed([s], k, level) !== undefined);
+  return part.needs.map((n) => n.kind).filter((k, i, all) => all.indexOf(k) === i && coverNeed([s], k, partDanger(locationId, level)) !== undefined);
 }
 
 /** How a line names a piece of gear mid-sentence: "the lockpicks", "the Geiger counter". */

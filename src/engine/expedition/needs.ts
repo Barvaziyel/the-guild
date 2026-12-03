@@ -5,8 +5,8 @@
  * doesn't work costs what it costs, and the part waits for the next run.
  */
 import { NEEDS, PART_HAUL, getTrait, type NeedDef, type PartDef } from '../content/index.ts';
-import { NEED_BAR, NEED_CARGO, NEED_FIND, NEED_FIND_PER_DANGER, NEED_TOOL, NEED_TRY_DC, PART_DC } from '../constants.ts';
-import { coverNeed, gearCalled, type NeedCover } from '../needs.ts';
+import { NEED_CARGO, NEED_FIND, NEED_FIND_PER_DANGER, NEED_TOOL, NEED_TRY_DC, PART_DC } from '../constants.ts';
+import { coverNeed, gearCalled, needBar, partDanger, type NeedCover } from '../needs.ts';
 import { revealTrait } from '../traits.ts';
 import { RESOURCE_IDS, type CheckInfo, type ResourceId } from '../types.ts';
 import { addLoot, findGear, lootMult, lootText, pickResource, resolveFight, richFind } from './beats.ts';
@@ -29,6 +29,7 @@ export function partBeat(sim: Sim, part: PartDef, level: number): void {
   startBeat(sim, 'scavenge', part.title);
   say(sim, sim.rng.pick(part.sight));
   (sim.parts ??= []).push(level);
+  const danger = partDanger(sim.plan.locationId, level);
   let finder: Member | undefined;
   for (const need of part.needs) {
     const def = NEEDS[need.kind];
@@ -39,12 +40,12 @@ export function partBeat(sim: Sim, part: PartDef, level: number): void {
     const cover = coverNeed(
       crew.map((m) => m.s),
       need.kind,
-      level,
+      danger,
       { vehicle: ride !== undefined, hidden: true },
     );
     if (cover) {
       const a = crew.find((m) => m.s.id === cover.by)!;
-      const result = check(sim, a, def.stat, partDc(sim, a, def, cover, level), def.contexts);
+      const result = check(sim, a, def.stat, partDc(sim, a, def, cover, danger), def.contexts);
       if (result.success) {
         finder = covered(sim, def, cover, crew, { ...vars, ...(ride ? { ride } : {}) }, result.info);
         continue;
@@ -59,7 +60,7 @@ export function partBeat(sim: Sim, part: PartDef, level: number): void {
     }
     const a = bestBy(crew, (m) => simBonus(sim, m, def.stat, def.contexts))!;
     say(sim, fmt(sim.rng.pick(def.tries), { a }, vars));
-    const result = check(sim, a, def.stat, NEED_TRY_DC + level - 1, def.contexts);
+    const result = check(sim, a, def.stat, NEED_TRY_DC + danger, def.contexts);
     if (result.success) {
       say(sim, fmt(sim.rng.pick(def.won), { a }, vars), { check: result.info });
       finder = a;
@@ -73,14 +74,14 @@ export function partBeat(sim: Sim, part: PartDef, level: number): void {
 }
 
 /**
- * How hard someone who covers a need finds it: PART_DC, a point more a level down, less NEED_TOOL with a tool or a second
- * pair of hands; a trait, gear or a vehicle that does it puts them a point past the bar, however good they are.
+ * How hard someone who covers a need finds it: PART_DC plus the danger there, less NEED_TOOL with a tool or a second pair
+ * of hands; a trait, gear or a vehicle that does it puts them a point past the bar, however good they are.
  */
-function partDc(sim: Sim, a: Member, def: NeedDef, cover: NeedCover, level: number): number {
-  const dc = PART_DC + level - 1;
+function partDc(sim: Sim, a: Member, def: NeedDef, cover: NeedCover, danger: number): number {
+  const dc = PART_DC + danger;
   if (cover.how === 'stat') return dc;
   if (cover.how === 'tool' || cover.how === 'together') return dc - NEED_TOOL;
-  return dc - Math.max(0, NEED_BAR[level - 1]! + 1 - simBonus(sim, a, def.stat, def.contexts));
+  return dc - Math.max(0, needBar(danger) + 1 - simBonus(sim, a, def.stat, def.contexts));
 }
 
 /** Someone covers it and their go worked: say how, and let a hidden trait that did it show. The roll was their practice. */
