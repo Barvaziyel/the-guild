@@ -62,6 +62,7 @@ describe('places that need the right people: content (3.13.0)', () => {
     assert.deepEqual(new Set(prizes.map((p) => p.item)), new Set(SPECIALS.map((g) => g.id)), 'every special is a prize');
     for (const g of SPECIALS) {
       assert.ok(g.special && g.lootWeight === 0, g.id);
+      // (The elites' and the ones from anywhere: expedition/wanderers.test.ts.)
       assert.ok(!GEAR.some((x) => x.id === g.id), `${g.id} is not in the loot`);
       assert.ok(!RECIPES.some((r) => r.gear === g.id), `${g.id} is not made`);
     }

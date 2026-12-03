@@ -79,6 +79,7 @@ import {
   type Member,
   type Sim,
 } from './context.ts';
+import { searchSpecial } from './wanderers.ts';
 
 // ---------------------------------------------------------------- loot helpers
 
@@ -190,6 +191,7 @@ export function scavengeBeat(sim: Sim): void {
       result.success ? { check: result.info, tone: 'good' } : { check: result.info },
     );
     if (result.success && sim.rng.chance(sim.loc.gearChance)) findGear(sim, m);
+    if (result.success) searchSpecial(sim, m);
 
     // Sticky fingers.
     const pocket = maxTraitHook(m.s, 'pocketChance');

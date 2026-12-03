@@ -634,6 +634,7 @@ export function completeRun(state: GameState, runId: string, now: number): RunRe
   // What they found out about the place's best parts (§7.16, 3.13.0).
   if (result.parts) learnParts(state, run.plan.locationId, result.parts);
   if (result.opened) openParts(state, run.plan.locationId, result.opened);
+  if (result.specials) state.found = [...new Set([...(state.found ?? []), ...result.specials])];
   // Anyone who wanted to go there has been (§4.8, 3.19.0).
   wantsAfterRun(state, cameBack, run.plan.locationId, day);
   if (result.rescue) applyRescue(state, run, result.rescue, day, rng);

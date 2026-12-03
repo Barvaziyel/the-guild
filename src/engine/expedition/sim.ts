@@ -113,6 +113,7 @@ import { happeningBeat, happeningOnRun, nestBeat, nestOnRun } from './happenings
 import { withNest } from '../happenings.ts';
 import { dayAt } from '../game.ts';
 import { partBeat, simCarries } from './needs.ts';
+import { wanderOnRun } from './wanderers.ts';
 import { firstFight } from './first-trip.ts';
 import { outpostNear } from '../outposts.ts';
 import { seating } from '../vehicles.ts';
@@ -771,6 +772,7 @@ export function simulateRun(state: GameState, plan: RunPlan, seed: string, depar
   // The best part of the level they're going to (§7.16, 3.13.0): a scavenging crew goes for it the first time it searches,
   // if it comes to it (3.30.0): known and not yet opened, or stumbled on. The next level's too, for pressing on.
   sim.partsKnown = locationState(state, plan.locationId).parts ?? [];
+  sim.wander = wanderOnRun(state, seed);
   sim.partsOn = PART_JOBS.includes(plan.job) ? [planDepth(plan), planDepth(plan) + 1].filter((l) => comesToPart(state, plan.locationId, l, seed)) : [];
   const part = sim.partsOn.includes(planDepth(plan)) ? partAt(plan.locationId, planDepth(plan)) : undefined;
   // Pairs in the crew whose traits work together (§7.16).
@@ -980,6 +982,7 @@ export function simulateRun(state: GameState, plan: RunPlan, seed: string, depar
       ...(sim.happening || sim.happeningNews ? { happenings: [...(sim.happening ? [{ id: sim.happening.h.id, reached: sim.happening.reached === true }] : []), ...(sim.happeningNews ?? [])] } : {}),
       ...(outcome !== 'lost' && partsSeen.length > 0 ? { parts: partsSeen } : {}),
       ...(outcome !== 'lost' && (sim.opened?.length ?? 0) > 0 ? { opened: [...sim.opened!] } : {}),
+      ...(outcome !== 'lost' && (sim.specialsFound?.length ?? 0) > 0 ? { specials: [...sim.specialsFound!] } : {}),
       ...(vehicleNews.length > 0 ? { vehicles: vehicleNews } : {}),
       ...(sim.foundVehicles.length > 0 && outcome !== 'lost' ? { foundVehicles: sim.foundVehicles } : {}),
       ...(rescue ? { rescue } : {}),

@@ -53,7 +53,7 @@ export type WeaponLook = 'pipe' | 'blade' | 'sledge' | 'baton' | 'holster' | 'ri
 export type ToolLook = 'binoculars' | 'medkit' | 'geiger' | 'crowbar' | 'picks' | 'multitool';
 export type TrinketLook = 'tags' | 'coin' | 'foot' | 'photo' | 'musicbox';
 /** On the head: one a portrait's seed picks for the look of it, or what they wear in the head slot (3.31.0), which takes its place. */
-export type Accessory = 'none' | 'goggles' | 'bandana' | 'beanie' | 'cowboy' | 'straw' | 'hardhat' | 'headlamp' | 'gasmask' | 'moto' | 'skullhelm';
+export type Accessory = 'none' | 'goggles' | 'bandana' | 'beanie' | 'cowboy' | 'straw' | 'hardhat' | 'headlamp' | 'gasmask' | 'moto' | 'skullhelm' | 'firehelm';
 
 /** Content id -> how it looks. Add a line here when adding gear to the game. */
 export const ARMOR_LOOKS: Record<string, ArmorLook> = {
@@ -70,6 +70,12 @@ export const ARMOR_LOOKS: Record<string, ArmorLook> = {
   gator_coat: 'leather',
   plate_carrier: 'scrap',
   bomb_suit: 'riot',
+  shell_vest: 'scrap',
+  wardens_plate: 'scrap',
+  bog_hide: 'leather',
+  glass_suit: 'hazmat',
+  flight_jacket: 'leather',
+  ghillie_suit: 'leather',
 };
 
 export const WEAPON_LOOKS: Record<string, WeaponLook> = {
@@ -93,6 +99,14 @@ export const WEAPON_LOOKS: Record<string, WeaponLook> = {
   service_rifle: 'rifle',
   katana: 'blade',
   shock_rifle: 'rifle',
+  track_bar: 'pipe',
+  meat_cleaver: 'blade',
+  long_rifle: 'rifle',
+  auto_shotgun: 'shotgun',
+  war_maul: 'sledge',
+  bike_chain: 'pipe',
+  flare_pistol: 'holster',
+  bowie_knife: 'blade',
 };
 
 /** Headwear (3.31.0): what each piece in the head slot looks like on the head. */
@@ -111,6 +125,8 @@ export const HEAD_LOOKS: Record<string, Accessory> = {
   diving_mask: 'goggles',
   skull_helm: 'skullhelm',
   lead_glass_visor: 'goggles',
+  fire_helmet: 'firehelm',
+  welding_mask: 'goggles',
 };
 
 export const TOOL_LOOKS: Record<string, ToolLook> = {
@@ -520,8 +536,9 @@ function accessory(kind: Accessory, f: FaceShape, color: string): { headgear: st
       }
       return { headgear: out, coversHair: true };
     }
-    case 'hardhat': {
-      const hat = '#e0b13a';
+    case 'hardhat':
+    case 'firehelm': {
+      const hat = kind === 'firehelm' ? '#b2453a' : '#e0b13a';
       return {
         headgear:
           path(d`M${CX - W},93 C${CX - W - 2},${T - 6} ${CX + W + 2},${T - 6} ${CX + W},93 Z`, `fill="${hat}" ${ink(2.6)}`) +

@@ -780,20 +780,20 @@ Aviel, 2026-11-23, and a friend playing too: rations are a passive income used o
 
 Step 2c of *Built as if for the store* (§15), from the design review of 3.8.0: bigger fights that need thought, with a prize the player can see coming. Every place where there's fighting has one of a kind that owns it: an enemy of its own, with its own drawing, a mechanic nothing else has, and a prize. Data in `content/elites.ts` (each an `EnemyDef` with `elite`); runs in `expedition/elites.ts`.
 
-| Place | Elite | What it does | Prize (a Relic with a name) |
+| Place | Elite | What it does | Prize (a Relic with a name; a special of its own since 3.33.0) |
 |---|---|---|---|
-| The Rail Yard (1) | The Switchman, a rail robot | 4 plates; big hits | The Switch Bar (Crowbar) |
-| Maple Street (1) | Old Mother, a great rad-hound | calls up to 3 hounds; leads the pack | Old Mother's Tags (Dog Tags) |
-| Kessler Farm (2) | The Butcher, a raider | grabs; strikes twice at half; big hits | The Butcher's Cleaver (Machete) |
-| The Old Metro (2) | The Conductor, a hollow | calls up to 3 hollows with his bell; gets up | The Conductor's Token (Lucky Coin) |
-| The Drowned Mall (2) | The Snapper, a giant turtle | 3 plates (its shell); goes under; grabs | The Snapper's Shell (Scrap Vest) |
-| Hilltop Radio Station (2) | The Lookout, a raider sniper | up the mast: only shots reach her; lines up shots | The Lookout's Rifle (Hunting Rifle) |
-| St. Jude's (3) | The Matron, a glowing hollow | patches her own; calls up to 2 hollows; gets up | The Matron's Bag (Medkit) |
-| The Water Plant (3) | The Warden, a security unit | 3 plates; launches up to 2 drones; shoots | The Warden's Plate (Riot Gear) |
-| Blackwater (3) | The Bog King, a mire stalker | goes under; grabs; big hits | The Bog King's Hide (Leather Jacket) |
-| Checkpoint Bravo (4) | Bravo Six, an army walker | 4 plates; sweeps a rank with its gun | Bravo Six's Sweeper (Scattergun) |
-| Red Hand Camp (4) | The Red Hand, the gang's boss | calls up to 2 raiders with a whistle; strikes twice at half; leads them | The Red Hand's Maul (Sledge) |
-| The Glow (5) | The Glass Man, a glass-grown hulk | sweeps the front; 3 rads a hit; gets up | The Glass Man's Suit (Hazmat Suit) |
+| The Rail Yard (1) | The Switchman, a rail robot | 4 plates; big hits | The Switch Bar (Track Bar: Shove, heavy) |
+| Maple Street (1) | Old Mother, a great rad-hound | calls up to 3 hounds; leads the pack | Old Mother's Tags (Dog Tags: animals, ambushes) |
+| Kessler Farm (2) | The Butcher, a raider | grabs; strikes twice at half; big hits | The Butcher's Cleaver (Meat Cleaver: Finish it) |
+| The Old Metro (2) | The Conductor, a hollow | calls up to 3 hollows with his bell; gets up | The Conductor's Token (Subway Token: second chances) |
+| The Drowned Mall (2) | The Snapper, a giant turtle | 3 plates (its shell); goes under; grabs | The Snapper's Shell (Shell Vest) |
+| Hilltop Radio Station (2) | The Lookout, a raider sniper | up the mast: only shots reach her; lines up shots | The Lookout's Rifle (Long Rifle: Called shot) |
+| St. Jude's (3) | The Matron, a glowing hollow | patches her own; calls up to 2 hollows; gets up | The Matron's Bag (Matron's Bag: Patch up, calms the crew) |
+| The Water Plant (3) | The Warden, a security unit | 3 plates; launches up to 2 drones; shoots | The Warden's Plate (Warden's Plate: Guard) |
+| Blackwater (3) | The Bog King, a mire stalker | goes under; grabs; big hits | The Bog King's Hide (Bog Hide: flooding) |
+| Checkpoint Bravo (4) | Bravo Six, an army walker | 4 plates; sweeps a rank with its gun | Bravo Six's Sweeper (Auto Shotgun: Spray) |
+| Red Hand Camp (4) | The Red Hand, the gang's boss | calls up to 2 raiders with a whistle; strikes twice at half; leads them | The Red Hand's Maul (War Maul: Smash, Intimidate) |
+| The Glow (5) | The Glass Man, a glass-grown hulk | sweeps the front; 3 rads a hit; gets up | The Glass Man's Suit (Sealed Suit: nearly no rads) |
 
 **New mechanics** (hooks on `EnemyDef`, so any enemy could have them):
 - **Plates** (`plates`): each hit that lands knocks one off instead of hurting it. Many quick hits strip them; then it's soft. Pips by the bar.
@@ -931,7 +931,7 @@ Every survivor has five slots: **Weapon · Armor · Head · Tool · Trinket** (t
 | Red Hand Camp | Red Hand Token, *The Red Hand* (Intimidate) | Katana, *Quiet* (silent) | Skull Helm, *The Chief's Crown* (Intimidate) |
 | The Glow | Lead-Glass Visor, *Yellow Window* (radiation) | Shock Rifle, *Prototype Seven* (Stun, no ammo) | Bomb Suit, *The Last Man* (armor, radiation; slow) |
 
-  Each has an icon, a look on the portrait (the headwear its own: a motorcycle helmet, a straw hat, the Red Hand chief's skull helm) and on the battle stage. Its stat line says what it does in a word or two. The elites' prizes, specials from named enemies and a rare one on an ordinary run come next (`claude/plan-special-items.md`).
+  Each has an icon, a look on the portrait (the headwear its own: a motorcycle helmet, a straw hat, the Red Hand chief's skull helm) and on the battle stage. Its stat line says what it does in a word or two. Since 3.33.0 the elites' prizes are specials too (`ELITE_SPECIALS`; §7.15's table), and eight more turn up anywhere (`WANDER_SPECIALS`, `expedition/wanderers.ts`), each once only (`GameState.found`): a named enemy brought down leaves one in place of its Relic 35% of the time (`NEMESIS_SPECIAL`), and a good search turns one up very rarely (`WANDER_FIND` 0.8% a search, about one run in 65), on dice of their own (`special:` and the run's seed). They are the Flight Jacket *Skyline* (warm), the Fire Helmet *Engine Nine*, the Bike Chain *Rattler*, the Flare Pistol *Mayday* (Stun), the Ghillie Suit *The Hedge* (ambushes, silent), the Bowie Knife *Old Faithful*, the Pocket Watch *Twelve Past Four* and the Welding Mask *Blackout*.
 - **The head** (3.31.0; Aviel, 2026-12-03: "it doesn't have to be only helmets, it could be goggles, it could be a bandana, a cowboy hat, etc. Each gives different stats and benefits"). Each piece does something no other does, found in loot like anything else, and a few backgrounds can start with one (a caravan kid's cowboy hat, a farmhand's wool cap, a scrapper's hard hat or goggles, a tracker's bandana). It shows on the portrait in place of the look's own goggles, bandana or beanie, and on the figures in the yard, on the battle stage and on the trail; under a helmet or a hood from the armor, it isn't drawn. Armor from the head adds to the body's (`wornArmor`), so a Hard Hat over Riot Gear is heavy armor. The special items to come (`claude/plan-special-items.md`) start with headwear for the outskirts' best parts: a motorcycle helmet, say.
 - **Cherished trinkets.** After 5 runs with the same trinket, it becomes *Cherished* and its effect doubles. Losing it gives +30 stress and a Chronicle entry.
 - **Workshop.** Makes gear and improves weapons and armor using Scrap and Tech (§9.4).
