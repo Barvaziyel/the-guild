@@ -413,12 +413,12 @@ export const TRAITS: readonly TraitDef[] = [
     durationDays: [2, 4],
   },
   {
-    // One run a game day (Aviel, 2026-11-13): back on the day they set out,
-    // they can't go again until the next Depot day.
+    // An hour on the road a game day (3.35.0; one run a day from 1.10.1): back on the day they set out with it
+    // used up, they can't go again until the next Depot day.
     id: 'exhausted',
     name: 'Exhausted',
     kind: 'condition',
-    description: 'Back from a run today. Can go out again tomorrow.',
+    description: 'A full day on the road. Can go out again tomorrow.',
     blocksRuns: true,
     onlyRuns: true,
     durationDays: [1, 1],

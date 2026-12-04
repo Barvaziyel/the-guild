@@ -1,3 +1,5 @@
+import { ROAD_TIME_PER_DAY } from '../engine/index.ts';
+import { roadChips } from './runs-view.ts';
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { DAY_MS, LEAD_WAIT, LOCATIONS, MAX_CREW, Rng, amountOf, completeRun, createVehicle, dayAt, dayStart, maxHp, runDuration, startRun, type RiskEstimate } from '../engine/index.ts';
@@ -109,6 +111,8 @@ describe('planning', () => {
   test('someone back from a run today says when they can go again', () => {
     const state = openGame();
     const run = startRun(state, testPlan(state, 'rail_yard', {}, 1), T0);
+    // The hour on the road used up (3.35.0).
+    for (const s of state.survivors) if (s.road) s.road.ms = ROAD_TIME_PER_DAY;
     completeRun(state, run.id, run.returnAt);
     const s = state.survivors.find((x) => x.id === run.plan.crew[0])!;
     // Home whole, whatever the run did to them.
@@ -116,7 +120,20 @@ describe('planning', () => {
     s.hp = maxHp(s);
     const option = crewOptions(state).find((o) => o.survivor === s)!;
     const at = clockTime(dayStart(state, dayAt(state, T0) + 1));
-    assert.equal(option.reason, `${s.firstName} has been out today, and can go again at ${at}.`);
+    assert.equal(option.reason, `${s.firstName} has had a full day on the road, and can go again at ${at}.`);
+  });
+
+  test("out already today, the crew picker says how much road is left and how much harder it is (3.35.0)", () => {
+    const state = openGame();
+    const s = state.survivors[0]!;
+    const day = dayAt(state, T0);
+    assert.deepEqual(roadChips(state, s, T0), [], 'not out yet today');
+    s.road = { day, ms: 25 * 60_000, runs: 2 };
+    const chips = roadChips(state, s, T0);
+    assert.equal(chips[0]!.text, '35 min left');
+    assert.equal(chips[1]!.text, '+100%');
+    assert.equal(chips[1]!.tone, 'bad');
+    assert.deepEqual(roadChips(state, s, dayStart(state, day + 1)), [], 'a new day');
   });
 
   test('ammo is suggested only for crews with guns', () => {

@@ -277,6 +277,8 @@ const MIGRATIONS: Record<number, (save: Record<string, unknown>) => void> = {
   44: () => {},
   // 3.33.0: the specials found anywhere (`found`) are new and optional; none are, in an older save.
   45: () => {},
+  // 3.35.0: time on the road a day (`Survivor.road`) is new and optional; nobody has been out yet today, in an older save.
+  46: () => {},
 };
 
 export function serialize(state: GameState): string {

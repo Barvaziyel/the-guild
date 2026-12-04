@@ -4,6 +4,9 @@
  */
 import {
   amountOf,
+  RUN_AGAIN_STRESS,
+  roadLeft,
+  roadOn,
   AGGRESSIVE_AMBUSH_PENALTY,
   AGGRESSIVE_ATTACK_BONUS,
   EXPLORE_GAIN,
@@ -230,13 +233,29 @@ export function crewOptions(state: GameState): CrewOption[] {
     .sort((a, b) => Number(a.reason !== undefined) - Number(b.reason !== undefined) || a.survivor.firstName.localeCompare(b.survivor.firstName));
 }
 
-/** One run a game day: "Vic has been out today, and can go again at 18:00." */
+/** An hour on the road a game day used up (3.35.0): "Vic has had a full day on the road, and can go again at 18:00." */
 export function restingReason(state: GameState, s: Survivor): string | undefined {
   if (s.status !== 'ready' || s.outpost !== undefined) return undefined;
   const tired = s.traits.find((t) => getTrait(t.id).onlyRuns);
   if (!tired || tired.expiresDay === undefined) return undefined;
   if (s.traits.some((t) => getTrait(t.id).blocksRuns && !getTrait(t.id).onlyRuns)) return undefined;
-  return `${s.firstName} has been out today, and can go again at ${clockTime(dayStart(state, tired.expiresDay))}.`;
+  return `${s.firstName} has had a full day on the road, and can go again at ${clockTime(dayStart(state, tired.expiresDay))}.`;
+}
+
+/**
+ * Out already today (3.35.0), in the crew picker: how much of their hour on the road is left, and how much harder the
+ * road is on them going out again. Nothing for someone not out yet today.
+ */
+export function roadChips(state: GameState, s: Survivor, now: number): Chip[] {
+  const day = dayAt(state, now);
+  const { runs } = roadOn(s, day);
+  if (runs === 0) return [];
+  const left = Math.ceil(roadLeft(s, day) / 60_000);
+  const more = Math.round(RUN_AGAIN_STRESS * runs * 100);
+  return [
+    { glyph: 'clock', text: `${left} min left`, label: `${left} minutes on the road left today` },
+    { glyph: 'stress', text: `+${more}%`, tone: 'bad', label: `The road's stress ${more}% more, out again today` },
+  ];
 }
 
 /** Does anyone in this crew carry a gun that needs ammo? */

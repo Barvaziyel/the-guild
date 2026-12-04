@@ -340,6 +340,11 @@ export interface Survivor {
   post?: Post;
   /** Living at the guild's outpost at this place (§7.9), not at the Depot. */
   outpost?: string;
+  /**
+   * Time on the road this game day (§7.2, 3.35.0): the day, the real ms of the runs they set out on, and how many. A run
+   * counts from when it sets out, for the day it sets out on. Missing: not out yet.
+   */
+  road?: { day: number; ms: number; runs: number };
   /** The game day of their next birthday (§5.2). Missed while away on a run, it comes when they're home. */
   nextBirthday?: number;
   /** Born at the Depot: the game day, and their mother's and father's ids (§5.3). */

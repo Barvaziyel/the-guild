@@ -2,6 +2,7 @@
  * The life of a run in the real game state: sending a crew out, revealing the
  * log while they're away, and applying the outcome when they come home.
  */
+import { noteRoad, roadLeft } from '../road.ts';
 import { applyWarbandNews, warbandFor } from '../warband.ts';
 import { applyHappeningNews, claimHappening, happeningFor } from '../happenings.ts';
 import { addChronicle, addGuildLog } from '../chronicle.ts';
@@ -116,6 +117,8 @@ export function startRun(state: GameState, given: RunPlan, now: number): Run {
     const s = state.survivors.find((x) => x.id === id)!;
     run.departed = { ...run.departed, [s.id]: { traits: s.traits.map((t) => t.id), stress: s.stress, chronicle: s.chronicle.length } };
     s.status = 'away';
+    // Time on the road (3.35.0): counted now, after the run and its copies were made, for the day it sets out on.
+    noteRoad(s, dayAt(state, now), run.returnAt - now);
   }
   state.runs.push(run);
   answerCall(state, run);
@@ -511,6 +514,9 @@ function summaryOf(run: Run): RunSummary {
 export function homecoming(home: Survivor, after: Survivor, departed: DepartureMark | undefined): Survivor {
   if (home.post) after.post = home.post;
   else delete after.post;
+  // Their time on the road is counted at home, as they set out (3.35.0): the run's copy was taken before.
+  if (home.road) after.road = home.road;
+  else delete after.road;
   if (!departed) return after;
   for (const t of home.traits) {
     if (!departed.traits.includes(t.id) && !after.traits.some((x) => x.id === t.id)) after.traits.push(t);
@@ -614,12 +620,12 @@ export function completeRun(state: GameState, runId: string, now: number): RunRe
   for (const rel of result.relationships) state.relationships[pairKey(rel.a, rel.b)] = rel;
 
   const rng = new Rng(`return:${run.seed}`);
-  // One run a game day: back on the day they set out, everyone is Exhausted
-  // and can't go again until the next day starts (§7.2).
+  // An hour on the road a game day (§7.2, 3.35.0; one run a day before): back on the day they set out with it used up,
+  // they're Exhausted and can't go again until the next day starts.
   if (!lost && dayAt(state, run.departAt) === day) {
     for (const ran of result.crew) {
       const s = state.survivors.find((x) => x.id === ran.id);
-      if (s) addTrait(s, 'exhausted', { day, rng, silent: true });
+      if (s && roadLeft(s, day) <= 0) addTrait(s, 'exhausted', { day, rng, silent: true });
     }
   }
   const cameBack = result.crew.filter((s) => s.status !== 'dead').map((s) => s.id);

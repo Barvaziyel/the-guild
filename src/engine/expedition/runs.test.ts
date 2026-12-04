@@ -1,6 +1,7 @@
+import { roadLeft } from '../road.ts';
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { DAY_MS, HUNGER_STRESS, MAX_REPORTS, RADIO_WAIT, SAVE_VERSION } from '../constants.ts';
+import { DAY_MS, HUNGER_STRESS, MAX_REPORTS, RADIO_WAIT, SAVE_VERSION, ROAD_TIME_PER_DAY } from '../constants.ts';
 import { newGame } from '../game.ts';
 import { locationState } from '../locations.ts';
 import { adjustRelationship, becomePartners } from '../relationships.ts';
@@ -116,22 +117,31 @@ describe('run lifecycle', () => {
     // A fork on the way adds the half hour they wait on the radio if nobody answers (any crew since 2.8.2).
     assert.ok(run.returnAt > T0 && run.returnAt <= T0 + runDuration(before, plan) + (run.radio ? RADIO_WAIT : 0));
     assert.notDeepEqual(state.rng, before.rng, 'the seed came from the game rng');
-    // Away survivors are untouched until the crew is back.
+    // Away survivors are untouched until the crew is back, but for their time on the road (3.35.0).
     assert.deepEqual(
-      state.survivors.slice(0, 3).map((s) => ({ ...s, status: 'ready' })),
+      state.survivors.slice(0, 3).map(({ road: _road, ...s }) => ({ ...s, status: 'ready' })),
       before.survivors.slice(0, 3),
     );
     assert.throws(() => startRun(state, plan, T0), /already out/);
   });
 
-  test('one run a game day: back on the day they set out, they rest until the next day starts', () => {
+  test('an hour on the road a game day (3.35.0): out again while there is time, then they rest until the next day', () => {
     const state = openGame('one-a-day');
     const plan = testPlan(state, 'rail_yard');
-    const run = startRun(state, plan, T0);
+    const first = startRun(state, plan, T0);
     const day = dayAt(state, T0);
-    assert.equal(dayAt(state, run.returnAt), day, 'a short run is back the same day');
+    assert.equal(dayAt(state, first.returnAt), day, 'a short run is back the same day');
+    for (const id of plan.crew) assert.deepEqual(state.survivors.find((s) => s.id === id)!.road, { day, ms: first.returnAt - T0, runs: 1 });
+    completeRun(state, first.id, first.returnAt);
+    const fresh = state.survivors.filter((s) => plan.crew.includes(s.id) && s.status === 'ready');
+    for (const s of fresh) assert.ok(!hasTrait(s, 'exhausted'), 'ten minutes out leaves most of the hour');
+    assert.equal(roadLeft(fresh[0]!, day), ROAD_TIME_PER_DAY - (first.returnAt - T0));
+    // Nearly the whole hour used: they may still set out, and the run may go over; back, they're done for the day.
+    for (const s of fresh) s.road = { day, ms: ROAD_TIME_PER_DAY - 60_000, runs: 3 };
+    const again = plan.crew.filter((id) => fresh.some((s) => s.id === id && !s.traits.some((t) => t.id === 'wounded' || t.id === 'badly_wounded')));
+    const run = startRun(state, { ...plan, crew: again }, first.returnAt + 60_000);
     completeRun(state, run.id, run.returnAt);
-    const back = state.survivors.filter((s) => plan.crew.includes(s.id) && s.status === 'ready');
+    const back = state.survivors.filter((s) => again.includes(s.id) && s.status === 'ready');
     assert.ok(back.length > 0);
     for (const s of back) {
       assert.ok(hasTrait(s, 'exhausted'));

@@ -23,14 +23,14 @@ function guild(seed: string): GameState {
 }
 
 /** Send a led crew out until one stops at a fight. */
-function ledRun(seed: string, opts: { job?: RunJob; place?: string; setup?: (s: GameState) => void } = {}): { state: GameState; run: Run } {
+function ledRun(seed: string, opts: { job?: RunJob; place?: string; setup?: (s: GameState) => void; noRadio?: boolean } = {}): { state: GameState; run: Run } {
   for (let i = 0; i < 500; i++) {
     const state = guild(`${seed}-${i % 7}`);
     opts.setup?.(state);
     state.rng = new Rng(`${seed}-${i}`).getState();
     const run = startRun(state, { ...testPlan(state, opts.place ?? PLACES[i % PLACES.length]!, { job: opts.job ?? 'hunt', meds: 2 }), lead: true }, T0);
     // A call to press on (3.11.0) moves the run's times about: these tests are about the fights alone.
-    if (run.lead!.fights.length > 0 && run.radio?.forkId !== 'press_on') return { state, run };
+    if (run.lead!.fights.length > 0 && run.radio?.forkId !== 'press_on' && !(opts.noRadio && run.radio)) return { state, run };
   }
   throw new Error('no led run came to a fight');
 }
@@ -140,7 +140,8 @@ describe('a led run', () => {
   });
 
   test('the time they’re due back counts a fight still ahead as answered at once, and the wait once they’re at it (2.5.1)', () => {
-    const { state, run } = ledRun('due');
+    // No call home on the way either: its wait counts the same way, and this is about the fights'.
+    const { state, run } = ledRun('due', { noRadio: true });
     const fights = run.lead!.fights;
     const first = fights[0]!;
     // Aviel: a 10-minute Rail Yard run read 40 minutes, the half hour by the radio counted before the fight came.

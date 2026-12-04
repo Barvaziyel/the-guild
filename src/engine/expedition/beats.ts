@@ -114,11 +114,12 @@ export function addLoot(sim: Sim, res: ResourceId, amount: number): void {
 
 /**
  * A find's size out of this place: what was found, made richer by the danger
- * (§7.6) and thinner where the Vultures work (§7.11), rounded to whole supplies so the expected amount is kept ("2.5" is
+ * (§7.6), thinner where the Vultures work (§7.11) and the more the level has been picked over (3.35.0), rounded to whole supplies so the expected amount is kept ("2.5" is
  * 2 or 3, half the time each). At least 1.
  */
 export function richFind(sim: Sim, amount: number): number {
-  const x = amount * simRichness(sim) * sim.thin;
+  const level = sim.deeper ?? planDepth(sim.plan);
+  const x = amount * simRichness(sim) * sim.thin * (sim.picked?.[level - 1] ?? 1);
   const whole = Math.floor(x);
   return Math.max(1, whole + (sim.rng.chance(x - whole) ? 1 : 0));
 }

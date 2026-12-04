@@ -15,6 +15,7 @@ export * from './generator.ts';
 export * from './game.ts';
 export * from './save.ts';
 export * from './locations.ts';
+export * from './road.ts';
 export * from './needs.ts';
 export * from './unlocks.ts';
 export * from './evolution.ts';
