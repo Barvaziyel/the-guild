@@ -34,6 +34,7 @@ import {
   RETREATS,
   crewLine,
   crewOptions,
+  roadChips,
   dangerText,
   defaultPlan,
   formatDuration,
@@ -251,6 +252,7 @@ function PlannerForm({ state, locationId, step }: { state: GameState; locationId
               const full = !picked && plan.crew.length >= limit;
               const pairs = reason ? [] : pairChips(state, s.id, plan.crew);
               const covers = reason ? [] : coverChips(state, s, plan);
+              const road = reason ? [] : roadChips(state, s, now);
               return (
                 <li key={s.id}>
                   <label className={`crew-option${reason ? ' is-unavailable' : ''}${picked ? ' is-picked' : ''}`}>
@@ -263,6 +265,11 @@ function PlannerForm({ state, locationId, step }: { state: GameState; locationId
                       {reason ? <span className="crew-reason">{reason}</span> : <span className="crew-stats">{stats}</span>}
                       {!reason && <Vitals survivor={s} />}
                       {!reason && <GearSlots state={state} survivor={s} />}
+                      {road.length > 0 && (
+                        <span data-tour="road">
+                          <Chips chips={road} className="road-chips" />
+                        </span>
+                      )}
                       {covers.length > 0 && <Chips chips={covers} className="cover-chips" />}
                       {pairs.length > 0 && <Chips chips={pairs} className="pair-chips" />}
                     </span>

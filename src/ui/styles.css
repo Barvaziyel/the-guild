@@ -10544,3 +10544,13 @@ button.camp-offer {
 .bug-report .panel-title {
   margin-bottom: -0.375rem;
 }
+
+/* Time on the road (3.35.0): a level running low on finds, and the crew picker's road left today. */
+.facts dd.is-low {
+  color: var(--blood-hi);
+}
+
+[data-tour='road'] {
+  display: block;
+  margin-top: 0.375rem;
+}

@@ -20,6 +20,8 @@ import {
   MAX_CATCHUP_DAYS,
   MAX_CREW,
   LEAD_WAIT,
+  PICKED_OVER,
+  ROAD_TIME_PER_DAY,
   RATION_KEEP_DAYS,
   RAID_WAIT,
   RADIO_WAIT,
@@ -364,6 +366,20 @@ export const TOUR_STEPS: readonly TourStep[] = [
       const hours = Math.round(DAY_MS / 3_600_000);
       return `Runs take real time, ${proseDuration(Math.min(...minutes))} to ${proseDuration(Math.max(...minutes))}, even with the game closed. Each person goes out once a game day (${hours} real hours). Open a run to watch them on their way: whatever happens while you watch plays out. The report says what happened, what they took and what they brought back.`;
     },
+  },
+  {
+    // Time on the road (3.35.0): the first time someone who has been out today is in the crew picker.
+    id: 'road',
+    part: 'tip',
+    on: (r) => r.screen === 'plan' && r.step === undefined,
+    title: 'Time on the road',
+    route: (state) => {
+      const place = easiestPlace(state);
+      return place ? { screen: 'plan', locationId: place.id } : { screen: 'reach' };
+    },
+    target: 'road',
+    text: () =>
+      `Everyone gets ${Math.round(ROAD_TIME_PER_DAY / 60_000)} minutes on the road a day, and can set out while any is left. Each run again the same day weighs more on them. And a place gets picked over as it’s explored: once it’s all mapped, ${Math.round((1 - PICKED_OVER) * 100)}% of its finds are left, and it’s time to go deeper.`,
   },
   {
     id: 'lead',

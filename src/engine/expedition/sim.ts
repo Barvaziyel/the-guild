@@ -2,6 +2,7 @@
  * Simulates a whole run at the moment of departure. The result is fixed from
  * then on; the UI only reveals it as time passes. See docs/DESIGN.md section 7.
  */
+import { exploreScale, pickedOver, roadOn, roadStress } from '../road.ts';
 import { warbandBeat } from './warband.ts';
 import { roadColdOn } from '../seasons.ts';
 import { addChronicle } from '../chronicle.ts';
@@ -32,9 +33,7 @@ import {
   STRESS_RIVAL_PER_BEAT,
   OUTPOST_REST_HP,
   OUTPOST_REST_STRESS,
-  ROAD_STRESS,
   HARD_RUN_DANGER,
-  ROAD_STRESS_MINUTES,
   VEHICLE_KNOCKS,
   WEAR_FULL_MIN,
   WEAR_NEAR_SHARE,
@@ -722,6 +721,8 @@ export function simulateRun(state: GameState, plan: RunPlan, seed: string, depar
     animals: [],
     found: [],
     thin: onTurf(state, plan.locationId) ? VULTURES_TURF_FINDS : 1,
+    // What's left of each level's finds, as it is when they set out (3.35.0).
+    picked: [1, 2, 3].map((d) => pickedOver(state, plan.locationId, d)),
     ...simVultures(state, plan),
     delay: 0,
     // Crews carry a radio: at a fork they call home, tower or not (Aviel, 2.8.2; it took a
@@ -901,8 +902,9 @@ export function simulateRun(state: GameState, plan: RunPlan, seed: string, depar
   else say(sim, flavor(sim, RETURN_LINES[outcome]), outcome === 'completed' ? {} : { tone: 'bad' });
   const rescue = rescueNews(sim, outcome);
   // The road itself wears on people (§6): a little for going out at all, more the longer they're away.
-  const roadStress = ROAD_STRESS + Math.floor(sim.offset / 60_000 / ROAD_STRESS_MINUTES);
-  for (const m of alive(sim)) stress(sim, m, roadStress, 'the road');
+  // By the length, the danger (the level's) and the runs they've already set out on today (3.35.0).
+  const departDay = dayAt(state, departAt);
+  for (const m of alive(sim)) stress(sim, m, roadStress(sim.offset, sim.loc.danger, roadOn(m.s, departDay).runs), 'the road');
   if (sim.walkingFrom !== undefined && outcome !== 'lost') {
     say(sim, sim.members.length === 1 ? 'It is a long way on foot.' : 'It is a long way on foot, and nobody talks much.', { tone: 'bad' });
     for (const m of alive(sim)) stress(sim, m, WALK_HOME_STRESS, 'the long walk home');
@@ -941,7 +943,8 @@ export function simulateRun(state: GameState, plan: RunPlan, seed: string, depar
   }
 
   const range = EXPLORE_GAIN[plan.job];
-  const fullGain = rng.int(range[0], range[1]) + sim.exploreBonus;
+  // A short place maps less a run (3.35.0): six quick runs map about what one longer one does.
+  const fullGain = Math.round(rng.int(range[0], range[1]) * exploreScale(plan.locationId, planDepth(plan))) + sim.exploreBonus;
   const exploredGain = outcome === 'completed' ? fullGain : outcome === 'turnedBack' ? Math.floor(fullGain / 2) : 0;
   // What they now know of the place's best parts (§7.16): the ones they came to, and, scouting all the way, the next level's.
   const scoutedAhead = plan.job === 'scout' && outcome === 'completed' && planDepth(plan) < DEPTHS && partAt(plan.locationId, planDepth(plan) + 1) ? [planDepth(plan) + 1] : [];

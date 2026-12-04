@@ -6,7 +6,7 @@
 import type { BuildingId, GameDifficulty, Quality, RelationshipLabel, ResourceId, Resources } from './types.ts';
 
 /** Save format version. Bump together with a migration in save.ts. */
-export const SAVE_VERSION = 46;
+export const SAVE_VERSION = 47;
 /** A guild this many game days old or younger, coming in from an older version, gets the first week too (§9.10). */
 export const STORY_OLD_SAVE_DAYS = 14;
 
@@ -239,8 +239,12 @@ export const EVENT_CHANCE: Record<'travel' | 'hazard' | 'discovery' | 'social', 
 /** An event's weight is divided by 1 + times seen * this, so new ones come up first. */
 export const EVENT_SEEN_PENALTY = 1;
 
-/** Every find is worth this much more per point of the place's danger above 1 (the Glow gives double). */
-export const LOOT_PER_DANGER = 0.25;
+/**
+ * Every find is worth this much more per point of the place's danger above 1 (the Glow gives 2.6 times). 0.25 until
+ * 3.35.0 (Aviel: "there should be a cost for going somewhere dangerous, but there should be better rewards to make it
+ * worth it").
+ */
+export const LOOT_PER_DANGER = 0.4;
 /** Relics turn up only at the heart of a place: their weight among found gear there (the others weigh about 100 together). */
 export const RELIC_HEART_WEIGHT = 6;
 /** A Relic's perk: this much to one stat, fixed for each Relic. */
@@ -587,6 +591,23 @@ export const ROAD_STRESS = 5;
 /** Runs at this danger or more count toward Veteran (§4.5). */
 export const HARD_RUN_DANGER = 2;
 export const ROAD_STRESS_MINUTES = 15;
+
+// ---------------------------------------------------------------- time on the road (§7.2, 3.35.0)
+// Aviel, 2026-12-04: "instead of only being able to go out in one run ... limit it not by number of runs, but by time on
+// runs ... a total of 1 hour of runs per day ... And the more runs you go on, the more stress you get."
+/** Real ms of runs each person can set out on in a game day: anyone with some left can go, and a run may go over. */
+export const ROAD_TIME_PER_DAY = 60 * 60_000;
+/**
+ * The road's stress scales by the run's length, the danger and the runs already that day (Aviel, 2026-12-04: "Stress
+ * should scale by length of run, danger, and how many runs you've been on today"): (ROAD_STRESS + 1 a quarter hour)
+ * × (1 + ROAD_DANGER_STRESS a point of danger past 1) × (1 + RUN_AGAIN_STRESS a run already today).
+ */
+export const ROAD_DANGER_STRESS = 0.2;
+export const RUN_AGAIN_STRESS = 0.5;
+/** A level's finds shrink as it's explored, by this share at fully explored (Aviel: "make a place empty out"). */
+export const PICKED_OVER = 0.8;
+/** A run explores a share of what it would by how long the place takes against this (real minutes); never more. */
+export const EXPLORE_REF_MIN = 60;
 /** ...and the walk takes this share of the round trip on foot. */
 export const WALK_HOME_SHARE = 0.6;
 /** Damage to each rider when a vehicle is wrecked. */

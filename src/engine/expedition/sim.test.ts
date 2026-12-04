@@ -95,8 +95,8 @@ describe('simulateRun', () => {
   test('finds grow with danger, wherever it comes from: deeper in the Rail Yard is as rich as Kessler Farm', () => {
     assert.equal(richness({ locationId: 'rail_yard' }), 1);
     assert.equal(richness({ locationId: 'rail_yard', depth: 2 }), richness({ locationId: 'kessler_farm' }));
-    assert.equal(richness({ locationId: 'rail_yard', depth: 3 }), 1.5);
-    assert.equal(richness({ locationId: 'the_glow' }), 2);
+    assert.equal(richness({ locationId: 'rail_yard', depth: 3 }), 1.8);
+    assert.equal(richness({ locationId: 'the_glow' }), 2.6);
     // The bonus is in each find, not added at the end.
     const state = openGame('rich');
     const { beats } = simulateRun(state, testPlan(state, 'old_metro'), 'rich', 0);

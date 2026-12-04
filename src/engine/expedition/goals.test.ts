@@ -16,7 +16,7 @@ const lines = (run: { beats: { lines: { text: string }[] }[] }): string[] => run
 const sim = (state: GameState, place: string, seed: string, size = 3) => simulateRun(state, testPlan(state, place, { job: 'hunt' }, size), seed, T0);
 
 /** A led fight that came with the job `id`, taken command of. */
-function withJob(id: string, seed: string, setup?: (s: GameState) => void): { state: GameState; run: Run; view: FightView; at: number } {
+function withJob(id: string, seed: string, setup?: (s: GameState) => void, fromTheStart = false): { state: GameState; run: Run; view: FightView; at: number } {
   for (let i = 0; i < 1500; i++) {
     const state = openGame(`${seed}-${i % 9}`);
     setup?.(state);
@@ -25,7 +25,8 @@ function withJob(id: string, seed: string, setup?: (s: GameState) => void): { st
     const fight = run.lead?.fights[0];
     if (!fight) continue;
     const view = takeCommand(state, run.id, fight.at + 60_000);
-    if (view?.goal?.id === id) return { state, run, view, at: fight.at + 90_000 };
+    // From the start: not a fight they were caught in, whose first round was played before the radio.
+    if (view?.goal?.id === id && (!fromTheStart || view.round === 1)) return { state, run, view, at: fight.at + 90_000 };
   }
   throw new Error(`no led fight came with ${id}`);
 }
@@ -116,7 +117,7 @@ describe('jobs in fights (2.5.0)', () => {
     let opened = 0;
     let shut = 0;
     for (let n = 0; n < 6; n++) {
-      const { state, run, view, at } = withJob('hold_door', `door-${n}`);
+      const { state, run, view, at } = withJob('hold_door', `door-${n}`, undefined, true);
       const waiting = view.enemies.filter((e) => e.state === 'waiting').length;
       assert.equal(waiting, 2, 'two behind the door');
       const hold = n % 2 === 0;

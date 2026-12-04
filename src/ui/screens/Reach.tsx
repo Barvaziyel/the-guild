@@ -323,6 +323,12 @@ function About({ state, id }: { state: GameState; id: string }) {
           <dt>Explored</dt>
           <dd>{v.explored}%</dd>
         </div>
+        {levels[0]!.left < 100 && (
+          <div>
+            <dt>Left to find</dt>
+            <dd className={levels[0]!.left < 60 ? 'is-low' : undefined}>{levels[0]!.left}%</dd>
+          </div>
+        )}
         {mostlyFinds(loc) && (
           <div className="facts-wide">
             <dt>Mostly finds</dt>

@@ -34,15 +34,15 @@ describe('levels on screen', () => {
     state.locations.maple_street = { discovered: true, explored: 60, runs: 3 };
     assert.deepEqual(
       depthRows(state, 'maple_street').map((r) => `${r.name}: ${r.line}`),
-      ['The outskirts: Danger 1. 60% explored.', 'Deeper in: Opens when the outskirts are fully explored.', 'The heart of it: Opens when deeper in is fully explored.'],
+      ['The outskirts: Danger 1. 60% explored, 52% left to find.', 'Deeper in: Opens when the outskirts are fully explored.', 'The heart of it: Opens when deeper in is fully explored.'],
     );
     assert.equal(exploredShort(state, 'maple_street'), '60%');
     assert.deepEqual(depthChoices(state, 'maple_street'), [], 'no choice while only the outskirts are open');
 
     state.locations.maple_street.explored = 100;
     state.locations.maple_street.depths = [35, 0];
-    assert.equal(depthRows(state, 'maple_street')[0]!.line, 'Danger 1. Fully explored.');
-    assert.equal(depthRows(state, 'maple_street')[1]!.line, 'Danger 2. 35% explored.');
+    assert.equal(depthRows(state, 'maple_street')[0]!.line, 'Danger 1. Fully explored, 20% left to find.');
+    assert.equal(depthRows(state, 'maple_street')[1]!.line, 'Danger 2. 35% explored, 72% left to find.');
     assert.equal(exploredShort(state, 'maple_street'), 'Deeper 35%');
     assert.deepEqual(
       depthChoices(state, 'maple_street').map((c) => c.id),

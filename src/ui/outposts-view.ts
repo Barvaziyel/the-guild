@@ -19,6 +19,7 @@ import {
   depthOpen,
   effectiveStat,
   exploredAt,
+  pickedOver,
   findOutpost,
   getLocation,
   locationState,
@@ -46,8 +47,15 @@ export interface DepthRow {
   name: string;
   open: boolean;
   explored: number;
-  /** "Danger 3. 40% explored." or "Opens when deeper in is fully explored." */
+  /** What's left to find there, as a share (3.35.0): 100 untouched, down to 20 once it's fully explored. */
+  left: number;
+  /** "Danger 3. 40% explored, 68% left to find." or "Opens when deeper in is fully explored." */
   line: string;
+}
+
+/** What's left to find on a level, as a whole percent (3.35.0, places empty out). */
+export function leftToFind(state: GameState, id: string, depth: number): number {
+  return Math.round(pickedOver(state, id, depth) * 100);
 }
 
 /** "the outskirts are", "deeper in is": the level as the end of a sentence's subject. */
@@ -63,8 +71,10 @@ export function depthRows(state: GameState, id: string): DepthRow[] {
     const open = depthOpen(state, id, depth);
     const explored = exploredAt(state, id, depth);
     const danger = atDepth(def, depth).danger;
-    const line = !open ? `Opens when ${levelIs(depth - 1)} fully explored.` : `Danger ${danger}. ${explored >= 100 ? 'Fully explored' : `${explored}% explored`}.`;
-    return { depth, name, open, explored, line };
+    const left = leftToFind(state, id, depth);
+    const found = left < 100 ? `, ${left}% left to find` : '';
+    const line = !open ? `Opens when ${levelIs(depth - 1)} fully explored.` : `Danger ${danger}. ${explored >= 100 ? 'Fully explored' : `${explored}% explored`}${found}.`;
+    return { depth, name, open, explored, left, line };
   });
 }
 

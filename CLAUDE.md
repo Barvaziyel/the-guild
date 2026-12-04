@@ -41,6 +41,7 @@ npm run cloud:deploy  # deploy the cloud saves' server to Cloudflare (needs `npx
   - `evolution.ts`: applies the trait evolution rules in `content/evolutions.ts`.
   - `vehicles.ts`: vehicles the guild owns, seats and gas for a plan, repairs and building (types in `content/vehicles.ts`). Runs work on copies (`Sim.rides`) and report `VehicleNews`; `completeRun` applies it.
   - `outposts.ts`: outposts (setting up, who lives there, a day out there, raids) and `outpostNear`, which shortens runs and gives crews a rest stop. `locations.ts` holds the levels of a place (`planDepth`, `depthOpen`, `atDepth`, `addExplored`). People at an outpost have `outpost` set: `atDepot` is false for them, so Depot code skips them.
+  - `road.ts`: time on the road (§7.2, 3.35.0): an hour of runs a person a game day (`Survivor.road`, `noteRoad` in `startRun`, `roadLeft`; Exhausted once it's used), the road's stress by length, danger and runs already that day (`roadStress`), places picked over as they're explored (`pickedOver`, `Sim.picked`, in `richFind`), and short places mapping less a run (`exploreScale`).
   - `projects.ts`: projects (big multi-stage works, one stage under way at a time, a crew as a post) and what finished ones do; the projects are data in `content/projects.ts`.
   - `rescue.ts`: calls for help over the radio, and who a rescue brings home; `expedition/rescue.ts` plays the rescue on the run.
   - `animals.ts`: the guild's animals (strays at the gate, keepers, what each kind does); the kinds are data in `content/animals.ts`.

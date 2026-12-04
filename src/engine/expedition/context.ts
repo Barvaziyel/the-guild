@@ -174,6 +174,8 @@ export interface Sim {
   vultures?: SimVultures;
   /** Finds out here are this much thinner: the Vultures work the place (§7.11). */
   thin: number;
+  /** What's left of each level's finds (3.35.0, `pickedOver`), first level first. Missing: untouched (a raid at home). */
+  picked?: readonly number[];
   /** ms added to every beat from here on: time spent at a fork, waiting on the radio or doing what was ordered (§7.12). */
   delay: number;
   /** The crew calls home at a fork: always on a run (since 2.8.2; it took a Radio Tower before), never in a raid at the gate. */
